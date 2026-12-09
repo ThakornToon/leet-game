@@ -166,6 +166,73 @@
   gap: 10px;
 }
 
+.container-chart-viewport {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e6e5dc;
+  border-radius: 12px;
+  background: #fcfbf7;
+}
+
+.container-chart {
+  display: block;
+  max-width: none;
+}
+
+.container-grid-line {
+  stroke: #ecebe4;
+  stroke-width: 1;
+}
+
+.container-axis {
+  fill: none;
+  stroke: #8b8d82;
+  stroke-width: 1.5;
+}
+
+.container-axis-label,
+.container-index-label {
+  fill: #77796f;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.container-value-label {
+  fill: #45483f;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.container-bar {
+  fill: #343a32;
+}
+
+.container-bar.is-selected {
+  fill: #c65a4e;
+}
+
+.container-water-area {
+  fill: #9dc9ed;
+  opacity: 0.75;
+}
+
+.container-hit-area {
+  cursor: pointer;
+}
+
+.container-hit-area:focus-visible {
+  outline: none;
+  stroke: #596e8c;
+  stroke-width: 2;
+}
+
+.container-area {
+  margin: 0;
+  color: #656a60;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .lru-cache-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 100px), 1fr));
