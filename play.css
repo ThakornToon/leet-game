@@ -30,6 +30,12 @@
   margin-top: 12px;
 }
 
+.module-board > .stat-chip {
+  display: block;
+  width: fit-content;
+  margin-top: 16px;
+}
+
 .module-status {
   min-height: 26px;
   margin: 14px 0 0;
@@ -1337,4 +1343,205 @@ button.cell-button:disabled {
   .valid-parentheses-game .trace-entry {
     font-size: 11px;
   }
+}
+
+.robot-command-section,
+.robot-map-section {
+  display: grid;
+  gap: 12px;
+}
+
+.module-board > .robot-map-section {
+  margin-top: 20px;
+}
+
+.robot-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.robot-section-title {
+  margin: 0;
+  color: #565d52;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.robot-command-progress {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid #e1e3d9;
+  border-radius: 999px;
+  background: #fffefa;
+  color: #666b60;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.robot-command-list {
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e7e8df;
+  border-radius: 13px;
+  background: #f8f8f3;
+}
+
+.robot-command {
+  display: inline-flex;
+  min-width: 52px;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid #dedfd6;
+  border-radius: 9px;
+  background: #fffefa;
+  color: #666b60;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 130ms ease, border-color 130ms ease, box-shadow 130ms ease, transform 130ms ease;
+}
+
+.robot-command.is-turn-left {
+  border-color: #c8bddb;
+  color: #675681;
+}
+
+.robot-command.is-turn-right {
+  border-color: #b7c8dc;
+  color: #4c6b8c;
+}
+
+.robot-command.is-complete {
+  border-color: #a7bea0;
+  background: #e8f1e5;
+  color: #416246;
+}
+
+.robot-command.is-current {
+  transform: translateY(-2px);
+  border-color: #bf7838;
+  background: #fff0d6;
+  color: #7e4514;
+  box-shadow: 0 0 0 3px rgba(191, 120, 56, 0.2);
+}
+
+.robot-grid {
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid #e0e3d9;
+  border-radius: 14px;
+  background: #f8f8f3;
+}
+
+.robot-grid .robot-cell {
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 5px;
+  background: #fffefa;
+  color: #b8bcb3;
+  font-size: clamp(8px, 2vw, 13px);
+  transition: background 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.robot-grid .robot-trail {
+  border-color: #a4bd9e;
+  background: #e6f0e2;
+  color: #42644a;
+}
+
+.robot-grid .robot-obstacle {
+  border-color: #5c514e;
+  background: #74615c;
+  color: #fffefa;
+}
+
+.robot-grid .robot-origin {
+  border-style: dashed;
+  border-color: #8290ad;
+  background: #edf0f7;
+  color: #526484;
+}
+
+.robot-grid .robot-farthest:not(.robot-player) {
+  border-color: #d2913f;
+  background: #fff0d5;
+  color: #985b17;
+  box-shadow: inset 0 0 0 2px rgba(210, 145, 63, 0.24);
+}
+
+.robot-grid .robot-player {
+  position: relative;
+  z-index: 1;
+  border: 2px solid #9a5e19;
+  background: #ffd26b;
+  color: #47310d;
+  font-size: clamp(12px, 2.5vw, 17px);
+  font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(220, 158, 53, 0.34);
+}
+
+.robot-grid .robot-player.robot-farthest {
+  box-shadow: 0 0 0 3px rgba(220, 158, 53, 0.34), inset 0 0 0 1px #fffefa;
+}
+
+.robot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: #656a60;
+  font-size: 12px;
+}
+
+.robot-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.robot-legend-swatch {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 1px solid #dfe1d7;
+  border-radius: 4px;
+  background: #fffefa;
+}
+
+.robot-legend-player {
+  border-color: #9a5e19;
+  background: #ffd26b;
+}
+
+.robot-legend-trail {
+  border-color: #a4bd9e;
+  background: #e6f0e2;
+}
+
+.robot-legend-obstacle {
+  border-color: #5c514e;
+  background: #74615c;
+}
+
+.robot-legend-origin {
+  border-style: dashed;
+  border-color: #8290ad;
+  background: #edf0f7;
+}
+
+.robot-legend-farthest {
+  border-color: #d2913f;
+  background: #fff0d5;
+}
+
+.robot-distance {
+  display: block;
+  line-height: 1.8;
 }

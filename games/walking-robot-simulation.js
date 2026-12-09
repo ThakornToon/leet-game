@@ -13,6 +13,7 @@ import {
 } from "./shared.js";
 
 const headings = ["↑", "→", "↓", "←"];
+const directionNames = [["เหนือ", "north"], ["ตะวันออก", "east"], ["ใต้", "south"], ["ตะวันตก", "west"]];
 
 export function mount(root) {
   const shell = createGameShell(root, {
@@ -29,12 +30,42 @@ export function mount(root) {
   let direction = 0;
   let nextCommand = 0;
   let furthest = 0;
+  let farthestPosition = [0, 0];
   let trail = new Set(["0,0"]);
   let maxCommands = 100;
   let maxObstacles = 100;
   const map = element("div", "cell-grid robot-grid");
-  const commandList = element("div", "number-tiles");
-  const distance = element("span", "stat-chip");
+  const commandList = element("div", "number-tiles robot-command-list");
+  const commandHeader = element("div", "robot-section-heading");
+  const commandProgress = element("span", "robot-command-progress");
+  commandHeader.append(
+    element("p", "robot-section-title", t("ลำดับคำสั่ง", "Command sequence")),
+    commandProgress,
+  );
+  const commandSection = element("section", "robot-command-section");
+  commandSection.append(commandHeader, commandList);
+  const mapSection = element("section", "robot-map-section");
+  mapSection.append(
+    element("p", "robot-section-title", t("แผนที่การเดินทาง", "Robot map")),
+    map,
+  );
+  const legend = element("div", "robot-legend");
+  [
+    ["robot-legend-player", t("หุ่นยนต์", "Robot")],
+    ["robot-legend-trail", t("เส้นทางที่เดินแล้ว", "Trail")],
+    ["robot-legend-obstacle", t("สิ่งกีดขวาง", "Obstacle")],
+    ["robot-legend-origin", t("จุดเริ่ม", "Origin")],
+    ["robot-legend-farthest", t("จุดที่ไกลสุด", "Farthest point")],
+  ].forEach(([swatchClass, label]) => {
+    const item = element("span", "robot-legend-item");
+    item.append(
+      element("span", `robot-legend-swatch ${swatchClass}`),
+      element("span", "", label),
+    );
+    legend.append(item);
+  });
+  mapSection.append(legend);
+  const distance = element("span", "stat-chip robot-distance");
   const answerField = document.createElement("input");
   answerField.className = "module-input";
   answerField.type = "number";
@@ -51,7 +82,7 @@ export function mount(root) {
     t("ทำตามคำสั่งทั้งหมด แล้วส่งค่า x² + y² ที่มากที่สุดซึ่งหุ่นยนต์เคยไปถึง", "Run every command, then submit the largest value of x² + y² the robot reached."),
   );
   panel.append(answerLabel, checkButton, distance);
-  shell.board.append(commandList, map);
+  shell.board.append(commandSection, mapSection);
   const stepButton = actionButton(t("ทำคำสั่งถัดไป", "Run next command"), runCommand, "button-primary");
   shell.actions.append(
     stepButton,
@@ -85,34 +116,55 @@ export function mount(root) {
 
   function render() {
     commandList.replaceChildren(...commands.map((command, index) => {
+      const state = index === nextCommand && nextCommand < commands.length
+        ? "is-current"
+        : index < nextCommand ? "is-complete" : "is-upcoming";
+      const kind = command === -1
+        ? "is-turn-left"
+        : command === -2 ? "is-turn-right" : "is-forward";
       const item = element(
         "span",
-        `stat-chip${index === nextCommand ? " is-selected" : ""}`,
+        `stat-chip robot-command ${kind} ${state}`,
         command === -1 ? "↶" : command === -2 ? "↷" : `↑ ${command}`,
       );
       item.setAttribute("aria-label", t(
         command === -1 ? "เลี้ยวซ้าย" : command === -2 ? "เลี้ยวขวา" : `เดินหน้า ${command} ช่อง`,
         command === -1 ? "Turn left" : command === -2 ? "Turn right" : `Move forward ${command} spaces`,
       ));
+      if (state === "is-current") item.setAttribute("aria-current", "step");
       return item;
     }));
+    commandProgress.textContent = nextCommand === commands.length
+      ? t(`ครบ ${commands.length} คำสั่งแล้ว`, `All ${commands.length} commands complete`)
+      : t(`คำสั่งถัดไป ${nextCommand + 1} / ${commands.length}`, `Next command ${nextCommand + 1} of ${commands.length}`);
     map.style.gridTemplateColumns = "repeat(17, minmax(0, 1fr))";
     map.replaceChildren();
     for (let row = 8; row >= -8; row -= 1) {
       for (let column = -8; column <= 8; column += 1) {
         const key = `${column},${row}`;
         const isRobot = x === column && y === row;
+        const isOrigin = column === 0 && row === 0;
+        const isFarthest = farthestPosition[0] === column && farthestPosition[1] === row;
+        const isObstacle = obstacles.has(key);
+        const classes = ["cell-button", "robot-cell"];
+        if (isObstacle) classes.push("robot-obstacle");
+        if (trail.has(key)) classes.push("robot-trail");
+        if (isOrigin) classes.push("robot-origin");
+        if (isFarthest) classes.push("robot-farthest");
+        if (isRobot) classes.push("robot-player");
         const cell = element(
           "div",
-          `cell-button${obstacles.has(key) ? " robot-obstacle" : ""}${trail.has(key) ? " robot-trail" : ""}`,
-          isRobot ? headings[direction] : obstacles.has(key) ? "■" : column === 0 && row === 0 ? "⌖" : "",
+          classes.join(" "),
+          isRobot ? headings[direction] : isObstacle ? "■" : isFarthest ? "★" : isOrigin ? "⌖" : "",
         );
-        cell.style.minHeight = "22px";
-        cell.style.fontSize = "12px";
-        cell.setAttribute("aria-label", t(
-          `พิกัด ${column}, ${row}${isRobot ? ", หุ่นยนต์" : obstacles.has(key) ? ", สิ่งกีดขวาง" : ""}`,
-          `Coordinate ${column}, ${row}${isRobot ? ", robot" : obstacles.has(key) ? ", obstacle" : ""}`,
-        ));
+        const [directionTh, directionEn] = directionNames[direction];
+        cell.setAttribute(
+          "aria-label",
+          t(
+            `พิกัด ${column}, ${row}${isRobot ? `, หุ่นยนต์หันไปทาง${directionTh}` : ""}${isObstacle ? ", สิ่งกีดขวาง" : ""}${isOrigin ? ", จุดเริ่ม" : ""}${isFarthest ? ", จุดที่ไกลสุด" : ""}`,
+            `Coordinate ${column}, ${row}${isRobot ? `, robot facing ${directionEn}` : ""}${isObstacle ? ", obstacle" : ""}${isOrigin ? ", origin" : ""}${isFarthest ? ", farthest point" : ""}`,
+          ),
+        );
         map.append(cell);
       }
     }
@@ -121,6 +173,8 @@ export function mount(root) {
       element("strong", "", `(${x}, ${y})`),
       document.createTextNode(t(" · ไกลสุด", " · farthest")),
       element("strong", "", String(furthest)),
+      document.createTextNode(t(" ที่ ", " at ")),
+      element("strong", "", `(${farthestPosition[0]}, ${farthestPosition[1]})`),
     );
     stepButton.disabled = nextCommand >= commands.length;
   }
@@ -140,7 +194,11 @@ export function mount(root) {
         x = nextX;
         y = nextY;
         trail.add(`${x},${y}`);
-        furthest = Math.max(furthest, x * x + y * y);
+        const squaredDistance = x * x + y * y;
+        if (squaredDistance > furthest) {
+          furthest = squaredDistance;
+          farthestPosition = [x, y];
+        }
       }
     }
     clearFeedback(shell);
@@ -217,6 +275,7 @@ export function mount(root) {
     direction = 0;
     nextCommand = 0;
     furthest = 0;
+    farthestPosition = [0, 0];
     trail = new Set(["0,0"]);
     answerField.value = "";
     answerField.setCustomValidity("");
