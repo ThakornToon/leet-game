@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Local dependencies and logs
+node_modules/
+*.log
+
+NEXTGAME.md

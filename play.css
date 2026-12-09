@@ -1,0 +1,697 @@
+.play-intro h1 {
+  margin-bottom: 12px;
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.play-intro .difficulty-pill {
+  margin-top: 12px;
+}
+
+.module-panel {
+  min-height: 430px;
+  min-width: 0;
+}
+
+.module-description {
+  margin: 15px 0 0;
+  color: #70736a;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.module-board {
+  min-height: 170px;
+  margin-top: 21px;
+}
+
+.module-status {
+  min-height: 26px;
+  margin: 14px 0 0;
+  color: #656a60;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.module-status[data-kind="success"] {
+  color: #3e6946;
+}
+
+.module-status[data-kind="error"] {
+  color: #9c493b;
+}
+
+.module-side-panel {
+  display: grid;
+  gap: 10px;
+  padding: 21px;
+}
+
+.module-side-panel h2,
+.module-settings h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+
+.module-side-description {
+  margin: 0;
+  color: #6f746a;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.module-settings {
+  display: grid;
+  gap: 10px;
+  padding: 19px 20px;
+}
+
+.module-field {
+  display: grid;
+  gap: 7px;
+  margin-top: 0;
+  color: #61665c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.module-side-panel > .button,
+.module-settings > .button {
+  width: 100%;
+}
+
+.module-input,
+.module-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid #e2e3d9;
+  border-radius: 9px;
+  outline: 0;
+  background: #fcfbf7;
+  color: #343a32;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.module-input:focus,
+.module-select:focus {
+  border-color: #829681;
+  box-shadow: 0 0 0 3px rgba(95, 125, 97, 0.11);
+}
+
+.module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 13px;
+}
+
+.module-actions > .button {
+  flex: 1 1 auto;
+}
+
+.module-guide {
+  padding: 17px 19px;
+  border: 1px solid rgba(36, 38, 31, 0.08);
+  border-radius: 15px;
+  background: var(--paper);
+}
+
+.module-guide h3 {
+  margin: 5px 0 7px;
+  font-size: 17px;
+}
+
+.module-guide p {
+  margin: 0;
+  color: #6f746a;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.play-error {
+  padding: 14px 16px;
+  border: 1px solid #e5c4ba;
+  border-radius: 10px;
+  background: #fbefeb;
+  color: #8e4939;
+  font-size: 14px;
+}
+
+.play-error[hidden] {
+  display: none;
+}
+
+.game-card.selected,
+.choice-tile.is-selected {
+  border-color: #678471;
+  background: #eef4ea;
+  box-shadow: inset 0 0 0 1px #678471;
+}
+
+.number-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.choice-tile {
+  display: grid;
+  min-width: 62px;
+  min-height: 62px;
+  place-items: center;
+  border: 1px solid #e2e3d9;
+  border-radius: 11px;
+  background: #fcfbf7;
+  color: #30362f;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 22px;
+  transition: background 130ms ease, border-color 130ms ease, transform 130ms ease;
+}
+
+.choice-tile:hover {
+  transform: translateY(-2px);
+  border-color: #9baa91;
+}
+
+.choice-tile:focus-visible,
+.cell-button:focus-visible,
+.day-card:focus-visible {
+  outline: 3px solid rgba(95, 125, 97, 0.4);
+  outline-offset: 2px;
+}
+
+.answer-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.answer-check .module-field {
+  min-width: 110px;
+  flex: 1;
+  margin-top: 0;
+}
+
+.answer-check .button {
+  flex: 0 0 auto;
+}
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.stat-chip {
+  padding: 7px 10px;
+  border: 1px solid #e7e7de;
+  border-radius: 8px;
+  background: #f8f8f3;
+  color: #5e6459;
+  font-size: 12px;
+}
+
+.stat-chip strong {
+  margin-left: 4px;
+  color: #354e3a;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.guess-range,
+.guess-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guess-range {
+  color: #73766c;
+  font-size: 13px;
+}
+
+.range-value {
+  color: #354e3a;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.guess-stats {
+  justify-content: flex-start;
+  margin-top: 9px;
+}
+
+.guess-history,
+.collision-log {
+  display: grid;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guess-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border: 1px solid #e8e7df;
+  border-radius: 8px;
+  background: #fcfbf7;
+  font-size: 13px;
+}
+
+.guess-value {
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+.guess-low {
+  color: #8d6a36;
+}
+
+.guess-high {
+  color: #6c6790;
+}
+
+.guess-correct {
+  color: #3e6946;
+  font-weight: 700;
+}
+
+.guess-form .module-field {
+  flex: 1;
+  margin-top: 0;
+}
+
+.guess-form .button {
+  flex: 0 0 auto;
+}
+
+.target-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: #62685d;
+  font-size: 14px;
+}
+
+.target-label strong {
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.cell-grid {
+  display: grid;
+  width: min(100%, 520px);
+  gap: 6px;
+  margin: 0 auto;
+}
+
+.cell-button {
+  display: grid;
+  min-width: 0;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #dfe1d7;
+  border-radius: 8px;
+  background: #f9f8f2;
+  color: #77796f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+button.cell-button {
+  cursor: pointer;
+}
+
+button.cell-button:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.cell-water {
+  background: #e7f0ef;
+  color: #738c8b;
+}
+
+.cell-land {
+  border-color: #c7b995;
+  background: #eee8d8;
+  color: #786b4f;
+}
+
+.cell-land.island-color-0 {
+  border-color: #79956e;
+  background: #e6efe0;
+  color: #496542;
+}
+
+.cell-land.island-color-1 {
+  border-color: #8b83aa;
+  background: #efedf7;
+  color: #625a83;
+}
+
+.cell-land.island-color-2 {
+  border-color: #c08c64;
+  background: #f8eee3;
+  color: #95643b;
+}
+
+.cell-land.island-color-3 {
+  border-color: #759a9a;
+  background: #e7f1f0;
+  color: #4a7778;
+}
+
+.cell-land.island-color-4 {
+  border-color: #c4868a;
+  background: #f8ebec;
+  color: #95565c;
+}
+
+.cell-land.island-color-5 {
+  border-color: #9c9b6b;
+  background: #f2f1e2;
+  color: #747442;
+}
+
+.asteroid-lane,
+.asteroid-survivors {
+  display: flex;
+  min-height: 56px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e8e7df;
+  border-radius: 10px;
+  background: #fcfbf7;
+}
+
+.asteroid-token {
+  display: inline-flex;
+  min-width: 52px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid #e1e2d9;
+  border-radius: 8px;
+  background: #f1f0ea;
+  color: #55594f;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.asteroid-token.is-incoming {
+  border-color: #d3a66f;
+  background: #fbf1e2;
+  color: #8c5e2e;
+}
+
+.asteroid-token.is-processed {
+  border-color: #cbd9c7;
+  background: #edf3e9;
+  color: #456248;
+}
+
+.lane-label {
+  margin: 10px 0 7px;
+  color: #666b60;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lane-empty {
+  color: #98998f;
+  font-size: 12px;
+}
+
+.collision-log {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #f7f6f1;
+  color: #686b62;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.life-boards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.life-board-section h3 {
+  margin: 0 0 8px;
+  color: #5e6359;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.life-board {
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid #e7e7de;
+  border-radius: 10px;
+  background: #f8f8f3;
+}
+
+.life-cell {
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid #e6e5dc;
+  border-radius: 5px;
+  background: #fffefa;
+  color: #c1c2b9;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.life-cell.is-alive {
+  border-color: #789274;
+  background: #e7f0e2;
+  color: #426144;
+}
+
+.life-cell.is-editable:hover {
+  border-color: #8ba183;
+}
+
+.life-cell:disabled {
+  cursor: default;
+}
+
+.orange-cell {
+  min-height: 58px;
+  font-size: 14px;
+}
+
+.orange-0 {
+  background: #f2f1eb;
+  color: #a4a59b;
+}
+
+.orange-1 {
+  border-color: #d5c997;
+  background: #f7f2de;
+  color: #83723e;
+}
+
+.orange-2 {
+  border-color: #dba46e;
+  background: #f8e9dc;
+  color: #a35b36;
+}
+
+.stock-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  min-height: 230px;
+  padding: 14px 8px 8px;
+  border-bottom: 1px solid #e6e5dc;
+}
+
+.day-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 210px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 5px;
+  padding: 0 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: #5b6157;
+  cursor: pointer;
+}
+
+.day-card:hover {
+  background: #f7f7f1;
+}
+
+.day-card.is-buy-day {
+  border-color: #a6bd9c;
+  background: #eff5eb;
+}
+
+.day-card.is-sell-day {
+  border-color: #d1ad80;
+  background: #fbf2e7;
+}
+
+.day-price {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.day-bar {
+  width: min(100%, 42px);
+  height: var(--bar-height);
+  min-height: 12px;
+  border-radius: 6px 6px 2px 2px;
+  background: #becbb5;
+}
+
+.is-buy-day .day-bar {
+  background: #7d9d75;
+}
+
+.is-sell-day .day-bar {
+  background: #c79a61;
+}
+
+.day-label {
+  color: #83867b;
+  font-size: 10px;
+}
+
+.day-action {
+  min-height: 17px;
+  color: #4c684c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.stock-choice {
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: #656a60;
+  font-size: 13px;
+  text-align: center;
+}
+
+.stair-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 15px;
+  border-radius: 11px;
+  background: #f7f6f1;
+}
+
+.stair-step {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #e1e2d9;
+  border-radius: 9px;
+  background: #fffefa;
+  color: #77796f;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.stair-step.is-current {
+  border-color: #6f8b70;
+  background: #eaf1e6;
+  color: #3d5c42;
+  box-shadow: 0 0 0 2px rgba(95, 125, 97, 0.1);
+}
+
+.stair-step.is-finish {
+  border-style: dashed;
+}
+
+.stair-path {
+  margin: 10px 0 0;
+  color: #73766c;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .module-panel {
+    min-height: 0;
+  }
+
+  .life-boards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.game-actions {
+  flex-wrap: wrap;
+}
+
+.game-actions > .button {
+  flex: 1 1 132px;
+}
+
+@media (max-width: 440px) {
+  .choice-tile {
+    min-width: 54px;
+    min-height: 54px;
+    font-size: 19px;
+  }
+
+  .answer-check .button {
+    width: 100%;
+  }
+
+  .stock-chart {
+    gap: 3px;
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+
+  .day-card {
+    height: 185px;
+  }
+
+  .day-label,
+  .day-action {
+    font-size: 9px;
+  }
+
+  .life-cell {
+    min-height: 32px;
+  }
+}

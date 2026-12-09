@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <title>Match Brackets — LeetCode #20</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./parentheses.css" />
+    <script type="module" src="./parentheses.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="คิดให้เป็นเกม หน้าแรก" data-aria-th="คิดให้เป็นเกม หน้าแรก" data-aria-en="Think It Through home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="m3 10 9-7 9 7M5.5 8.5V21h13V8.5M9.5 21v-7h5v7" />
+            </svg>
+          </span>
+          <span data-i18n-th="คิดให้เป็นเกม" data-i18n-en="Think It Through">คิดให้เป็นเกม</span>
+        </a>
+        <div class="topbar-actions">
+          <a class="menu-return" href="./index.html" data-i18n-th="← เลือกเกม" data-i18n-en="← Choose a game">← เลือกเกม</a>
+          <button class="language-toggle" id="language-toggle" type="button" aria-label="เปลี่ยนภาษาเป็น English" title="เปลี่ยนภาษาเป็น English">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+            </svg>
+            <span class="language-toggle-label">EN</span>
+          </button>
+          <span class="problem-tag">LEETCODE <strong>#20</strong></span>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n-th="เกมฝึกคิด · STACK & STRINGS" data-i18n-en="THINKING GAME · STACK & STRINGS"> เกมฝึกคิด · STACK & STRINGS</span></p>
+        <h1 id="page-title"><span data-i18n-th="จับคู่" data-i18n-en="Match">จับคู่</span><span data-i18n-th="วงเล็บ" data-i18n-en="brackets">วงเล็บ</span></h1>
+        <p class="intro-copy">
+          <span data-i18n-th="วงเล็บเปิดต้องปิดให้ถูกชนิดและถูกลำดับ อ่านสตริงจากซ้ายไปขวา แล้วใช้" data-i18n-en="Match each opening bracket in order. Read the string from left to right and use a">วงเล็บเปิดต้องปิดให้ถูกชนิดและถูกลำดับ อ่านสตริงจากซ้ายไปขวา แล้วใช้</span>
+          <strong>stack</strong> <span data-i18n-th="ช่วยตรวจ" data-i18n-en="to check it.">ช่วยตรวจ</span>
+        </p>
+      </section>
+
+      <section class="parentheses-layout" aria-label="เกมจับคู่วงเล็บ" data-aria-th="เกมจับคู่วงเล็บ" data-aria-en="Bracket matching game">
+        <section class="game-panel bracket-panel" aria-labelledby="game-title">
+          <div class="panel-heading">
+            <div>
+              <p class="section-label" data-i18n-th="โจทย์ปัจจุบัน" data-i18n-en="Current puzzle">โจทย์ปัจจุบัน</p>
+              <h2 id="game-title" data-i18n-th="สตริงวงเล็บ" data-i18n-en="Bracket string">สตริงวงเล็บ</h2>
+            </div>
+            <button class="text-button" id="random-puzzle" type="button">
+              <span aria-hidden="true">↻</span><span data-i18n-th="สุ่มสตริงและเริ่ม" data-i18n-en="Randomize string & start">สุ่มสตริงและเริ่ม</span>
+            </button>
+          </div>
+
+          <div class="sequence-view" id="sequence-view" role="group" aria-label="ลำดับวงเล็บ" data-aria-th="ลำดับวงเล็บ" data-aria-en="Bracket sequence"></div>
+          <div class="progress-label">
+            <span data-i18n-th="อ่านแล้ว" data-i18n-en="Read">อ่านแล้ว</span>
+            <span id="progress-value">0 / 6 ตัว</span>
+          </div>
+          <div
+            class="progress-track"
+            id="progress-track"
+            role="progressbar"
+            aria-label="ความคืบหน้าการอ่านวงเล็บ"
+            data-aria-th="ความคืบหน้าการอ่านวงเล็บ"
+            data-aria-en="Bracket reading progress"
+            aria-valuemin="0"
+            aria-valuemax="6"
+            aria-valuenow="0"
+          >
+            <span id="progress-fill"></span>
+          </div>
+
+          <div class="stack-trace">
+            <section class="stack-panel" aria-labelledby="stack-title">
+              <div class="stack-heading">
+                <h3 id="stack-title">Stack</h3>
+                <span data-i18n-th="ตัวบนสุดอยู่ด้านบน" data-i18n-en="Top of stack is at the top">ตัวบนสุดอยู่ด้านบน</span>
+              </div>
+              <div class="stack-view" id="stack-view" aria-live="polite"></div>
+              <p class="stack-note" data-i18n-th="เข้าทีหลัง ออกก่อน" data-i18n-en="Last in, first out">เข้าทีหลัง ออกก่อน</p>
+            </section>
+
+            <section class="trace-panel" aria-labelledby="trace-title">
+              <div class="stack-heading">
+                <h3 id="trace-title" data-i18n-th="ขั้นตอน" data-i18n-en="Steps">ขั้นตอน</h3>
+                <span id="trace-count">0 รายการ</span>
+              </div>
+              <ol class="trace-list" id="trace-list" aria-live="polite"></ol>
+            </section>
+          </div>
+
+          <p class="simulation-status" id="simulation-status" role="status" aria-live="polite">
+            <span data-i18n-th="เริ่มจากตัวแรก แล้วกดอ่านตัวถัดไป" data-i18n-en="Start with the first bracket, then read the next one.">เริ่มจากตัวแรก แล้วกดอ่านตัวถัดไป</span>
+          </p>
+
+          <div class="game-actions">
+            <button class="button button-secondary" id="undo-step" type="button" disabled>
+              <span aria-hidden="true">↶</span><span data-i18n-th="ย้อนหนึ่งขั้น" data-i18n-en="Undo one step">ย้อนหนึ่งขั้น</span>
+            </button>
+            <button class="button button-primary" id="read-next" type="button">
+              <span data-i18n-th="อ่านตัวถัดไป" data-i18n-en="Read next">อ่านตัวถัดไป</span> <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="result-message" id="answer-result" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <aside class="parentheses-sidebar">
+          <section class="answer-card" aria-labelledby="answer-title">
+            <div class="answer-card-icon" aria-hidden="true">?</div>
+            <p class="section-label" data-i18n-th="ส่งคำตอบ" data-i18n-en="Submit your answer">ส่งคำตอบ</p>
+            <h2 id="answer-title" data-i18n-th="วงเล็บชุดนี้ถูกต้องไหม?" data-i18n-en="Are these brackets valid?">วงเล็บชุดนี้ถูกต้องไหม?</h2>
+            <p data-i18n-th="เลือกคำตอบได้เลย ไม่จำเป็นต้องอ่านทีละตัวก่อน" data-i18n-en="You can answer now without reading each bracket first.">เลือกคำตอบได้เลย ไม่จำเป็นต้องอ่านทีละตัวก่อน</p>
+            <div class="truth-actions">
+              <button class="button button-true" id="submit-valid" type="button">
+                <span data-i18n-th="ถูกต้อง" data-i18n-en="Valid">ถูกต้อง</span> <span>true</span>
+              </button>
+              <button class="button button-false" id="submit-invalid" type="button">
+                <span data-i18n-th="ไม่ถูกต้อง" data-i18n-en="Invalid">ไม่ถูกต้อง</span> <span>false</span>
+              </button>
+            </div>
+          </section>
+
+          <form class="custom-sequence" id="sequence-form">
+            <div class="custom-heading">
+              <div>
+                <p class="section-label" data-i18n-th="กำหนดโจทย์เอง" data-i18n-en="Custom puzzle">กำหนดโจทย์เอง</p>
+                <h2 data-i18n-th="ใส่วงเล็บชุดใหม่" data-i18n-en="Enter a new bracket string">ใส่วงเล็บชุดใหม่</h2>
+              </div>
+              <span class="custom-icon" aria-hidden="true">✳</span>
+            </div>
+            <label class="sequence-label" for="sequence-input" data-i18n-th="สตริงวงเล็บ" data-i18n-en="Bracket string">สตริงวงเล็บ</label>
+            <input
+              class="sequence-input"
+              id="sequence-input"
+              name="sequence"
+              type="text"
+              value="({[]})"
+              maxlength="60"
+              autocomplete="off"
+              spellcheck="false"
+              required
+              aria-describedby="sequence-help"
+            />
+            <p class="input-help" id="sequence-help" data-i18n-th="ใช้เฉพาะ (), [] และ {} (ไม่เกิน 60 ตัว)" data-i18n-en="Use only (), [], and {} (up to 60 characters).">ใช้เฉพาะ (), [] และ {} (ไม่เกิน 60 ตัว)</p>
+            <button class="button button-outline" type="submit"><span data-i18n-th="เริ่มโจทย์นี้" data-i18n-en="Start this puzzle">เริ่มโจทย์นี้</span> <span aria-hidden="true">→</span></button>
+          </form>
+
+          <section class="examples-card" aria-labelledby="examples-title">
+            <p class="section-label" data-i18n-th="ลองตัวอย่าง" data-i18n-en="Try an example">ลองตัวอย่าง</p>
+            <h2 id="examples-title" data-i18n-th="สังเกตลำดับการปิด" data-i18n-en="Watch the closing order">สังเกตลำดับการปิด</h2>
+            <div class="example-buttons">
+              <button class="sample-button" type="button" data-sequence="({[]})">
+                <code>({[]})</code><span data-i18n-th="ถูกต้อง" data-i18n-en="Valid">ถูกต้อง</span>
+              </button>
+              <button class="sample-button" type="button" data-sequence="([)]">
+                <code>([)]</code><span data-i18n-th="ปิดผิดลำดับ" data-i18n-en="Wrong order">ปิดผิดลำดับ</span>
+              </button>
+            </div>
+          </section>
+
+          <p class="rules-note"><span aria-hidden="true">ⓘ</span><span data-i18n-th="วงเล็บเปิดต้องปิดด้วยชนิดเดียวกัน และต้องปิดตามลำดับ" data-i18n-en="Each opening bracket must be matched by the same type, in the correct order.">วงเล็บเปิดต้องปิดด้วยชนิดเดียวกัน และต้องปิดตามลำดับ</span></p>
+        </aside>
+      </section>
+
+      <footer class="page-footer">
+        <span><span data-i18n-th="โจทย์ต้นฉบับ" data-i18n-en="Original problem">โจทย์ต้นฉบับ</span> <strong>Valid Parentheses</strong></span>
+        <span data-i18n-th="หนึ่งขั้น = อ่านวงเล็บหนึ่งตัวและอัปเดต stack" data-i18n-en="One step = read a bracket and update the stack">หนึ่งขั้น = อ่านวงเล็บหนึ่งตัวและอัปเดต stack</span>
+      </footer>
+    </main>
+  </body>
+</html>

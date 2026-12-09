@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <title>24 Game — Make 24</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./game.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="คิดให้เป็นเกม หน้าแรก" data-aria-th="คิดให้เป็นเกม หน้าแรก" data-aria-en="Think It Through home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="m3 10 9-7 9 7M5.5 8.5V21h13V8.5M9.5 21v-7h5v7" />
+            </svg>
+          </span>
+          <span data-i18n-th="คิดให้เป็นเกม" data-i18n-en="Think It Through">คิดให้เป็นเกม</span>
+        </a>
+        <div class="topbar-actions">
+          <a class="menu-return" href="./index.html" data-i18n-th="← เลือกเกม" data-i18n-en="← Choose a game">← เลือกเกม</a>
+          <button class="language-toggle" id="language-toggle" type="button" aria-label="เปลี่ยนภาษาเป็น English" title="เปลี่ยนภาษาเป็น English">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+            </svg>
+            <span class="language-toggle-label">EN</span>
+          </button>
+          <span class="problem-tag">LEETCODE <strong>#679</strong></span>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n-th="เกมฝึกคิด · MATH & BACKTRACKING" data-i18n-en="THINKING GAME · MATH & BACKTRACKING"> เกมฝึกคิด · MATH & BACKTRACKING</span></p>
+        <h1 id="page-title"><span data-i18n-th="ไพ่ 4 ใบ" data-i18n-en="Four cards">ไพ่ 4 ใบ</span><br /><span data-i18n-th="คิดให้ได้ 24" data-i18n-en="Make 24">คิดให้ได้ 24</span></h1>
+        <p class="intro-copy">
+          <span data-i18n-th="ใช้ตัวเลขทุกใบให้ครบ ใส่" data-i18n-en="Use every number card and combine them with">ใช้ตัวเลขทุกใบให้ครบ ใส่</span>
+          <strong>+</strong> <strong>−</strong> <strong>×</strong> <strong>÷</strong>
+          <span data-i18n-th="ได้ตามใจ แล้วลองหาคำตอบของโจทย์นี้" data-i18n-en="to solve the puzzle.">ได้ตามใจ แล้วลองหาคำตอบของโจทย์นี้</span>
+        </p>
+      </section>
+
+      <section class="game-layout" aria-label="เกม 24" data-aria-th="เกม 24" data-aria-en="24 Game">
+        <section class="game-panel" aria-labelledby="game-title">
+          <div class="panel-heading">
+            <div>
+              <p class="section-label" data-i18n-th="โจทย์ปัจจุบัน" data-i18n-en="Current puzzle">โจทย์ปัจจุบัน</p>
+              <h2 id="game-title"><span data-i18n-th="ทำให้ได้" data-i18n-en="Make">ทำให้ได้</span> <span class="target-number">24</span></h2>
+            </div>
+            <button class="text-button" id="new-deal" type="button">
+              <span aria-hidden="true">↻</span><span data-i18n-th="สุ่มไพ่และเริ่ม" data-i18n-en="Randomize cards & start">สุ่มไพ่และเริ่ม</span>
+            </button>
+          </div>
+
+          <div class="card-tray" id="card-tray" aria-label="ไพ่ตัวเลข" data-aria-th="ไพ่ตัวเลข" data-aria-en="Number cards"></div>
+          <p class="selection-hint" id="selection-hint" aria-live="polite">
+            <span data-i18n-th="เลือกไพ่ 2 ใบ เพื่อเริ่มคำนวณ" data-i18n-en="Select two cards to start calculating.">เลือกไพ่ 2 ใบ เพื่อเริ่มคำนวณ</span>
+          </p>
+
+          <div class="operator-row" aria-label="เลือกเครื่องหมายคำนวณ" data-aria-th="เลือกเครื่องหมายคำนวณ" data-aria-en="Choose an arithmetic operation">
+            <button class="operator-button" data-operator="+" type="button" disabled aria-label="บวก" data-aria-th="บวก" data-aria-en="Add">+</button>
+            <button class="operator-button" data-operator="-" type="button" disabled aria-label="ลบ" data-aria-th="ลบ" data-aria-en="Subtract">−</button>
+            <button class="operator-button" data-operator="*" type="button" disabled aria-label="คูณ" data-aria-th="คูณ" data-aria-en="Multiply">×</button>
+            <button class="operator-button" data-operator="/" type="button" disabled aria-label="หาร" data-aria-th="หาร" data-aria-en="Divide">÷</button>
+          </div>
+
+          <div class="move-list" id="move-list" aria-live="polite">
+            <span class="move-placeholder" data-i18n-th="ขั้นตอนที่คุณทำจะแสดงตรงนี้" data-i18n-en="Your calculation steps will appear here.">ขั้นตอนที่คุณทำจะแสดงตรงนี้</span>
+          </div>
+
+          <div class="game-actions">
+            <button class="button button-secondary" id="undo-move" type="button" disabled>
+              <span aria-hidden="true">↶</span><span data-i18n-th="ย้อนหนึ่งขั้น" data-i18n-en="Undo one step">ย้อนหนึ่งขั้น</span>
+            </button>
+            <button class="button button-primary" id="check-answer" type="button" disabled>
+              <span data-i18n-th="ส่งคำตอบ" data-i18n-en="Submit answer">ส่งคำตอบ</span>
+            </button>
+          </div>
+
+          <div class="result-message" id="result-message" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <aside class="side-panel">
+          <section class="answer-card" aria-labelledby="answer-title">
+            <div class="answer-card-icon" aria-hidden="true">?</div>
+            <p class="section-label" data-i18n-th="มั่นใจแล้วใช่ไหม" data-i18n-en="Ready to decide?">มั่นใจแล้วใช่ไหม</p>
+            <h2 id="answer-title" data-i18n-th="โจทย์นี้มีคำตอบหรือเปล่า?" data-i18n-en="Is this puzzle solvable?">โจทย์นี้มีคำตอบหรือเปล่า?</h2>
+            <p data-i18n-th="บางชุดตัวเลขอาจคิดยังไงก็ไม่ถึง 24 ลองตัดสินใจแล้วส่งคำตอบได้เลย" data-i18n-en="Some number sets cannot make 24. Decide whether this puzzle has a solution.">บางชุดตัวเลขอาจคิดยังไงก็ไม่ถึง 24 ลองตัดสินใจแล้วส่งคำตอบได้เลย</p>
+            <div class="truth-actions">
+              <button class="button button-true" id="answer-true" type="button">
+                <span data-i18n-th="มีคำตอบ" data-i18n-en="Solvable">มีคำตอบ</span> <span>true</span>
+              </button>
+              <button class="button button-false" id="answer-false" type="button">
+                <span data-i18n-th="ไม่มีคำตอบ" data-i18n-en="Not solvable">ไม่มีคำตอบ</span> <span>false</span>
+              </button>
+            </div>
+          </section>
+
+          <form class="custom-deal" id="custom-deal">
+            <div class="custom-heading">
+              <div>
+                <p class="section-label" data-i18n-th="กำหนดโจทย์เอง" data-i18n-en="Custom puzzle">กำหนดโจทย์เอง</p>
+                <h2 data-i18n-th="เลือกเลข 4 ใบ" data-i18n-en="Choose four numbers">เลือกเลข 4 ใบ</h2>
+              </div>
+              <span class="custom-icon" aria-hidden="true">✳</span>
+            </div>
+            <div class="number-inputs">
+              <label><span class="visually-hidden" data-i18n-th="เลขใบที่ 1" data-i18n-en="Card 1">เลขใบที่ 1</span><input name="card1" type="number" min="1" max="9" value="4" required /></label>
+              <label><span class="visually-hidden" data-i18n-th="เลขใบที่ 2" data-i18n-en="Card 2">เลขใบที่ 2</span><input name="card2" type="number" min="1" max="9" value="1" required /></label>
+              <label><span class="visually-hidden" data-i18n-th="เลขใบที่ 3" data-i18n-en="Card 3">เลขใบที่ 3</span><input name="card3" type="number" min="1" max="9" value="8" required /></label>
+              <label><span class="visually-hidden" data-i18n-th="เลขใบที่ 4" data-i18n-en="Card 4">เลขใบที่ 4</span><input name="card4" type="number" min="1" max="9" value="7" required /></label>
+            </div>
+            <button class="button button-outline" type="submit"><span data-i18n-th="เริ่มโจทย์นี้" data-i18n-en="Start this puzzle">เริ่มโจทย์นี้</span> <span aria-hidden="true">→</span></button>
+          </form>
+
+          <p class="rules-note"><span aria-hidden="true">ⓘ</span><span data-i18n-th="เลขแต่ละใบอยู่ในช่วง 1–9 · ใช้เลขทุกใบครั้งเดียว · ห้ามต่อเลข · หารเป็นทศนิยมได้" data-i18n-en="Each card is 1–9 · use every number once · do not join digits · decimals are allowed">เลขแต่ละใบอยู่ในช่วง 1–9 · ใช้เลขทุกใบครั้งเดียว · ห้ามต่อเลข · หารเป็นทศนิยมได้</span></p>
+        </aside>
+      </section>
+
+      <footer class="page-footer">
+        <span><span data-i18n-th="โจทย์ต้นฉบับ" data-i18n-en="Original problem">โจทย์ต้นฉบับ</span> <strong>24 Game</strong></span>
+        <span data-i18n-th="หนึ่งขั้น = เลือกไพ่สองใบแล้วคำนวณ" data-i18n-en="One step = select two cards and calculate">หนึ่งขั้น = เลือกไพ่สองใบแล้วคำนวณ</span>
+      </footer>
+    </main>
+  </body>
+</html>

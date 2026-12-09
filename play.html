@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <title>กำลังเปิดเกม — คิดให้เป็นเกม</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./play.css" />
+    <script type="module" src="./play.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="คิดให้เป็นเกม หน้าแรก" data-aria-th="คิดให้เป็นเกม หน้าแรก" data-aria-en="Think It Through home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="m3 10 9-7 9 7M5.5 8.5V21h13V8.5M9.5 21v-7h5v7" />
+            </svg>
+          </span>
+          <span data-i18n-th="คิดให้เป็นเกม" data-i18n-en="Think It Through">คิดให้เป็นเกม</span>
+        </a>
+        <div class="topbar-actions">
+          <a class="menu-return" href="./index.html" data-i18n-th="← เลือกเกม" data-i18n-en="← Choose a game">← เลือกเกม</a>
+          <button class="language-toggle" id="language-toggle" type="button" aria-label="เปลี่ยนภาษาเป็น English" title="เปลี่ยนภาษาเป็น English">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+            </svg>
+            <span class="language-toggle-label">EN</span>
+          </button>
+          <span class="problem-tag">LEETCODE <strong id="problem-number">#?</strong></span>
+        </div>
+      </header>
+
+      <section class="intro play-intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n-th="เกมฝึกคิด · LEETCODE" data-i18n-en="THINKING GAMES · LEETCODE"> เกมฝึกคิด · LEETCODE</span></p>
+        <h1 id="page-title" data-i18n-th="กำลังเปิดเกม" data-i18n-en="Loading game">กำลังเปิดเกม</h1>
+        <p class="intro-copy" id="problem-description"></p>
+        <span class="difficulty-pill" id="problem-difficulty"></span>
+      </section>
+
+      <div id="game-host"></div>
+      <p class="play-error" id="play-error" role="alert" hidden></p>
+
+      <footer class="page-footer">
+        <span><span data-i18n-th="โจทย์จากคลัง" data-i18n-en="Problems from">โจทย์จากคลัง</span> <strong>my-leetcode-sol</strong></span>
+        <a class="menu-return" href="./index.html" data-i18n-th="กลับไปเลือกเกม" data-i18n-en="Back to games">กลับไปเลือกเกม</a>
+      </footer>
+    </main>
+  </body>
+</html>

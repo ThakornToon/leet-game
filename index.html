@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <title>เลือกเกม — คิดให้เป็นเกม</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./menu.css" />
+    <script type="module" src="./menu.js"></script>
+  </head>
+  <body>
+    <main class="catalog-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="คิดให้เป็นเกม หน้าแรก" data-aria-th="คิดให้เป็นเกม หน้าแรก" data-aria-en="Think It Through home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="m3 10 9-7 9 7M5.5 8.5V21h13V8.5M9.5 21v-7h5v7" />
+            </svg>
+          </span>
+          <span data-i18n-th="คิดให้เป็นเกม" data-i18n-en="Think It Through">คิดให้เป็นเกม</span>
+        </a>
+        <div class="topbar-actions">
+          <button class="language-toggle" id="language-toggle" type="button" aria-label="เปลี่ยนภาษาเป็น English" title="เปลี่ยนภาษาเป็น English">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+            </svg>
+            <span class="language-toggle-label">EN</span>
+          </button>
+          <div class="catalog-total"><span id="playable-count">1</span> <span data-i18n-th="เกมเล่นได้" data-i18n-en="games ready">เกมเล่นได้</span></div>
+        </div>
+      </header>
+
+      <section class="catalog-intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> LEETCODE · PLAYABLE PROBLEMS</p>
+        <h1 id="page-title"><span data-i18n-th="เลือกโจทย์" data-i18n-en="Choose a problem">เลือกโจทย์</span><br /><span data-i18n-th="แล้วเริ่มเล่น" data-i18n-en="and start playing">แล้วเริ่มเล่น</span></h1>
+        <p class="catalog-copy" id="catalog-copy"></p>
+        <div class="catalog-stats" aria-label="สรุปเกม" data-aria-th="สรุปเกม" data-aria-en="Game summary">
+          <span><strong id="total-count">11</strong> <span data-i18n-th="โจทย์ที่คัดไว้" data-i18n-en="selected problems">โจทย์ที่คัดไว้</span></span>
+          <span class="stats-divider" aria-hidden="true"></span>
+          <span><strong id="planned-stat">10</strong> <span data-i18n-th="ไอเดียในคิว" data-i18n-en="planned ideas">ไอเดียในคิว</span></span>
+        </div>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="catalog-title">
+        <div class="catalog-heading">
+          <div>
+            <p class="section-label" data-i18n-th="คลังเกม" data-i18n-en="Game catalog">คลังเกม</p>
+            <h2 id="catalog-title" data-i18n-th="เลือกโจทย์ที่อยากเล่น" data-i18n-en="Choose a game">เลือกโจทย์ที่อยากเล่น</h2>
+          </div>
+          <span class="result-count" id="result-count" aria-live="polite"></span>
+        </div>
+
+        <div class="catalog-toolbar">
+          <label class="search-box">
+            <span class="visually-hidden" data-i18n-th="ค้นหาโจทย์" data-i18n-en="Search problems">ค้นหาโจทย์</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="problem-search" type="search" placeholder="ค้นหาชื่อโจทย์, หัวข้อ หรือเลขข้อ..." data-placeholder-th="ค้นหาชื่อโจทย์, หัวข้อ หรือเลขข้อ..." data-placeholder-en="Search by title, topic, or number..." autocomplete="off" />
+          </label>
+          <label class="select-box">
+            <span class="visually-hidden" data-i18n-th="กรองตามสถานะ" data-i18n-en="Filter by status">กรองตามสถานะ</span>
+            <select id="status-filter">
+              <option value="all" data-i18n-th="ทุกสถานะ" data-i18n-en="All statuses">ทุกสถานะ</option>
+              <option value="ready" data-i18n-th="เล่นได้" data-i18n-en="Ready">เล่นได้</option>
+              <option value="planned" data-i18n-th="อยู่ในคิว" data-i18n-en="Planned">อยู่ในคิว</option>
+            </select>
+          </label>
+          <label class="select-box">
+            <span class="visually-hidden" data-i18n-th="กรองตามระดับ" data-i18n-en="Filter by difficulty">กรองตามระดับ</span>
+            <select id="difficulty-filter">
+              <option value="all" data-i18n-th="ทุกระดับ" data-i18n-en="All levels">ทุกระดับ</option>
+              <option value="Easy" data-i18n-th="ง่าย" data-i18n-en="Easy">ง่าย</option>
+              <option value="Medium" data-i18n-th="ปานกลาง" data-i18n-en="Medium">ปานกลาง</option>
+              <option value="Hard" data-i18n-th="ยาก" data-i18n-en="Hard">ยาก</option>
+            </select>
+          </label>
+          <label class="select-box sort-box">
+            <span class="visually-hidden" data-i18n-th="จัดเรียงโจทย์" data-i18n-en="Sort problems">จัดเรียงโจทย์</span>
+            <select id="sort-filter">
+              <option value="number-asc" data-i18n-th="เลขข้อ: น้อยไปมาก" data-i18n-en="Number: low to high">เลขข้อ: น้อยไปมาก</option>
+              <option value="number-desc" data-i18n-th="เลขข้อ: มากไปน้อย" data-i18n-en="Number: high to low">เลขข้อ: มากไปน้อย</option>
+              <option value="title-asc" data-i18n-th="ชื่อ: A–Z" data-i18n-en="Title: A–Z">ชื่อ: A–Z</option>
+              <option value="difficulty" data-i18n-th="ระดับ: ง่ายไปยาก" data-i18n-en="Difficulty: easy to hard">ระดับ: ง่ายไปยาก</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="game-grid" id="game-grid" aria-live="polite"></div>
+        <nav class="pagination" id="pagination" aria-label="หน้ารายการโจทย์" data-aria-th="หน้ารายการโจทย์" data-aria-en="Problem pages" hidden>
+          <button class="page-button" id="previous-page" type="button" data-i18n-th="← ก่อนหน้า" data-i18n-en="← Previous">← ก่อนหน้า</button>
+          <span class="page-status" id="page-status"></span>
+          <button class="page-button" id="next-page" type="button" data-i18n-th="ถัดไป →" data-i18n-en="Next →">ถัดไป →</button>
+        </nav>
+        <p class="empty-state" id="empty-state" data-i18n-th="ไม่เจอโจทย์ที่ค้นหา ลองเปลี่ยนคำค้นหรือเงื่อนไขดูนะ" data-i18n-en="No problems found. Try a different search or filter." hidden>ไม่เจอโจทย์ที่ค้นหา ลองเปลี่ยนคำค้นหรือเงื่อนไขดูนะ</p>
+      </section>
+
+      <footer class="catalog-footer">
+        <span><span data-i18n-th="คัดจากโจทย์ที่ทำแล้วใน" data-i18n-en="Based on solved problems in">คัดจากโจทย์ที่ทำแล้วใน</span> <strong>my-leetcode-sol</strong></span>
+        <span data-i18n-th="ทุกโจทย์ในคลังพร้อมให้ลองเล่นแล้ว" data-i18n-en="Every problem in the catalog is ready to play.">ทุกโจทย์ในคลังพร้อมให้ลองเล่นแล้ว</span>
+      </footer>
+    </main>
+
+    <dialog class="idea-dialog" id="idea-dialog" aria-labelledby="dialog-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="ปิด" data-aria-th="ปิด" data-aria-en="Close">×</button>
+      </form>
+      <p class="section-label" id="dialog-number"></p>
+      <h2 id="dialog-title"></h2>
+      <span class="difficulty-pill" id="dialog-difficulty"></span>
+      <p class="dialog-description" id="dialog-description"></p>
+      <div class="dialog-idea">
+        <p class="section-label" data-i18n-th="ไอเดียรูปแบบเกม" data-i18n-en="Game idea">ไอเดียรูปแบบเกม</p>
+        <p id="dialog-concept"></p>
+      </div>
+      <div class="dialog-topics" id="dialog-topics"></div>
+      <p class="dialog-note" data-i18n-th="ยังอยู่ในคิว — เกมนี้ยังเล่นไม่ได้" data-i18n-en="Planned — this game is not playable yet.">ยังอยู่ในคิว — เกมนี้ยังเล่นไม่ได้</p>
+    </dialog>
+  </body>
+</html>
