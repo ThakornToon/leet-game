@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   showFeedback,
   sidePanel,
@@ -25,6 +26,7 @@ export function mount(root) {
     ),
   });
   let prices = [...examples[0]];
+  let maxDays = 100;
   let buyDay = null;
   let sellDay = null;
   const chart = element("div", "stock-chart");
@@ -54,6 +56,15 @@ export function mount(root) {
   shell.sidebar.append(guide);
   shell.board.append(chart, choiceLabel);
   shell.actions.append(actionButton(t("สุ่มราคาชุดใหม่", "Randomize prices"), newPuzzle, "button-secondary"));
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนวันสูงสุด", "Maximum number of days"),
+    min: 6,
+    max: 100,
+    onApply: (value) => {
+      maxDays = value;
+      newPuzzle();
+    },
+  });
 
   function maxProfit() {
     let minimum = Infinity;
@@ -67,7 +78,6 @@ export function mount(root) {
 
   function render() {
     const maximum = Math.max(...prices) || 1;
-    chart.style.gridTemplateColumns = `repeat(${prices.length}, minmax(0, 1fr))`;
     chart.replaceChildren(
       ...prices.map((price, day) => {
         const button = actionButton("", () => selectDay(day), "day-card");
@@ -139,7 +149,7 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const days = randomInteger(2, 8);
+    const days = randomInteger(6, maxDays);
     prices = Array.from({ length: days }, () => randomInteger(0, 10_000));
     buyDay = null;
     sellDay = null;

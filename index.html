@@ -49,7 +49,18 @@
             <p class="section-label" data-i18n-th="คลังเกม" data-i18n-en="Game catalog">คลังเกม</p>
             <h2 id="catalog-title" data-i18n-th="เลือกโจทย์ที่อยากเล่น" data-i18n-en="Choose a game">เลือกโจทย์ที่อยากเล่น</h2>
           </div>
-          <span class="result-count" id="result-count" aria-live="polite"></span>
+          <div class="catalog-heading-controls">
+            <label class="page-size-control">
+              <span data-i18n-th="แสดงต่อหน้า" data-i18n-en="Show per page">แสดงต่อหน้า</span>
+              <select id="page-size">
+                <option value="9">9</option>
+                <option value="18">18</option>
+                <option value="27">27</option>
+                <option value="36">36</option>
+              </select>
+            </label>
+            <span class="result-count" id="result-count" aria-live="polite"></span>
+          </div>
         </div>
 
         <div class="catalog-toolbar">
@@ -59,11 +70,9 @@
             <input id="problem-search" type="search" placeholder="ค้นหาชื่อโจทย์, หัวข้อ หรือเลขข้อ..." data-placeholder-th="ค้นหาชื่อโจทย์, หัวข้อ หรือเลขข้อ..." data-placeholder-en="Search by title, topic, or number..." autocomplete="off" />
           </label>
           <label class="select-box">
-            <span class="visually-hidden" data-i18n-th="กรองตามสถานะ" data-i18n-en="Filter by status">กรองตามสถานะ</span>
-            <select id="status-filter">
-              <option value="all" data-i18n-th="ทุกสถานะ" data-i18n-en="All statuses">ทุกสถานะ</option>
-              <option value="ready" data-i18n-th="เล่นได้" data-i18n-en="Ready">เล่นได้</option>
-              <option value="planned" data-i18n-th="อยู่ในคิว" data-i18n-en="Planned">อยู่ในคิว</option>
+            <span class="visually-hidden" data-i18n-th="กรองตามแท็กโจทย์" data-i18n-en="Filter by problem tag">กรองตามแท็กโจทย์</span>
+            <select id="topic-filter">
+              <option value="all" data-i18n-th="ทุกแท็ก" data-i18n-en="All tags">ทุกแท็ก</option>
             </select>
           </label>
           <label class="select-box">
@@ -89,7 +98,12 @@
         <div class="game-grid" id="game-grid" aria-live="polite"></div>
         <nav class="pagination" id="pagination" aria-label="หน้ารายการโจทย์" data-aria-th="หน้ารายการโจทย์" data-aria-en="Problem pages" hidden>
           <button class="page-button" id="previous-page" type="button" data-i18n-th="← ก่อนหน้า" data-i18n-en="← Previous">← ก่อนหน้า</button>
-          <span class="page-status" id="page-status"></span>
+          <label class="page-status">
+            <span class="visually-hidden" data-i18n-th="ไปยังหน้า" data-i18n-en="Go to page">ไปยังหน้า</span>
+            <input class="page-number" id="page-number" type="number" min="1" step="1" value="1" required />
+            <span aria-hidden="true">/</span>
+            <span id="page-count" aria-hidden="true">1</span>
+          </label>
           <button class="page-button" id="next-page" type="button" data-i18n-th="ถัดไป →" data-i18n-en="Next →">ถัดไป →</button>
         </nav>
         <p class="empty-state" id="empty-state" data-i18n-th="ไม่เจอโจทย์ที่ค้นหา ลองเปลี่ยนคำค้นหรือเงื่อนไขดูนะ" data-i18n-en="No problems found. Try a different search or filter." hidden>ไม่เจอโจทย์ที่ค้นหา ลองเปลี่ยนคำค้นหรือเงื่อนไขดูนะ</p>

@@ -275,6 +275,11 @@
   font-weight: 600;
 }
 
+.random-limit-label .sequence-input {
+  display: block;
+  margin-top: 7px;
+}
+
 .sequence-input {
   width: 100%;
   height: 46px;

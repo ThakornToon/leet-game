@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   showFeedback,
   sidePanel,
@@ -28,6 +29,7 @@ export function mount(root) {
   });
   let current = seed.map((row) => [...row]);
   let answer = current.map((row) => row.map(() => 0));
+  let maxDimension = 20;
   const boards = element("div", "life-boards");
   const currentBoard = element("div", "life-board");
   const answerBoard = element("div", "life-board");
@@ -58,6 +60,15 @@ export function mount(root) {
     element("p", "", t("กระดานซ้ายเป็นรุ่นปัจจุบัน กระดานขวาให้คุณกรอกสถานะที่คาดว่าจะเกิดในรุ่นถัดไป", "The left board shows the current generation. Fill in the next generation on the right.")),
   );
   shell.sidebar.append(guide);
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("ความยาวด้านสูงสุด", "Maximum side length"),
+    min: 6,
+    max: 20,
+    onApply: (value) => {
+      maxDimension = value;
+      randomPattern();
+    },
+  });
 
   function renderBoard(container, grid, editable, prefix) {
     container.replaceChildren();
@@ -131,8 +142,8 @@ export function mount(root) {
   }
 
   function randomPattern() {
-    const height = randomInteger(3, 12);
-    const width = randomInteger(3, 12);
+    const height = randomInteger(6, maxDimension);
+    const width = randomInteger(6, maxDimension);
     current = Array.from({ length: height }, () =>
       Array.from({ length: width }, () => (Math.random() < 0.34 ? 1 : 0)),
     );

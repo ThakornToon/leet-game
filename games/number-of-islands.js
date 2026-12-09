@@ -4,6 +4,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   showFeedback,
   sidePanel,
@@ -30,6 +31,7 @@ export function mount(root) {
   ];
   let revealed = new Map();
   let islandCount = 0;
+  let maxDimension = 20;
   const map = element("div", "cell-grid island-grid");
   const discoveryCount = element("span", "stat-chip");
   const answerField = labelledInput(t("จำนวนเกาะ", "Number of islands"), { type: "number", min: 0, value: "" });
@@ -54,6 +56,15 @@ export function mount(root) {
     element("p", "", t("แผ่นดินที่แตะกันเฉียง ๆ ถือเป็นคนละเกาะ", "Diagonally touching land belongs to separate islands.")),
   );
   shell.sidebar.append(guide);
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("ความยาวด้านสูงสุด", "Maximum side length"),
+    min: 6,
+    max: 20,
+    onApply: (value) => {
+      maxDimension = value;
+      newMap();
+    },
+  });
 
   function componentFrom(startRow, startColumn) {
     const queue = [[startRow, startColumn]];
@@ -117,7 +128,7 @@ export function mount(root) {
         const button = element(
           "button",
           `cell-button ${cell ? "cell-land" : "cell-water"}${island !== undefined ? ` island-color-${island % 6}` : ""}`,
-          cell ? (island === undefined ? t("ดิน", "Land") : "●") : t("น้ำ", "Water"),
+          cell ? "●" : "·",
         );
         button.type = "button";
         button.disabled = !cell || island !== undefined;
@@ -158,8 +169,8 @@ export function mount(root) {
   }
 
   function newMap() {
-    const height = randomInteger(2, 12);
-    const width = randomInteger(2, 12);
+    const height = randomInteger(6, maxDimension);
+    const width = randomInteger(6, maxDimension);
     grid = Array.from({ length: height }, () =>
       Array.from({ length: width }, () => (Math.random() < 0.42 ? 1 : 0)),
     );

@@ -1,0 +1,161 @@
+import {
+  actionButton,
+  clearFeedback,
+  createGameShell,
+  element,
+  randomInteger,
+  randomSizeLimitControl,
+  setStatus,
+  showFeedback,
+  sidePanel,
+  t,
+} from "./shared.js";
+
+export function mount(root) {
+  const shell = createGameShell(root, {
+    title: t("รวมช่วงเวลาที่ทับกัน", "Merge overlapping intervals"),
+    description: t(
+      "เลือกช่วงเวลาสองช่วงที่ทับกัน แล้วรวมเป็นช่วงเดียว ส่งคำตอบเมื่อไม่มีช่วงใดทับกันแล้ว",
+      "Select two overlapping intervals and merge them. Submit when no intervals overlap.",
+    ),
+  });
+  let intervals = [];
+  let maxIntervals = 50;
+  let selected = [];
+  const intervalList = element("div", "number-tiles");
+  const mergeButton = actionButton(t("รวมช่วงที่เลือก", "Merge selected"), mergeSelected, "button-primary");
+  const submitButton = actionButton(t("ส่งคำตอบ", "Submit intervals"), submitAnswer, "button-primary");
+  const panel = sidePanel(
+    shell.sidebar,
+    t("จัดการช่วงเวลา", "Work with intervals"),
+    t("รวมช่วงที่ทับกัน", "Merge overlapping ranges"),
+    t(
+      "เลือกช่วงสองช่วงที่ทับกันหรือแตะกัน แล้วรวมให้ครอบคลุมทั้งสองช่วง",
+      "Select two ranges that overlap or touch, then merge them to cover both.",
+    ),
+  );
+  panel.append(mergeButton, submitButton);
+  shell.board.append(intervalList);
+  shell.actions.append(actionButton(t("สุ่มช่วงเวลาใหม่", "Randomize intervals"), newRound, "button-secondary"));
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนช่วงสูงสุด", "Maximum number of intervals"),
+    min: 6,
+    max: 50,
+    onApply: (value) => {
+      maxIntervals = value;
+      newRound();
+    },
+  });
+
+  function sorted(values) {
+    return [...values].sort((a, b) => a.start - b.start || a.end - b.end);
+  }
+
+  function expectedIntervals() {
+    const result = [];
+    for (const interval of sorted(intervals)) {
+      const previous = result[result.length - 1];
+      if (previous && interval.start <= previous.end) {
+        previous.end = Math.max(previous.end, interval.end);
+      } else {
+        result.push({ ...interval });
+      }
+    }
+    return result;
+  }
+
+  function render() {
+    const ordered = sorted(intervals);
+    intervalList.replaceChildren(...ordered.map((interval) => {
+      const button = actionButton(
+        `[${interval.start}, ${interval.end}]`,
+        () => toggleSelection(interval.id),
+        "choice-tile",
+      );
+      button.classList.toggle("is-selected", selected.includes(interval.id));
+      button.setAttribute("aria-pressed", String(selected.includes(interval.id)));
+      button.setAttribute("aria-label", t(
+        `ช่วง ${interval.start} ถึง ${interval.end}${selected.includes(interval.id) ? " เลือกแล้ว" : ""}`,
+        `Interval ${interval.start} to ${interval.end}${selected.includes(interval.id) ? ", selected" : ""}`,
+      ));
+      return button;
+    }));
+    mergeButton.disabled = selected.length !== 2;
+  }
+
+  function toggleSelection(id) {
+    if (selected.includes(id)) {
+      selected = selected.filter((item) => item !== id);
+    } else if (selected.length < 2) {
+      selected = [...selected, id];
+    } else {
+      selected = [selected[1], id];
+    }
+    clearFeedback(shell);
+    setStatus(shell, t("เลือกช่วงที่ทับกันสองช่วง แล้วกดรวมช่วง", "Select two overlapping intervals, then merge them."));
+    render();
+  }
+
+  function mergeSelected() {
+    if (selected.length !== 2) return;
+    const first = intervals.find((interval) => interval.id === selected[0]);
+    const second = intervals.find((interval) => interval.id === selected[1]);
+    if (!first || !second) return;
+    if (first.start > second.end || second.start > first.end) {
+      setStatus(shell, t("สองช่วงนี้ไม่ทับกัน เลือกช่วงที่ทับหรือแตะกัน", "Those intervals do not overlap. Choose ranges that overlap or touch."), "error");
+      showFeedback(shell, "error", t("ยังรวมช่วงที่เลือกไม่ได้", "The selected intervals cannot be merged."));
+      return;
+    }
+    intervals = intervals.filter((interval) => !selected.includes(interval.id));
+    intervals.push({
+      id: Math.max(...intervals.map((interval) => interval.id), first.id, second.id) + 1,
+      start: Math.min(first.start, second.start),
+      end: Math.max(first.end, second.end),
+    });
+    selected = [];
+    clearFeedback(shell);
+    setStatus(shell, t("รวมช่วงแล้ว ตรวจดูว่ายังมีช่วงอื่นทับกันหรือไม่", "Merged. Check whether any other intervals still overlap."));
+    render();
+  }
+
+  function submitAnswer() {
+    if (selected.length > 0) {
+      setStatus(shell, t("ยกเลิกการเลือกช่วงก่อนส่งคำตอบ", "Deselect the intervals before submitting."), "error");
+      return;
+    }
+    const expected = expectedIntervals();
+    const actual = sorted(intervals);
+    const correct = actual.length === expected.length &&
+      actual.every((interval, index) =>
+        interval.start === expected[index].start && interval.end === expected[index].end,
+      );
+    if (correct) {
+      setStatus(shell, t("ถูกต้อง! ไม่มีช่วงใดทับกันแล้ว", "Correct! No intervals overlap."), "success");
+      showFeedback(shell, "success", t("รวมช่วงทั้งหมดได้ถูกต้อง", "You merged all intervals correctly."));
+    } else {
+      setStatus(shell, t("ยังมีช่วงที่ควรรวมอีก หรือมีช่วงที่ถูกรวมเกินไป", "Some intervals still need merging, or a merge covered too much."), "error");
+      showFeedback(shell, "error", t("ตรวจช่วงที่ทับกันแล้วลองอีกครั้ง", "Check the overlapping ranges and try again."));
+    }
+  }
+
+  function newRound() {
+    const count = randomInteger(6, maxIntervals);
+    const firstStart = randomInteger(0, 12);
+    const firstEnd = firstStart + randomInteger(3, 7);
+    const overlappingStart = randomInteger(firstStart + 1, firstEnd);
+    intervals = [
+      { id: 0, start: firstStart, end: firstEnd },
+      { id: 1, start: overlappingStart, end: overlappingStart + randomInteger(2, 6) },
+      ...Array.from({ length: count - 2 }, (_, index) => {
+        const start = randomInteger(0, 28);
+        return { id: index + 2, start, end: start + randomInteger(1, 7) };
+      }),
+    ];
+    selected = [];
+    clearFeedback(shell);
+    setStatus(shell, t("เลือกช่วงสองช่วงที่ทับกันเพื่อเริ่มรวม", "Select two overlapping intervals to begin merging."));
+    render();
+  }
+
+  newRound();
+}

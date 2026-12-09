@@ -61,6 +61,31 @@ export function settingsPanel(sidebar, label, title) {
   return panel;
 }
 
+export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
+  const panel = settingsPanel(
+    sidebar,
+    t("ตั้งค่าการสุ่ม", "Randomization"),
+    t("กำหนดเพดานขนาด", "Set a size limit"),
+  );
+  const field = labelledInput(label, { type: "number", value: max, min, max, step: 1 });
+  const applyButton = actionButton(
+    t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"),
+    () => {
+      const value = field.input.valueAsNumber;
+      field.input.setCustomValidity(
+        Number.isInteger(value) && value >= min && value <= max
+          ? ""
+          : t(`ใส่จำนวนเต็มตั้งแต่ ${min} ถึง ${max}`, `Enter a whole number from ${min} to ${max}.`),
+      );
+      if (!field.input.reportValidity()) return;
+      onApply(value);
+    },
+    "button-outline",
+  );
+  field.input.addEventListener("input", () => field.input.setCustomValidity(""));
+  panel.append(field.label, applyButton);
+}
+
 export function labelledInput(labelText, {
   type = "text",
   value = "",

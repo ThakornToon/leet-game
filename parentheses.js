@@ -19,6 +19,7 @@ const progressValue = document.querySelector("#progress-value");
 const simulationStatusText = document.querySelector("#simulation-status");
 const answerResult = document.querySelector("#answer-result");
 const sequenceInput = document.querySelector("#sequence-input");
+const randomLengthLimit = document.querySelector("#random-length-limit");
 const readNextButton = document.querySelector("#read-next");
 const undoButton = document.querySelector("#undo-step");
 const answerButtons = [
@@ -278,12 +279,12 @@ function startPuzzle(value) {
   render();
 }
 
-function createRandomPuzzle() {
-  if (Math.random() < 0.5) {
-    return createBalancedSequence(randomInteger(1, 30));
-  }
-
-  return `${createBalancedSequence(randomInteger(0, 29))})`;
+function createRandomPuzzle(maxLength) {
+  const balanced = createBalancedSequence(randomInteger(3, Math.floor(maxLength / 2)));
+  if (Math.random() < 0.5) return balanced;
+  return balanced.length < maxLength
+    ? `${balanced})`
+    : `${balanced.slice(0, -1)}(`;
 }
 
 function createBalancedSequence(pairCount) {
@@ -311,9 +312,17 @@ answerButtons[0].addEventListener("click", () => submitAnswer(true));
 answerButtons[1].addEventListener("click", () => submitAnswer(false));
 
 document.querySelector("#random-puzzle").addEventListener("click", () => {
-  startPuzzle(createRandomPuzzle());
+  const maxLength = randomLengthLimit.valueAsNumber;
+  randomLengthLimit.setCustomValidity(
+    Number.isInteger(maxLength) && maxLength >= 6 && maxLength <= 200
+      ? ""
+      : t("ใส่จำนวนเต็มตั้งแต่ 6 ถึง 200", "Enter a whole number from 6 to 200."),
+  );
+  if (!randomLengthLimit.reportValidity()) return;
+  startPuzzle(createRandomPuzzle(maxLength));
 });
 
+randomLengthLimit.addEventListener("input", () => randomLengthLimit.setCustomValidity(""));
 document.querySelector("#sequence-form").addEventListener("submit", (event) => {
   event.preventDefault();
   startPuzzle(sequenceInput.value);

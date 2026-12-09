@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   showFeedback,
   sidePanel,
@@ -19,6 +20,7 @@ export function mount(root) {
     ),
   });
   let values = [3, 2, 1, 5, 6, 4];
+  let maxItems = 100;
   let rank = 2;
   let selected = null;
   const prompt = element("p", "target-label", "");
@@ -27,6 +29,15 @@ export function mount(root) {
   checkButton.disabled = true;
   shell.board.append(prompt, tiles);
   shell.actions.append(checkButton, actionButton(t("สุ่มชุดตัวเลขและอันดับ", "Randomize numbers & rank"), newPuzzle, "button-secondary"));
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนตัวเลขสูงสุด", "Maximum number count"),
+    min: 6,
+    max: 100,
+    onApply: (value) => {
+      maxItems = value;
+      newPuzzle();
+    },
+  });
   sidePanel(
     shell.sidebar,
     t("โจทย์", "Challenge"),
@@ -82,7 +93,7 @@ export function mount(root) {
 
   function newPuzzle() {
     values = [];
-    const length = randomInteger(2, 12);
+    const length = randomInteger(6, maxItems);
     while (values.length < length) {
       const value = randomInteger(-10_000, 10_000);
       if (!values.includes(value)) values.push(value);

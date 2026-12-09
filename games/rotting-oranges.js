@@ -5,6 +5,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   showFeedback,
   sidePanel,
@@ -28,6 +29,7 @@ export function mount(root) {
   let grid = initialGrid.map((row) => [...row]);
   let minute = 0;
   let finished = false;
+  let maxDimension = 20;
   const map = element("div", "cell-grid orange-grid");
   const minuteLabel = element("span", "stat-chip");
   const answerPanel = sidePanel(
@@ -52,6 +54,15 @@ export function mount(root) {
     stepButton,
     actionButton(t("สุ่มตารางและเริ่ม", "Randomize grid & start"), newPuzzle, "button-secondary"),
   );
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("ความยาวด้านสูงสุด", "Maximum side length"),
+    min: 6,
+    max: 20,
+    onApply: (value) => {
+      maxDimension = value;
+      newPuzzle();
+    },
+  });
 
   function render() {
     map.style.gridTemplateColumns = `repeat(${grid[0].length}, minmax(0, 1fr))`;
@@ -62,7 +73,7 @@ export function mount(root) {
         const cell = element(
           "div",
           `cell-button orange-cell orange-${value}`,
-          value === 0 ? "·" : value === 1 ? t("สด", "Fresh") : t("เน่า", "Rotten"),
+          value === 0 ? "·" : value === 1 ? "●" : "◉",
         );
         cell.setAttribute("aria-label", t(
           `แถว ${rowIndex + 1} คอลัมน์ ${columnIndex + 1}: ${type}`,
@@ -177,8 +188,8 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const height = randomInteger(2, 8);
-    const width = randomInteger(2, 8);
+    const height = randomInteger(6, maxDimension);
+    const width = randomInteger(6, maxDimension);
     initialGrid = Array.from({ length: height }, () =>
       Array.from({ length: width }, () => randomInteger(0, 2)),
     );

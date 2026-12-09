@@ -4,6 +4,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   settingsPanel,
   showFeedback,
@@ -19,7 +20,8 @@ export function mount(root) {
       "Climb n stairs, taking one or two steps each time. How many different ways can you reach the top?",
     ),
   });
-  let steps = 5;
+  let steps = 6;
+  let maxSteps = 45;
   let position = 0;
   let path = [];
   const target = element("p", "target-label", "");
@@ -31,6 +33,15 @@ export function mount(root) {
   const twoSteps = actionButton(t("ก้าว 2 ขั้น", "Step 2"), () => takeStep(2), "button-outline");
   const undo = actionButton(t("ย้อนหนึ่งก้าว", "Undo one step"), undoStep, "button-secondary");
   shell.actions.append(oneStep, twoSteps, undo);
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนขั้นสูงสุด", "Maximum number of steps"),
+    min: 6,
+    max: 45,
+    onApply: (value) => {
+      maxSteps = value;
+      newPuzzle();
+    },
+  });
 
   const side = sidePanel(
     shell.sidebar,
@@ -153,7 +164,7 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const nextSteps = randomInteger(1, 45);
+    const nextSteps = randomInteger(6, maxSteps);
     stairCountField.input.value = String(nextSteps);
     startRound(nextSteps);
   }

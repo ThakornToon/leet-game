@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   showFeedback,
   sidePanel,
@@ -19,6 +20,7 @@ export function mount(root) {
     ),
   });
   let asteroids = [5, 10, -5];
+  let maxAsteroids = 100;
   let nextIndex = 0;
   let survivors = [];
   let trace = [];
@@ -63,6 +65,15 @@ export function mount(root) {
     actionButton(t("ย้อนหนึ่งขั้น", "Undo one step"), undoStep, "button-secondary"),
     actionButton(t("สุ่มอุกกาบาตชุดใหม่", "Randomize asteroid set"), newPuzzle, "button-outline"),
   );
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนดาวเคราะห์น้อยสูงสุด", "Maximum number of asteroids"),
+    min: 6,
+    max: 100,
+    onApply: (value) => {
+      maxAsteroids = value;
+      newPuzzle();
+    },
+  });
 
   function render() {
     incoming.replaceChildren(
@@ -183,7 +194,7 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const length = randomInteger(2, 12);
+    const length = randomInteger(6, maxAsteroids);
     asteroids = Array.from({ length }, () => {
       const size = randomInteger(1, 1000);
       return Math.random() < 0.5 ? size : -size;

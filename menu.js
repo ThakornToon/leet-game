@@ -3,10 +3,11 @@ import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.j
 
 initializeLanguage();
 const language = getLanguage();
-const pageSize = 9;
+const pageSizeSelect = document.querySelector("#page-size");
+let pageSize = Number(pageSizeSelect.value);
 const gameGrid = document.querySelector("#game-grid");
 const searchInput = document.querySelector("#problem-search");
-const statusFilter = document.querySelector("#status-filter");
+const topicFilter = document.querySelector("#topic-filter");
 const difficultyFilter = document.querySelector("#difficulty-filter");
 const sortFilter = document.querySelector("#sort-filter");
 const resultCount = document.querySelector("#result-count");
@@ -15,7 +16,17 @@ const ideaDialog = document.querySelector("#idea-dialog");
 const pagination = document.querySelector("#pagination");
 const previousPageButton = document.querySelector("#previous-page");
 const nextPageButton = document.querySelector("#next-page");
-const pageStatus = document.querySelector("#page-status");
+const pageNumberInput = document.querySelector("#page-number");
+const pageCountLabel = document.querySelector("#page-count");
+
+const topics = [...new Set(problemCatalog.flatMap((problem) => problem.topics))]
+  .sort((a, b) => a.localeCompare(b, "en"));
+for (const topic of topics) {
+  const option = document.createElement("option");
+  option.value = topic;
+  option.textContent = topic;
+  topicFilter.append(option);
+}
 
 const readyCount = problemCatalog.filter((problem) => problem.status === "ready").length;
 const plannedCount = problemCatalog.length - readyCount;
@@ -40,7 +51,7 @@ let currentPage = 0;
 
 function renderCatalog() {
   const query = searchInput.value.trim().toLocaleLowerCase();
-  const status = statusFilter.value;
+  const topic = topicFilter.value;
   const difficulty = difficultyFilter.value;
   const visibleProblems = problemCatalog.filter((problem) => {
     const matchesQuery =
@@ -57,9 +68,9 @@ function renderCatalog() {
         .join(" ")
         .toLocaleLowerCase()
         .includes(query);
-    const matchesStatus = status === "all" || problem.status === status;
+    const matchesTopic = topic === "all" || problem.topics.includes(topic);
     const matchesDifficulty = difficulty === "all" || problem.difficulty === difficulty;
-    return matchesQuery && matchesStatus && matchesDifficulty;
+    return matchesQuery && matchesTopic && matchesDifficulty;
   });
   visibleProblems.sort((first, second) => {
     switch (sortFilter.value) {
@@ -84,7 +95,7 @@ function renderCatalog() {
     currentPage * pageSize,
     (currentPage + 1) * pageSize,
   );
-  gameGrid.replaceChildren(...pageProblems.map(renderProblem));
+  gameGrid.replaceChildren(...pageProblems.map((problem) => renderProblem(problem, topic)));
   const firstResult = visibleProblems.length === 0 ? 0 : currentPage * pageSize + 1;
   const lastResult = Math.min((currentPage + 1) * pageSize, visibleProblems.length);
   resultCount.textContent =
@@ -96,14 +107,13 @@ function renderCatalog() {
   pagination.hidden = visibleProblems.length <= pageSize;
   previousPageButton.disabled = currentPage === 0;
   nextPageButton.disabled = currentPage >= pageCount - 1;
-  pageStatus.textContent =
-    language === "en"
-      ? `${currentPage + 1} of ${pageCount}`
-      : `${currentPage + 1} / ${pageCount}`;
+  pageNumberInput.max = String(pageCount);
+  pageNumberInput.value = String(currentPage + 1);
+  pageCountLabel.textContent = String(pageCount);
   emptyState.hidden = visibleProblems.length !== 0;
 }
 
-function renderProblem(problem) {
+function renderProblem(problem, selectedTopic) {
   const isReady = problem.status === "ready";
   const card = document.createElement(isReady ? "a" : "article");
   card.className = `game-card${isReady ? " game-card-ready" : " game-card-planned"}`;
@@ -151,7 +161,10 @@ function renderProblem(problem) {
   footer.className = "game-card-footer";
   const topicList = document.createElement("span");
   topicList.className = "topic-list";
-  topicList.textContent = problem.topics.slice(0, 2).join(" · ");
+  const visibleTopics = selectedTopic === "all"
+    ? problem.topics
+    : [selectedTopic, ...problem.topics.filter((topic) => topic !== selectedTopic)];
+  topicList.textContent = visibleTopics.slice(0, 2).join(" · ");
   footer.append(topicList);
 
   const action = document.createElement("span");
@@ -208,10 +221,31 @@ function resetPageAndRender() {
   renderCatalog();
 }
 
+function navigateToEnteredPage() {
+  if (!pageNumberInput.reportValidity()) return;
+  const page = pageNumberInput.valueAsNumber - 1;
+  if (page === currentPage) return;
+  currentPage = page;
+  renderCatalog();
+}
+
 searchInput.addEventListener("input", resetPageAndRender);
-statusFilter.addEventListener("change", resetPageAndRender);
+topicFilter.addEventListener("change", resetPageAndRender);
 difficultyFilter.addEventListener("change", resetPageAndRender);
 sortFilter.addEventListener("change", resetPageAndRender);
+pageSizeSelect.addEventListener("change", () => {
+  pageSize = Number(pageSizeSelect.value);
+  currentPage = 0;
+  renderCatalog();
+});
+pageNumberInput.addEventListener("input", () => pageNumberInput.setCustomValidity(""));
+pageNumberInput.addEventListener("change", navigateToEnteredPage);
+pageNumberInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    navigateToEnteredPage();
+  }
+});
 previousPageButton.addEventListener("click", () => {
   currentPage -= 1;
   renderCatalog();

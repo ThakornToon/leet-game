@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSizeLimitControl,
   setStatus,
   showFeedback,
   sidePanel,
@@ -20,6 +21,7 @@ export function mount(root) {
   });
   let numbers = [2, 7, 11, 15];
   let target = 9;
+  let maxItems = 100;
   let selection = [];
   const targetLabel = element("p", "target-label", "");
   const tiles = element("div", "number-tiles sum-tiles");
@@ -44,6 +46,15 @@ export function mount(root) {
     element("p", "", t("เลขแต่ละใบแทน index หนึ่งตำแหน่ง การ์ดคนละใบอาจมีค่าเท่ากันได้", "Each card represents one array index. Different cards may have the same value.")),
   );
   shell.sidebar.append(guide);
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนตัวเลขสูงสุด", "Maximum number count"),
+    min: 6,
+    max: 100,
+    onApply: (value) => {
+      maxItems = value;
+      newPuzzle();
+    },
+  });
 
   function render() {
     targetLabel.replaceChildren(
@@ -94,7 +105,7 @@ export function mount(root) {
     }
     target = first + second;
     numbers = [first, second];
-    const length = randomInteger(2, 10);
+    const length = randomInteger(6, maxItems);
     while (numbers.length < length) {
       const candidate = randomInteger(-1_000_000_000, 1_000_000_000);
       if (numbers.some((value) => value + candidate === target)) continue;
