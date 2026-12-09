@@ -11,6 +11,7 @@ const gameLoaders = new Map([
   [215, () => import("./games/kth-largest.js")],
   [121, () => import("./games/stock.js")],
   [70, () => import("./games/climbing-stairs.js")],
+  [20, () => import("./games/valid-parentheses.js")],
   [11, () => import("./games/container-with-most-water.js")],
   [22, () => import("./games/generate-parentheses.js")],
   [42, () => import("./games/trapping-rain-water.js")],

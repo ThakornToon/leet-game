@@ -17,12 +17,10 @@ python3 -m http.server 8000
 ```
 
 Open <http://localhost:8000> to browse, search, sort, and choose a game. The 24
-Game and Valid Parentheses also have dedicated pages at
-<http://localhost:8000/game.html> and
-<http://localhost:8000/valid-parentheses.html>.
+Game has a dedicated page at <http://localhost:8000/game.html>; the other games
+use the shared runner. For example:
 
-The other games use the shared runner. For example:
-<http://localhost:8000/play.html?problem=374>.
+<http://localhost:8000/play.html?problem=20>.
 
 ## Game catalog
 
@@ -108,7 +106,8 @@ designed board or item counts.
 
 Game metadata and links live in `catalog.js`. To add a game, add its metadata
 and module, then register its lazy import in `play.js` (or create a dedicated
-page like #679 and #20). The shared runner loads only the selected game module.
+page like #679 when a game needs its own layout). The shared runner loads only
+the selected game module.
 The catalog supports search, problem-tag and difficulty filters, sorting,
 selectable page sizes, and direct page navigation.
 

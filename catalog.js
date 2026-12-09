@@ -21,7 +21,7 @@ export const problemCatalog = [
     descriptionEn: "Check whether every opening bracket is closed in the correct order.",
     gameConceptEn: "Read the brackets from left to right and use a stack to match them.",
     status: "ready",
-    href: "./valid-parentheses.html",
+    href: "./play.html?problem=20",
   },
   {
     number: 374,
