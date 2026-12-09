@@ -30,8 +30,7 @@ export function mount(root) {
   let finished = false;
   let trail = new Set();
   let maxDimension = 20;
-  const starts = element("div", "number-tiles");
-  const board = element("div", "cell-grid");
+  const board = element("div", "ball-board");
   const answerField = labelledInput(t("ช่องทางออก (1 ถึง 7 หรือ -1 ถ้าติด)", "Exit column (1 to 7, or -1 if stuck)"), {
     type: "number",
     min: -1,
@@ -48,7 +47,6 @@ export function mount(root) {
   panel.append(answerField.label, checkButton);
   shell.board.append(
     element("p", "lane-label", t("เลือกคอลัมน์เริ่มต้น", "Choose a starting column")),
-    starts,
     board,
   );
   const stepButton = actionButton(t("ปล่อยลงหนึ่งแถว", "Drop one row"), step, "button-primary");
@@ -74,25 +72,66 @@ export function mount(root) {
   });
 
   function render() {
-    starts.replaceChildren(...Array.from({ length: columns }, (_, index) => {
-      const button = actionButton(String(index + 1), () => chooseStart(index), `choice-tile${index === startColumn ? " is-selected" : ""}`);
-      button.disabled = !finished && startColumn >= 0;
-      button.setAttribute("aria-label", t(`เริ่มคอลัมน์ ${index + 1}`, `Start in column ${index + 1}`));
-      return button;
-    }));
-    board.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
-    board.replaceChildren();
-    grid.forEach((line, rowIndex) => line.forEach((slope, columnIndex) => {
-      const key = `${rowIndex},${columnIndex}`;
-      const cell = element(
-        "div",
-        `cell-button${trail.has(key) ? " is-selected" : ""}${startColumn >= 0 && rowIndex === row && columnIndex === column && !finished ? " cell-land" : ""}`,
-        slope === 1 ? "↘" : "↙",
-      );
-      cell.setAttribute("aria-label", t(`แถว ${rowIndex + 1} คอลัมน์ ${columnIndex + 1}: เอียง ${slope === 1 ? "ขวา" : "ซ้าย"}`, `Row ${rowIndex + 1}, column ${columnIndex + 1}: slopes ${slope === 1 ? "right" : "left"}`));
-      board.append(cell);
-    }));
+    renderDiagram();
     stepButton.disabled = startColumn < 0 || finished;
+  }
+
+  function renderDiagram() {
+    const ns = "http://www.w3.org/2000/svg";
+    const cell = 76;
+    const left = 54;
+    const top = 58;
+    const width = left + columns * cell + 18;
+    const height = top + rows * cell + 40;
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.style.width = `${width}px`;
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", t("แผนภาพทิศทางแผงและทางเดินของลูกบอล", "Diagram of panel slopes and ball paths"));
+    const add = (tag, attrs, content = "") => {
+      const node = document.createElementNS(ns, tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (content) node.textContent = content;
+      svg.append(node);
+      return node;
+    };
+    for (let c = 0; c <= columns; c += 1) {
+      const x = left + c * cell;
+      add("line", { x1: x, y1: top, x2: x, y2: top + rows * cell, class: c === 0 || c === columns ? "ball-wall" : "ball-grid-line" });
+    }
+    for (let r = 0; r <= rows; r += 1) {
+      const y = top + r * cell;
+      add("line", { x1: left, y1: y, x2: left + columns * cell, y2: y, class: "ball-grid-line" });
+    }
+    grid.forEach((line, r) => line.forEach((slope, c) => {
+      const x = left + c * cell;
+      const y = top + r * cell;
+      add("line", { x1: x + (slope === 1 ? 5 : cell - 5), y1: y + 5, x2: x + (slope === 1 ? cell - 5 : 5), y2: y + cell - 5, class: "ball-slope" });
+    }));
+    for (let c = 0; c < columns; c += 1) {
+      const x = left + (c + 0.5) * cell;
+      const ball = add("circle", { cx: x, cy: 24, r: 15, class: `ball-start${c === startColumn ? " is-active" : ""}`, role: "button", tabindex: !finished && startColumn >= 0 ? "-1" : "0", "aria-label": t(`เริ่มจากคอลัมน์ ${c + 1}`, `Start in column ${c + 1}`) });
+      ball.addEventListener("click", () => chooseStart(c));
+      ball.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseStart(c); }
+      });
+      add("text", { x, y: 29, class: "ball-start-label", "pointer-events": "none" }, `b${c}`);
+      add("text", { x, y: height - 10, class: "ball-column-label" }, t(`คอลัมน์ ${c}`, `Col ${c}`));
+    }
+    for (let r = 0; r < rows; r += 1) {
+      add("text", { x: 3, y: top + r * cell + cell / 2 + 4, class: "ball-row-label" }, t(`แถว ${r}`, `Row ${r}`));
+    }
+    if (startColumn >= 0 && trail.size) {
+      const points = [...trail].map((key) => {
+        const [r, c] = key.split(",").map(Number);
+        return `${left + (c + 0.5) * cell},${top + (r + 0.5) * cell}`;
+      }).join(" ");
+      add("polyline", { points, class: "ball-trail" });
+      const x = left + (column + 0.5) * cell;
+      const y = top + (row + 0.5) * cell;
+      add("circle", { cx: x, cy: y, r: 7, class: "ball-current" });
+    }
+    board.replaceChildren(svg);
   }
 
   function chooseStart(index) {

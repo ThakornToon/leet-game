@@ -219,6 +219,36 @@
   gap: 10px;
 }
 
+.ball-board {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e6e5dc;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.ball-board svg {
+  display: block;
+  max-width: none;
+  margin: 0 auto;
+}
+
+.ball-grid-line { stroke: #343a32; stroke-width: 1.5; }
+.ball-wall { stroke: #242821; stroke-width: 6; }
+.ball-slope { stroke: #d7d94b; stroke-width: 2.4; }
+.ball-start { fill: #e9eee6; stroke: #7c9278; stroke-width: 1.5; cursor: pointer; }
+.ball-start:focus { outline: none; stroke: #30362f; stroke-width: 3; }
+.ball-start.is-active { fill: #df4b4e; stroke: #b83438; }
+.ball-start-label, .ball-column-label, .ball-row-label {
+  fill: #343a32;
+  font-family: inherit;
+  font-size: 12px;
+  text-anchor: middle;
+}
+.ball-row-label { text-anchor: start; font-size: 11px; }
+.ball-trail { fill: none; stroke: #dc3e43; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ball-current { fill: #dc3e43; stroke: #fffefa; stroke-width: 2; }
+
 .container-chart-viewport,
 .rain-water-chart-viewport {
   width: 100%;
