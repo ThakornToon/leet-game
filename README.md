@@ -107,9 +107,10 @@ designed board or item counts.
 | #1706 Where Will the Ball Fall | 10–20 rows and columns; panels slope left or right |
 
 Game metadata and links live in `catalog.js`. To add a game, add its metadata
-and module, then connect the module in `play.js` (or create a dedicated page
-like #679 and #20). The catalog supports search, problem-tag and difficulty
-filters, sorting, selectable page sizes, and direct page navigation.
+and module, then register its lazy import in `play.js` (or create a dedicated
+page like #679 and #20). The shared runner loads only the selected game module.
+The catalog supports search, problem-tag and difficulty filters, sorting,
+selectable page sizes, and direct page navigation.
 
 ## Language
 
