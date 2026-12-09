@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -148,7 +149,7 @@ export function mount(root) {
   }
 
   function newRound() {
-    const count = randomInteger(6, maxCards);
+    const count = randomSize(6, maxCards);
     totalCards = count;
     const unique = new Set();
     while (unique.size < count) unique.add(randomInteger(1, 99));

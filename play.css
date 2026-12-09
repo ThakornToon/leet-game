@@ -140,6 +140,53 @@
   line-height: 1.75;
 }
 
+.parentheses-coverage-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.parentheses-coverage-status {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.parentheses-coverage-status[data-kind="success"] {
+  color: #3e6946;
+}
+
+.parentheses-answer-history {
+  padding-top: 9px;
+  border-top: 1px solid rgba(36, 38, 31, 0.1);
+}
+
+.parentheses-answer-history summary {
+  color: #465b49;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.parentheses-answer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 10px 0 0;
+  padding: 0 6px 0 0;
+  list-style: none;
+}
+
+.parentheses-answer-list li {
+  padding: 6px;
+  border: 1px solid #e8e7df;
+  border-radius: 7px;
+  background: #fcfbf7;
+  font-family: monospace;
+  text-align: center;
+}
+
 .play-error {
   padding: 14px 16px;
   border: 1px solid #e5c4ba;
@@ -166,7 +213,8 @@
   gap: 10px;
 }
 
-.container-chart-viewport {
+.container-chart-viewport,
+.rain-water-chart-viewport {
   width: 100%;
   overflow-x: auto;
   border: 1px solid #e6e5dc;
@@ -174,24 +222,33 @@
   background: #fcfbf7;
 }
 
-.container-chart {
+.container-chart,
+.rain-water-chart {
   display: block;
   max-width: none;
 }
 
-.container-grid-line {
+.rain-water-chart {
+  margin-inline: auto;
+}
+
+.container-grid-line,
+.rain-water-grid-line {
   stroke: #ecebe4;
   stroke-width: 1;
 }
 
-.container-axis {
+.container-axis,
+.rain-water-axis {
   fill: none;
   stroke: #8b8d82;
   stroke-width: 1.5;
 }
 
 .container-axis-label,
-.container-index-label {
+.container-index-label,
+.rain-water-axis-label,
+.rain-water-index-label {
   fill: #77796f;
   font-family: var(--mono);
   font-size: 11px;
@@ -203,7 +260,8 @@
   font-size: 12px;
 }
 
-.container-bar {
+.container-bar,
+.rain-water-bar {
   fill: #343a32;
 }
 
@@ -211,19 +269,87 @@
   fill: #c65a4e;
 }
 
-.container-water-area {
+.rain-water-bar.is-selected {
+  fill: #343a32;
+  stroke: #c65a4e;
+  stroke-width: 2;
+}
+
+.container-water-area,
+.rain-water-area {
   fill: #9dc9ed;
   opacity: 0.75;
 }
 
-.container-hit-area {
+.container-hit-area,
+.rain-water-hit-area {
   cursor: pointer;
 }
 
-.container-hit-area:focus-visible {
+.container-hit-area:focus-visible,
+.rain-water-hit-area:focus-visible {
   outline: none;
   stroke: #596e8c;
   stroke-width: 2;
+}
+
+.rain-water-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  color: #656a60;
+  font-size: 13px;
+}
+
+.rain-water-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rain-water-legend > span::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  content: "";
+}
+
+.rain-water-legend-terrain::before {
+  background: #343a32;
+}
+
+.rain-water-legend-water::before {
+  background: #9dc9ed;
+}
+
+.rain-water-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 12px;
+  border: 1px solid #e6e5dc;
+  border-radius: 10px;
+  background: #fcfbf7;
+}
+
+.rain-water-selected {
+  margin: 0;
+  color: #45483f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rain-water-height-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.rain-water-height-controls .button {
+  min-width: 44px;
+  min-height: 40px;
 }
 
 .container-area {
@@ -416,6 +542,16 @@
   margin: 0 auto;
 }
 
+.minesweeper-grid {
+  margin: 12px auto 0;
+}
+
+.minesweeper-counter {
+  display: block;
+  width: fit-content;
+  margin-top: 16px;
+}
+
 .cell-button {
   display: grid;
   min-width: 0;
@@ -444,6 +580,112 @@ button.cell-button {
 button.cell-button:disabled {
   cursor: default;
   opacity: 0.9;
+}
+
+.minesweeper-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: #656a60;
+  font-size: 12px;
+}
+
+.minesweeper-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.minesweeper-legend-item::before {
+  width: 14px;
+  height: 14px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  content: "";
+}
+
+.minesweeper-legend-covered::before {
+  border-color: #aebca8;
+  background: linear-gradient(145deg, #e1e9de, #c6d5c2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(56, 73, 53, 0.13);
+}
+
+.minesweeper-legend-revealed::before {
+  border-color: #e0e3da;
+  background: #f6f7f2;
+  box-shadow: inset 0 1px 3px rgba(37, 43, 34, 0.16);
+}
+
+.minesweeper-legend-flagged::before {
+  border-color: #d9934f;
+  background: #fff0d9;
+}
+
+.minesweeper-cell {
+  border-color: #aebca8;
+  background: linear-gradient(145deg, #e1e9de, #c6d5c2);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -2px 0 rgba(56, 73, 53, 0.13);
+  color: #687865;
+}
+
+.minesweeper-cell.is-covered {
+  background: linear-gradient(145deg, #e1e9de, #c6d5c2);
+}
+
+.minesweeper-cell.is-revealed {
+  border-color: #e0e3da;
+  background: #f6f7f2;
+  box-shadow: inset 0 1px 3px rgba(37, 43, 34, 0.16);
+  color: #565b54;
+}
+
+.minesweeper-cell.is-flagged {
+  border-color: #d9934f;
+  background: #fff0d9;
+  color: #b74537;
+}
+
+.minesweeper-grid .cell-button:disabled {
+  opacity: 1;
+}
+
+.minesweeper-cell.mine-count-1 {
+  color: #356da8;
+}
+
+.minesweeper-cell.mine-count-2 {
+  color: #3d824b;
+}
+
+.minesweeper-cell.mine-count-3 {
+  color: #cf4c42;
+}
+
+.minesweeper-cell.mine-count-4 {
+  color: #604c9b;
+}
+
+.minesweeper-cell.mine-count-5 {
+  color: #8d3c34;
+}
+
+.minesweeper-cell.mine-count-6 {
+  color: #328b8e;
+}
+
+.minesweeper-cell.mine-count-7 {
+  color: #343a32;
+}
+
+.minesweeper-cell.mine-count-8 {
+  color: #77796f;
+}
+
+.minesweeper-cell.cell-mine {
+  border-color: #ad4036;
+  background: #c24c40;
+  color: #fff;
 }
 
 .cell-water {

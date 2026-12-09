@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -105,7 +106,7 @@ export function mount(root) {
     }
     target = first + second;
     numbers = [first, second];
-    const length = randomInteger(6, maxItems);
+    const length = randomSize(6, maxItems);
     while (numbers.length < length) {
       const candidate = randomInteger(-1_000_000_000, 1_000_000_000);
       if (numbers.some((value) => value + candidate === target)) continue;

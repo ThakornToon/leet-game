@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -164,8 +165,8 @@ export function mount(root) {
   }
 
   function newRound() {
-    capacity = randomInteger(6, maxCapacity);
-    const operationCount = randomInteger(6, maxOperations);
+    capacity = randomSize(6, maxCapacity);
+    const operationCount = randomSize(6, maxOperations);
     cache = Array.from({ length: capacity }, (_, index) => ({
       key: `K${index + 1}`,
       value: randomInteger(1, 99),

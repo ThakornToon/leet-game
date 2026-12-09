@@ -5,6 +5,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -127,7 +128,7 @@ export function mount(root) {
   }
 
   function newRound() {
-    versionCount = randomInteger(20, maxVersions);
+    versionCount = randomSize(20, maxVersions);
     firstBad = randomInteger(1, versionCount);
     low = 1;
     high = versionCount;

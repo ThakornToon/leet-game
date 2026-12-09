@@ -3,7 +3,7 @@ import {
   clearFeedback,
   createGameShell,
   element,
-  randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -157,7 +157,7 @@ export function mount(root) {
   }
 
   function newRound() {
-    size = randomInteger(6, maxDimension);
+    size = randomSize(6, maxDimension);
     grid = Array.from({ length: size }, () =>
       Array.from({ length: size }, () => Math.random() > 0.28),
     );

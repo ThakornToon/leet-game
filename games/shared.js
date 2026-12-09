@@ -68,6 +68,14 @@ export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
     t("กำหนดเพดานขนาด", "Set a size limit"),
   );
   const field = labelledInput(label, { type: "number", value: max, min, max, step: 1 });
+  const hint = element(
+    "p",
+    "module-side-description",
+    t(
+      "สุ่มขนาดตั้งแต่อย่างน้อยครึ่งหนึ่งของเพดานจนถึงเพดาน",
+      "Randomized size ranges from at least half the limit up to the limit.",
+    ),
+  );
   const applyButton = actionButton(
     t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"),
     () => {
@@ -83,7 +91,7 @@ export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
     "button-outline",
   );
   field.input.addEventListener("input", () => field.input.setCustomValidity(""));
-  panel.append(field.label, applyButton);
+  panel.append(field.label, hint, applyButton);
 }
 
 export function labelledInput(labelText, {
@@ -127,4 +135,8 @@ export function clearFeedback(shell) {
 
 export function randomInteger(minimum, maximum) {
   return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+}
+
+export function randomSize(minimum, maximum) {
+  return randomInteger(Math.max(minimum, Math.ceil(maximum / 2)), maximum);
 }

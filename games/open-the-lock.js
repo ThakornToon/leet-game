@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -142,7 +143,7 @@ export function mount(root) {
     target = String(randomInteger(1, 9999)).padStart(4, "0");
     do {
       deadends = new Set();
-      const count = randomInteger(6, maxDeadends);
+      const count = randomSize(6, maxDeadends);
       while (deadends.size < count) {
         const candidate = String(randomInteger(0, 9999)).padStart(4, "0");
         if (candidate !== startCode && candidate !== target) deadends.add(candidate);

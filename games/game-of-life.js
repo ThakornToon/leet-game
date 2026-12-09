@@ -3,7 +3,7 @@ import {
   clearFeedback,
   createGameShell,
   element,
-  randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -142,8 +142,8 @@ export function mount(root) {
   }
 
   function randomPattern() {
-    const height = randomInteger(6, maxDimension);
-    const width = randomInteger(6, maxDimension);
+    const height = randomSize(6, maxDimension);
+    const width = randomSize(6, maxDimension);
     current = Array.from({ length: height }, () =>
       Array.from({ length: width }, () => (Math.random() < 0.34 ? 1 : 0)),
     );

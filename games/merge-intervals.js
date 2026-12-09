@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -139,7 +140,7 @@ export function mount(root) {
   }
 
   function newRound() {
-    const count = randomInteger(6, maxIntervals);
+    const count = randomSize(6, maxIntervals);
     const firstStart = randomInteger(0, 12);
     const firstEnd = firstStart + randomInteger(3, 7);
     const overlappingStart = randomInteger(firstStart + 1, firstEnd);

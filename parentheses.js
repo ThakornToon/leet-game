@@ -1,5 +1,5 @@
 import { initializeLanguage, t } from "./i18n.js";
-import { randomInteger } from "./games/shared.js";
+import { randomInteger, randomSize } from "./games/shared.js";
 
 initializeLanguage();
 document.title = t("จับคู่วงเล็บ — LeetCode #20", "Match Brackets — LeetCode #20");
@@ -280,7 +280,7 @@ function startPuzzle(value) {
 }
 
 function createRandomPuzzle(maxLength) {
-  const balanced = createBalancedSequence(randomInteger(3, Math.floor(maxLength / 2)));
+  const balanced = createBalancedSequence(randomSize(3, Math.floor(maxLength / 2)));
   if (Math.random() < 0.5) return balanced;
   return balanced.length < maxLength
     ? `${balanced})`

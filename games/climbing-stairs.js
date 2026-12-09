@@ -3,7 +3,7 @@ import {
   createGameShell,
   element,
   labelledInput,
-  randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   settingsPanel,
@@ -164,7 +164,7 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const nextSteps = randomInteger(6, maxSteps);
+    const nextSteps = randomSize(6, maxSteps);
     stairCountField.input.value = String(nextSteps);
     startRound(nextSteps);
   }

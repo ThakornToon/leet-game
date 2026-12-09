@@ -5,6 +5,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -130,7 +131,7 @@ export function mount(root) {
   }
 
   function newRound() {
-    const length = randomInteger(7, maxDays);
+    const length = randomSize(7, maxDays);
     temperatures = Array.from({ length }, () => randomInteger(5, 35));
     revealed = new Set();
     selectedDay = null;

@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -194,7 +195,7 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const length = randomInteger(6, maxAsteroids);
+    const length = randomSize(6, maxAsteroids);
     asteroids = Array.from({ length }, () => {
       const size = randomInteger(1, 1000);
       return Math.random() < 0.5 ? size : -size;

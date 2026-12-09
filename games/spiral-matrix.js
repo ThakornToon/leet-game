@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -129,8 +130,8 @@ export function mount(root) {
   }
 
   function newRound() {
-    const rows = randomInteger(6, maxDimension);
-    const columns = randomInteger(6, maxDimension);
+    const rows = randomSize(6, maxDimension);
+    const columns = randomSize(6, maxDimension);
     matrix = Array.from({ length: rows }, () =>
       Array.from({ length: columns }, () => randomInteger(0, 9)),
     );

@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -149,7 +150,7 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const days = randomInteger(6, maxDays);
+    const days = randomSize(6, maxDays);
     prices = Array.from({ length: days }, () => randomInteger(0, 10_000));
     buyDay = null;
     sellDay = null;

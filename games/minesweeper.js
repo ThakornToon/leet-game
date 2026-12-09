@@ -27,10 +27,16 @@ export function mount(root) {
   let firstMove = true;
   let flagMode = false;
   let finished = false;
-  const grid = element("div", "cell-grid");
-  const counter = element("span", "stat-chip");
+  const grid = element("div", "cell-grid minesweeper-grid");
+  const legend = element("div", "minesweeper-legend");
+  const counter = element("span", "stat-chip minesweeper-counter");
   const modeButton = actionButton("", toggleMode, "button-outline");
-  shell.board.append(grid, counter);
+  legend.append(
+    element("span", "minesweeper-legend-item minesweeper-legend-covered", t("ยังไม่เปิด", "Unrevealed")),
+    element("span", "minesweeper-legend-item minesweeper-legend-revealed", t("เปิดแล้ว", "Revealed")),
+    element("span", "minesweeper-legend-item minesweeper-legend-flagged", t("ปักธง", "Flagged")),
+  );
+  shell.board.append(legend, grid, counter);
   shell.actions.append(modeButton, actionButton(t("สุ่มกระดานใหม่", "Randomize board"), newRound, "button-secondary"));
   sidePanel(
     shell.sidebar,
@@ -142,14 +148,16 @@ export function mount(root) {
     grid.replaceChildren();
     board.forEach((line, row) => line.forEach((cell, column) => {
       const revealedMine = cell.mine && finished;
+      const isRevealed = cell.revealed || revealedMine;
       const number = cell.revealed && !cell.mine ? adjacentMines(row, column) : 0;
-      const label = cell.revealed || revealedMine
-        ? (cell.mine ? "✹" : number ? String(number) : "·")
-        : cell.flagged ? "⚑" : "·";
+      const label = isRevealed
+        ? (cell.mine ? "✹" : number ? String(number) : "")
+        : cell.flagged ? "⚑" : "";
       const button = actionButton(label, () => {
         if (flagMode) toggleFlag(row, column);
         else reveal(row, column);
-      }, `cell-button${cell.revealed ? " is-revealed" : ""}${revealedMine ? " cell-mine" : ""}`);
+      }, `cell-button minesweeper-cell${isRevealed ? " is-revealed" : cell.flagged ? " is-flagged" : " is-covered"}${revealedMine ? " cell-mine" : ""}`);
+      if (cell.revealed && number > 0) button.classList.add(`mine-count-${number}`);
       button.disabled = finished || (cell.revealed && !revealedMine);
       button.setAttribute("aria-label", t(
         `แถว ${row + 1} คอลัมน์ ${column + 1}: ${revealedMine ? "ระเบิด" : cell.revealed ? `มีระเบิดข้างเคียง ${number} ลูก` : cell.flagged ? "ปักธง" : "ยังไม่เปิด"}`,

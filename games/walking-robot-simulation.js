@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -197,7 +198,7 @@ export function mount(root) {
 
   function newRound() {
     let remainingSteps = 8;
-    commands = Array.from({ length: randomInteger(7, maxCommands) }, () => {
+    commands = Array.from({ length: randomSize(7, maxCommands) }, () => {
       if (remainingSteps === 0 || Math.random() < 0.38) return Math.random() < 0.5 ? -1 : -2;
       const distance = randomInteger(1, Math.min(3, remainingSteps));
       remainingSteps -= distance;
@@ -205,7 +206,7 @@ export function mount(root) {
     });
     if (!commands.some((command) => command > 0)) commands[0] = 2;
     obstacles = new Set();
-    const obstacleCount = randomInteger(6, maxObstacles);
+    const obstacleCount = randomSize(6, maxObstacles);
     while (obstacles.size < obstacleCount) {
       const ox = randomInteger(-6, 6);
       const oy = randomInteger(-6, 6);

@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -230,7 +231,7 @@ export function mount(root) {
   }
 
   function newRound() {
-    const length = randomInteger(6, maxLines);
+    const length = randomSize(6, maxLines);
     heights = Array.from({ length }, () => randomInteger(1, 9));
     selected = [];
     clearFeedback(shell);

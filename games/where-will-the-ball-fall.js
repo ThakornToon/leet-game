@@ -5,6 +5,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -168,8 +169,8 @@ export function mount(root) {
   }
 
   function newRound() {
-    rows = randomInteger(6, maxDimension);
-    columns = randomInteger(6, maxDimension);
+    rows = randomSize(6, maxDimension);
+    columns = randomSize(6, maxDimension);
     grid = Array.from({ length: rows }, () =>
       Array.from({ length: columns }, () => randomInteger(0, 1) ? 1 : -1),
     );

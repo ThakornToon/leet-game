@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -149,8 +150,8 @@ export function mount(root) {
   }
 
   function newMap() {
-    const height = randomInteger(6, maxDimension);
-    const width = randomInteger(6, maxDimension);
+    const height = randomSize(6, maxDimension);
+    const width = randomSize(6, maxDimension);
     grid = Array.from({ length: height }, () =>
       Array.from({ length: width }, () => Number(Math.random() < 0.43)),
     );

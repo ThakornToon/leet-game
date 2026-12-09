@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -93,7 +94,7 @@ export function mount(root) {
 
   function newPuzzle() {
     values = [];
-    const length = randomInteger(6, maxItems);
+    const length = randomSize(6, maxItems);
     while (values.length < length) {
       const value = randomInteger(-10_000, 10_000);
       if (!values.includes(value)) values.push(value);

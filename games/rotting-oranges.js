@@ -5,6 +5,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -188,8 +189,8 @@ export function mount(root) {
   }
 
   function newPuzzle() {
-    const height = randomInteger(6, maxDimension);
-    const width = randomInteger(6, maxDimension);
+    const height = randomSize(6, maxDimension);
+    const width = randomSize(6, maxDimension);
     initialGrid = Array.from({ length: height }, () =>
       Array.from({ length: width }, () => randomInteger(0, 2)),
     );

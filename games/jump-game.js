@@ -4,6 +4,7 @@ import {
   createGameShell,
   element,
   randomInteger,
+  randomSize,
   randomSizeLimitControl,
   setStatus,
   showFeedback,
@@ -137,7 +138,7 @@ export function mount(root) {
   }
 
   function newRound() {
-    jumps = Array.from({ length: randomInteger(6, maxPositions) }, () => randomInteger(0, 4));
+    jumps = Array.from({ length: randomSize(6, maxPositions) }, () => randomInteger(0, 4));
     jumps[0] = Math.max(1, jumps[0]);
     jumps[jumps.length - 1] = 0;
     position = 0;
