@@ -5,6 +5,7 @@ import {
   element,
   labelledInput,
   randomInteger,
+  renderSearchRange,
   setStatus,
   settingsPanel,
   showFeedback,
@@ -27,7 +28,6 @@ export function mount(root) {
   let attempts = [];
   let finished = false;
   const limitLabel = element("span", "stat-chip");
-  const rangeLabel = element("strong", "range-value");
   const counterLabel = element("strong", "range-value");
   const guessList = element("ol", "guess-history");
   const guessForm = element("form", "answer-check guess-form");
@@ -41,7 +41,8 @@ export function mount(root) {
   guessButton.type = "submit";
   guessForm.append(guessField.label, guessButton);
   const range = element("div", "guess-range");
-  range.append(element("span", "", t("ช่วงค้นหา", "Search range")), rangeLabel);
+  const boundaryView = element("div", "search-range-host");
+  range.append(element("span", "", t("ช่วงค้นหา", "Search range")), boundaryView);
   shell.board.append(range, element("div", "guess-stats", ""), guessList, guessForm);
   const stats = shell.board.querySelector(".guess-stats");
   stats.append(limitLabel, counterLabel);
@@ -115,7 +116,7 @@ export function mount(root) {
     guessField.input.setCustomValidity("");
     guessButton.disabled = false;
     guessList.replaceChildren();
-    rangeLabel.textContent = `${lowerBound} – ${upperBound}`;
+    renderSearchRange(boundaryView, { min: 1, max: maximum, low: lowerBound, high: upperBound });
     counterLabel.textContent = t("ทายแล้ว 0 ครั้ง", "0 guesses");
     limitLabel.textContent = t(
       `ควรทายไม่เกิน ${Math.ceil(Math.log2(maximum + 1))} ครั้ง`,
@@ -165,7 +166,7 @@ export function mount(root) {
     }
     guessField.input.min = String(lowerBound);
     guessField.input.max = String(upperBound);
-    rangeLabel.textContent = `${lowerBound} – ${upperBound}`;
+    renderSearchRange(boundaryView, { min: 1, max: maximum, low: lowerBound, high: upperBound });
     const limit = Math.ceil(Math.log2(maximum + 1));
     if (attempts.length >= limit) {
       finished = true;

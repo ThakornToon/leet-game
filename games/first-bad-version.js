@@ -7,6 +7,7 @@ import {
   randomInteger,
   randomSize,
   randomSizeLimitControl,
+  renderSearchRange,
   setStatus,
   showFeedback,
   sidePanel,
@@ -28,7 +29,7 @@ export function mount(root) {
   let tests = 0;
   let finished = false;
   let maxVersions = 1000;
-  const rangeLabel = element("p", "target-label", "");
+  const rangeLabel = element("div", "search-range-host");
   const testHistory = element("ol", "guess-history");
   const inputField = labelledInput(t("เวอร์ชันที่ต้องการตรวจ", "Version to test"), {
     type: "number",
@@ -69,10 +70,7 @@ export function mount(root) {
   });
 
   function render() {
-    rangeLabel.textContent = t(
-      `ช่วงที่ยังเป็นไปได้: ${low} – ${high}`,
-      `Possible range: ${low} – ${high}`,
-    );
+    renderSearchRange(rangeLabel, { min: 1, max: versionCount, low, high });
     optimalLabel.textContent = t(
       `ค้นหาได้ในไม่เกิน ${Math.ceil(Math.log2(versionCount))} ครั้ง`,
       `Binary search needs at most ${Math.ceil(Math.log2(versionCount))} tests.`,

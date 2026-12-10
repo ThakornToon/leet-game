@@ -109,6 +109,33 @@ export function renderDpWorksheet(container, id, raw) {
   container.append(section);
 }
 
+export function renderSearchRange(container, { min, max, low, high }) {
+  const range = element("div", "search-boundary-range");
+  const summary = element("p", "target-label", t(`ช่วงที่ยังเป็นไปได้: ${low}–${high}`, `Possible range: ${low}–${high}`));
+  const track = element("div", "search-boundary-track");
+  track.setAttribute("role", "img");
+  track.setAttribute("aria-label", t(`ขอบเขตค้นหาจาก ${low} ถึง ${high}`, `Search bounds from ${low} to ${high}`));
+  const band = element("span", "search-boundary-band");
+  const width = Math.max(1, max - min);
+  const start = Math.max(0, Math.min(100, ((low - min) / width) * 100));
+  const end = Math.max(0, Math.min(100, ((high - min) / width) * 100));
+  band.style.left = `${start}%`;
+  band.style.width = `${Math.max(0, end - start)}%`;
+  track.append(band);
+  for (const [value, label, cls] of [[low, "LOW", "is-low"], [high, "HIGH", "is-high"]]) {
+    if (value < min || value > max) continue;
+    const marker = element("span", `search-boundary-marker ${cls}`);
+    marker.style.left = `${((value - min) / width) * 100}%`;
+    marker.setAttribute("aria-hidden", "true");
+    marker.title = `${label}: ${value}`;
+    track.append(marker);
+  }
+  const ends = element("div", "search-boundary-ends");
+  ends.append(element("span", "", String(min)), element("span", "", String(max)));
+  range.append(summary, track, ends);
+  container.replaceChildren(range);
+}
+
 export function actionButton(text, onClick, variant = "button-outline") {
   const item = element("button", `button ${variant}`, text);
   item.type = "button";
