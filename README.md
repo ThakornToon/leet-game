@@ -22,6 +22,19 @@ use the shared runner. For example:
 
 <http://localhost:8000/play.html?problem=20>.
 
+If you use VS Code, you can also install the Live Server extension, then
+right-click `index.html` and select **Open with Live Server**.
+
+## Language
+
+Use the language selector in the top bar to switch between Thai and English.
+Your choice is saved in this browser.
+
+## Typeface
+
+The interface uses Sarabun for Thai and English, with Thonburi/Tahoma fallbacks.
+Fonts are not loaded from an external network.
+
 ## Game catalog
 
 | LeetCode | Difficulty | Game |
@@ -61,7 +74,7 @@ use the shared runner. For example:
 | #498 Diagonal Traverse | Medium | Select cells in alternating diagonal order |
 | #566 Reshape the Matrix | Easy | Move values into a new matrix shape without reordering |
 | #766 Toeplitz Matrix | Easy | Check whether every diagonal keeps a constant value |
-| #807 Max Increase to Keep City Skyline | Medium | Calculate how much each building can grow without changing the skyline |
+| #807 Max Increase to Keep City Skyline | Medium | Find each building's maximum increase within its row and column skyline limits, then sum the increases |
 | #840 Magic Squares In Grid | Medium | Count subgrids with unique digits and matching line sums |
 | #931 Minimum Falling Path Sum | Medium | Choose adjacent downward cells to minimize path cost |
 | #329 Longest Increasing Path in a Matrix | Hard | Walk through adjacent cells with strictly increasing values |
@@ -173,428 +186,127 @@ use the shared runner. For example:
 | #1706 Where Will the Ball Fall | Medium | Trace balls through angled panels |
 
 
-| #208 Implement Trie (Prefix Tree) | Medium | สร้างต้นไม้คำและลองค้นหาด้วยคำนำหน้า |
-| #225 Implement Stack using Queues | Medium | ทำภารกิจแบบ stack โดยใช้คิวและดูการย้ายข้อมูล |
-| #232 Implement Queue using Stacks | Medium | ทำภารกิจแบบคิวโดยใช้กองข้อมูลสองกอง |
-| #239 Sliding Window Maximum | Medium | เลื่อนกรอบไปตามตัวเลขแล้วเลือกค่าสูงสุดในแต่ละช่วง |
-| #295 Find Median from Data Stream | Medium | รับตัวเลขเข้ามาทีละตัวและแสดงค่ากลางแบบสด |
-| #322 Coin Change | Medium | เลือกเหรียญเพื่อทอนเงินให้ครบโดยใช้เหรียญน้อยที่สุด |
-| #394 Decode String | Medium | เปิดข้อความที่ซ้อนกันทีละชั้นด้วย stack |
-| #641 Design Circular Deque | Medium | จัดการคิวสองทางที่เพิ่มหรือนำข้อมูลออกได้ทั้งหัวและท้าย |
-| #703 Kth Largest Element in a Stream | Medium | เติมคะแนนต่อเนื่องแล้วติดตามอันดับที่ k |
-| #785 Is Graph Bipartite? | Medium | ระบายสีโหนดสองสีโดยห้ามเพื่อนบ้านสีเดียวกัน |
-| #841 Keys and Rooms | Medium | สำรวจห้อง เก็บกุญแจ และเปิดประตูไปยังห้องใหม่ |
-| #1046 Last Stone Weight | Medium | เลือกหินหนักสุดสองก้อนมาชนกันทีละรอบ |
-| #1249 Minimum Remove to Make Valid Parentheses | Medium | ลบวงเล็บให้น้อยที่สุดเพื่อทำให้สตริงถูกต้อง |
+| #208 Implement Trie (Prefix Tree) | Medium | Build a word trie and search for words by prefix |
+| #225 Implement Stack using Queues | Medium | Perform stack operations using queues and inspect data transfers |
+| #232 Implement Queue using Stacks | Medium | Perform queue operations using two stacks |
+| #239 Sliding Window Maximum | Medium | Slide a window across the numbers and select the maximum in each range |
+| #295 Find Median from Data Stream | Medium | Insert numbers one at a time and display the running median |
+| #322 Coin Change | Medium | Make the target amount using the fewest coins |
+| #394 Decode String | Medium | Decode nested strings one layer at a time using a stack |
+| #641 Design Circular Deque | Medium | Add and remove values at either end of a circular deque |
+| #703 Kth Largest Element in a Stream | Medium | Add values to a stream and track the kth largest |
+| #785 Is Graph Bipartite? | Medium | Color graph nodes with two colors so adjacent nodes differ |
+| #841 Keys and Rooms | Medium | Explore rooms, collect keys, and unlock new rooms |
+| #1046 Last Stone Weight | Medium | Smash the two heaviest stones in each round |
+| #1249 Minimum Remove to Make Valid Parentheses | Medium | Remove the fewest parentheses to make the string valid |
 
-| #495 Teemo Attacking | Medium | วางช่วงพิษบนไทม์ไลน์และนับเวลาที่มีผล |
-| #592 Fraction Addition and Subtraction | Medium | รวมเศษส่วนทีละคำสั่ง |
-| #640 Solve the Equation | Medium | ย้ายตัวเลขข้ามสมการเพื่อหาค่า x |
-| #657 Robot Return to Origin | Medium | ป้อนคำสั่งและติดตามตำแหน่งหุ่นยนต์ |
-| #832 Flipping an Image | Medium | กลับด้านและสลับบิตของภาพ |
-| #844 Backspace String Compare | Medium | พิมพ์และลบตัวอักษรเพื่อเทียบข้อความ |
-| #867 Transpose Matrix | Medium | สลับแถวกับคอลัมน์ |
-| #946 Validate Stack Sequences | Medium | สั่ง push/pop แล้วตรวจลำดับที่ได้ |
-| #1041 Robot Bounded In Circle | Medium | วนคำสั่งหลายรอบแล้วดูว่ากลับจุดเริ่มไหม |
-| #1094 Car Pooling | Medium | รับและส่งผู้โดยสารพร้อมจำกัดจำนวนที่นั่ง |
-| #1103 Distribute Candies to People | Medium | แจกขนมวนตามลำดับและเพิ่มจำนวนแต่ละรอบ |
-| #1252 Cells with Odd Values in a Matrix | Medium | กดเพิ่มแถวหรือคอลัมน์แล้วดูช่องเลขคี่ |
-| #1260 Shift 2D Grid | Medium | เลื่อนช่องบนกระดานแบบวนรอบ |
-| #1389 Create Target Array in the Given Order | Medium | แทรกการ์ดตามตำแหน่งที่สั่ง |
-| #1409 Queries on a Permutation With Key | Medium | เรียกค่าจากแถวแล้วเลื่อนมาไว้หน้าสุด |
-| #1441 Build an Array With Stack Operations | Medium | เลือกคำสั่ง push/pop เพื่อสร้างลำดับเป้าหมาย |
-| #1518 Water Bottles | Medium | แลกขวดเปล่าเพื่อเล่นต่อให้นานที่สุด |
-| #1646 Get Maximum in Generated Array | Medium | สร้างแถวตัวเลขตามกติกาแล้วตามหาค่าสูงสุด |
-| #1688 Count of Matches in Tournament | Medium | จำลองสายแข่งจนเหลือผู้ชนะ |
-| #1701 Average Waiting Time | Medium | จัดคิวลูกค้าและวัดเวลารอ |
-| #2022 Convert 1D Array Into 2D Array | Medium | แจกค่าจากแถวลงตาราง |
-| #2161 Partition Array According to Given Pivot | Medium | แบ่งการ์ดเป็นกลุ่มน้อยกว่า เท่ากับ และมากกว่า |
-| #2243 Calculate Digit Sum of a String | Medium | รวมตัวเลขซ้ำตามรอบที่กำหนด |
-| #2553 Separate the Digits in an Array | Medium | แยกการ์ดตัวเลขออกเป็นหลักย่อย |
+| #495 Teemo Attacking | Medium | Place poison intervals on a timeline and count their duration |
+| #592 Fraction Addition and Subtraction | Medium | Combine fractions one operation at a time |
+| #640 Solve the Equation | Medium | Move terms across the equation to solve for x |
+| #657 Robot Return to Origin | Medium | Enter commands and track the robot's position |
+| #832 Flipping an Image | Medium | Flip and invert the image bits |
+| #844 Backspace String Compare | Medium | Type and erase characters to compare strings |
+| #867 Transpose Matrix | Medium | Swap the rows and columns |
+| #946 Validate Stack Sequences | Medium | Apply push and pop operations and validate the resulting sequence |
+| #1041 Robot Bounded In Circle | Medium | Repeat the instructions and check whether the robot returns to its start |
+| #1094 Car Pooling | Medium | Pick up and drop off passengers without exceeding capacity |
+| #1103 Distribute Candies to People | Medium | Distribute candies in order, increasing the amount each round |
+| #1252 Cells with Odd Values in a Matrix | Medium | Increment rows or columns and find the cells with odd values |
+| #1260 Shift 2D Grid | Medium | Shift the grid cells in a circular order |
+| #1389 Create Target Array in the Given Order | Medium | Insert cards at their specified positions |
+| #1409 Queries on a Permutation With Key | Medium | Retrieve values from a row and move them to the front |
+| #1441 Build an Array With Stack Operations | Medium | Choose push and pop operations to build the target sequence |
+| #1518 Water Bottles | Medium | Exchange empty bottles to keep drinking |
+| #1646 Get Maximum in Generated Array | Medium | Generate a number array by the rules and find its maximum |
+| #1688 Count of Matches in Tournament | Medium | Simulate tournament rounds until a winner remains |
+| #1701 Average Waiting Time | Medium | Queue customers and measure their waiting times |
+| #2022 Convert 1D Array Into 2D Array | Medium | Distribute values from a list into a grid |
+| #2161 Partition Array According to Given Pivot | Medium | Divide cards into values below, equal to, and above the pivot |
+| #2243 Calculate Digit Sum of a String | Medium | Repeatedly sum the digits for the specified number of rounds |
+| #2553 Separate the Digits in an Array | Medium | Split each array value into its individual digits |
 
-| #122 Best Time to Buy and Sell Stock II | Medium | ซื้อขายได้หลายรอบแล้วเลือกจังหวะซื้อ/ขาย |
-| #123 Best Time to Buy and Sell Stock III | Medium | ทำธุรกรรมได้ไม่เกินสองรอบ |
-| #188 Best Time to Buy and Sell Stock IV | Medium | กำหนดจำนวนรอบซื้อขาย k เอง |
-| #309 Best Time to Buy and Sell Stock with Cooldown | Medium | เว้นช่วงก่อนซื้อใหม่หลังขาย |
-| #714 Best Time to Buy and Sell Stock with Transaction Fee | Medium | จ่ายค่าธรรมเนียมต่อธุรกรรม |
-| #198 House Robber | Medium | เลือกบ้านที่ไม่ติดกันเพื่อเก็บเงินให้มากที่สุด |
-| #213 House Robber II | Medium | วางแผนปล้นบ้านที่เรียงเป็นวงกลม |
-| #279 Perfect Squares | Medium | ใช้ช่องสี่เหลี่ยมจัตุรัสให้น้อยที่สุดเพื่อรวมได้ค่าเป้าหมาย |
-| #300 Longest Increasing Subsequence | Medium | เลือกตัวเลขที่เพิ่มขึ้นให้ได้ลำดับยาวที่สุด |
-| #343 Integer Break | Medium | แบ่งตัวเลขเป็นชิ้นเพื่อทำผลคูณให้สูงที่สุด |
-| #377 Combination Sum IV | Medium | เลือกตัวเลขเรียงลำดับเพื่อให้ได้ผลรวมเป้าหมาย |
-| #416 Partition Equal Subset Sum | Medium | แบ่งไอเท็มเป็นสองทีมที่มีผลรวมเท่ากัน |
-| #494 Target Sum | Medium | ใส่เครื่องหมายบวกหรือลบให้ได้คะแนนเป้าหมาย |
-| #518 Coin Change II | Medium | เลือกเหรียญเพื่อสร้างยอดเงินและนับวิธี |
-| #746 Min Cost Climbing Stairs | Medium | เลือกก้าวบนบันไดที่มีค่าใช้จ่ายเพื่อจ่ายให้น้อยที่สุด |
-| #877 Stone Game | Medium | ผลัดกันหยิบกองหินจากปลายแถวเพื่อชนะคะแนน |
-| #1025 Divisor Game | Medium | เลือกตัวหารแล้วส่งสถานะตัวเลขให้คู่แข่ง |
-| #1049 Last Stone Weight II | Medium | แบ่งหินสองฝั่งให้เหลือน้ำหนักต่างกันน้อยที่สุด |
-| #1155 Number of Dice Rolls With Target Sum | Medium | ทอยลูกเต๋าให้ได้ผลรวมเป้าหมาย |
-| #1510 Stone Game IV | Medium | หยิบหินจำนวนกำลังสองเพื่อบังคับผลแพ้ชนะ |
-| #486 Predict the Winner | Medium | หยิบตัวเลขจากปลายแถวและทายว่าผู้เล่นแรกชนะหรือไม่ |
+| #122 Best Time to Buy and Sell Stock II | Medium | Make multiple trades by choosing when to buy and sell |
+| #123 Best Time to Buy and Sell Stock III | Medium | Complete at most two transactions |
+| #188 Best Time to Buy and Sell Stock IV | Medium | Set the maximum number of transactions, k |
+| #309 Best Time to Buy and Sell Stock with Cooldown | Medium | Wait before buying again after a sale |
+| #714 Best Time to Buy and Sell Stock with Transaction Fee | Medium | Pay a fee for each transaction |
+| #198 House Robber | Medium | Choose non-adjacent houses to maximize the amount stolen |
+| #213 House Robber II | Medium | Plan a robbery across houses arranged in a circle |
+| #279 Perfect Squares | Medium | Use the fewest perfect squares to reach the target |
+| #300 Longest Increasing Subsequence | Medium | Choose an increasing sequence with maximum length |
+| #343 Integer Break | Medium | Split a number into parts to maximize their product |
+| #377 Combination Sum IV | Medium | Choose ordered numbers that add up to the target |
+| #416 Partition Equal Subset Sum | Medium | Divide the items into two teams with equal sums |
+| #494 Target Sum | Medium | Assign plus or minus signs to reach the target score |
+| #518 Coin Change II | Medium | Choose coins to make the amount and count the combinations |
+| #746 Min Cost Climbing Stairs | Medium | Choose paid steps to minimize the total climbing cost |
+| #877 Stone Game | Medium | Take piles from either end and try to win the score |
+| #1025 Divisor Game | Medium | Choose a divisor and pass the resulting number to your opponent |
+| #1049 Last Stone Weight II | Medium | Split stones into two groups with the smallest possible weight difference |
+| #1155 Number of Dice Rolls With Target Sum | Medium | Roll dice to reach the target sum |
+| #1510 Stone Game IV | Medium | Remove square numbers of stones to force a win or loss |
+| #486 Predict the Winner | Medium | Take numbers from either end and predict whether the first player wins |
 
-| #853 Car Fleet | Medium | จำลองรถแข่งที่ความเร็วต่างกันและนับกลุ่มที่ถึงเส้นชัย |
-| #885 Spiral Matrix III | Medium | สั่งตัวเดินกวาดพื้นที่เป็นเกลียว |
-| #999 Available Captures for Rook | Medium | ขยับเรือบนกระดานหมากรุกเพื่อจับเป้าหมาย |
-| #1006 Clumsy Factorial | Medium | เลือกเครื่องหมายตามลำดับการคำนวณ |
-| #1222 Queens That Can Attack the King | Medium | วางหมากแล้วชี้ควีนที่โจมตีราชาได้ |
-| #1503 Last Moment Before All Ants Fall Out of a Plank | Medium | ทายเวลาที่มดตัวสุดท้ายตกจากไม้ |
-| #1560 Most Visited Sector in a Circular Track | Medium | วิ่งรอบสนามและนับจุดที่แวะบ่อยที่สุด |
-| #1599 Maximum Profit of Operating a Centennial Wheel | Medium | ตัดสินใจเปิดเครื่องเล่นแต่ละรอบเพื่อทำกำไร |
-| #1606 Find Servers That Handled Most Number of Requests | Medium | แจกงานให้เซิร์ฟเวอร์และดูภาระงาน |
-| #1535 Find the Winner of an Array Game | Medium | จำลองการแข่งขันทีละคู่จนมีผู้ชนะต่อเนื่อง |
-| #1700 Number of Students Unable to Eat Lunch | Medium | จำลองคิวโรงอาหารเมื่อนักเรียนเลือกแซนด์วิช |
-| #2075 Decode the Slanted Ciphertext | Medium | อ่านข้อความตามแนวทแยง |
+| #853 Car Fleet | Medium | Simulate cars with different speeds and count fleets reaching the finish |
+| #885 Spiral Matrix III | Medium | Guide a walker across the grid in a spiral |
+| #999 Available Captures for Rook | Medium | Move a rook across a chessboard to capture targets |
+| #1006 Clumsy Factorial | Medium | Apply operators in the specified order |
+| #1222 Queens That Can Attack the King | Medium | Place pieces and identify the queens that can attack the king |
+| #1503 Last Moment Before All Ants Fall Out of a Plank | Medium | Predict when the last ant falls off the plank |
+| #1560 Most Visited Sector in a Circular Track | Medium | Travel around a track and count the most visited sectors |
+| #1599 Maximum Profit of Operating a Centennial Wheel | Medium | Decide whether to run each ride rotation to maximize profit |
+| #1606 Find Servers That Handled Most Number of Requests | Medium | Assign requests to servers and track their workloads |
+| #1535 Find the Winner of an Array Game | Medium | Simulate pairwise contests until one value wins consecutively |
+| #1700 Number of Students Unable to Eat Lunch | Medium | Simulate a lunch queue as students choose sandwiches |
+| #2075 Decode the Slanted Ciphertext | Medium | Read the message along its diagonals |
 
-| #212 Word Search II | Medium | ค้นหาหลายคำบนกระดานด้วยการเดินผ่านตัวอักษร |
-| #417 Pacific Atlantic Water Flow | Medium | ทดลองการไหลของน้ำบนแผนที่ความสูงไปยังมหาสมุทร |
-| #433 Minimum Genetic Mutation | Medium | เปลี่ยนยีนทีละตัวเพื่อไปถึงเป้าหมายด้วยขั้นตอนน้อยที่สุด |
-| #435 Non-overlapping Intervals | Medium | เลือกช่วงเวลาที่เก็บไว้และลบช่วงที่ชนกันให้น้อยที่สุด |
-| #452 Minimum Number of Arrows to Burst Balloons | Medium | เล็งลูกศรให้โดนลูกโป่งหลายลูกด้วยจำนวนครั้งน้อยที่สุด |
-| #542 01 Matrix | Medium | คำนวณระยะจากแต่ละช่องไปยังศูนย์ที่ใกล้ที่สุด |
-| #547 Number of Provinces | Medium | เชื่อมเมืองและนับกลุ่มเมืองที่ไปถึงกันได้ |
-| #621 Task Scheduler | Medium | จัดตารางงานพร้อมช่วงพักระหว่างงานชนิดเดียวกัน |
-| #773 Sliding Puzzle | Medium | เลื่อนช่องว่างเพื่อเรียงแผ่นตัวเลขให้สำเร็จ |
-| #1095 Find in Mountain Array | Medium | ค้นหาค่าในภูเขาโดยจำกัดจำนวนครั้งที่เปิดดู |
-| #2596 Check Knight Tour Configuration | Medium | เดินหมากม้าแล้วตรวจว่าครบทุกช่องตามลำดับหรือไม่ |
-| #1237 Find Positive Integer Solution for a Given Equation | Medium | ทดลองถามค่าฟังก์ชันเพื่อหาคู่ตัวเลขที่ตรงเป้า |
+| #212 Word Search II | Medium | Find multiple words on a board by tracing adjacent letters |
+| #417 Pacific Atlantic Water Flow | Medium | Trace water across an elevation map toward both oceans |
+| #433 Minimum Genetic Mutation | Medium | Change one gene at a time to reach the target in the fewest steps |
+| #435 Non-overlapping Intervals | Medium | Keep intervals while removing as few overlaps as possible |
+| #452 Minimum Number of Arrows to Burst Balloons | Medium | Aim arrows to burst all balloons with as few shots as possible |
+| #542 01 Matrix | Medium | Calculate each cell's distance to the nearest zero |
+| #547 Number of Provinces | Medium | Connect cities and count the reachable city groups |
+| #621 Task Scheduler | Medium | Schedule tasks with cooldowns between identical task types |
+| #773 Sliding Puzzle | Medium | Slide the empty space to arrange the numbered tiles |
+| #1095 Find in Mountain Array | Medium | Search a mountain array with a limited number of queries |
+| #2596 Check Knight Tour Configuration | Medium | Move a knight and verify that it visits every cell in order |
+| #1237 Find Positive Integer Solution for a Given Equation | Medium | Query a function to find the pair of values that matches the target |
 
-| #292 Nim Game | Medium | แข่งหยิบก้อนหินและลองหากลยุทธ์ที่ทำให้ชนะ |
-| #464 Can I Win | Medium | เลือกตัวเลขที่ยังไม่ใช้เพื่อแตะผลรวมเป้าหมายก่อนคู่แข่ง |
-| #403 Frog Jump | Medium | เลือกระยะกระโดดตามกติกาเพื่อข้ามแม่น้ำ |
-| #1140 Stone Game II | Medium | เลือกจำนวนกองที่หยิบได้ตามค่า M ของรอบนั้น |
-| #1406 Stone Game III | Medium | หยิบหินหนึ่งถึงสามกองแล้วเทียบคะแนนสองฝ่าย |
-| #1686 Stone Game VI | Medium | เลือกหินที่ให้แต้มต่างกันกับผู้เล่นสองคน |
-| #1690 Stone Game VII | Medium | เอาหินออกจากปลายแถวแล้วคิดผลต่างคะแนน |
-| #2029 Stone Game IX | Medium | เลือกหินโดยพิจารณาผลรวม modulo 3 |
-| #1696 Jump Game VI | Medium | กระโดดได้ไม่เกิน k ช่องเพื่อสะสมคะแนน |
-| #1871 Jump Game VII | Medium | เคลื่อนที่บนแถวช่องว่างด้วยช่วงกระโดดที่กำหนด |
-| #2770 Maximum Number of Jumps to Reach the Last Index | Medium | เลือกจุดกระโดดตามช่วงค่าที่อนุญาต |
-| #337 House Robber III | Medium | เลือกโหนดในต้นไม้โดยห้ามเลือกพ่อกับลูกพร้อมกัน |
-| #473 Matchsticks to Square | Medium | จัดไม้ขีดให้เป็นสี่ด้านเท่ากัน |
-| #474 Ones and Zeroes | Medium | เลือกสตริงภายใต้งบจำนวนศูนย์และหนึ่ง |
-| #698 Partition to K Equal Sum Subsets | Medium | แบ่งไอเท็มเป็น k กลุ่มที่น้ำหนักเท่ากัน |
-| #983 Minimum Cost For Tickets | Medium | เลือกบัตรเดินทางรายวัน รายสัปดาห์ หรือรายปี |
-| #1105 Filling Bookcase Shelves | Medium | จัดหนังสือลงชั้นให้ความสูงรวมต่ำที่สุด |
-| #1770 Maximum Score from Performing Multiplication Operations | Medium | เลือกคูณจากปลายแถวเพื่อทำคะแนน |
+| #292 Nim Game | Medium | Take stones in turns and find a strategy that guarantees a win |
+| #464 Can I Win | Medium | Choose unused numbers to reach the target sum before your opponent |
+| #403 Frog Jump | Medium | Choose jump lengths according to the rules to cross the river |
+| #1140 Stone Game II | Medium | Choose how many piles to take based on the current value of M |
+| #1406 Stone Game III | Medium | Take one to three piles of stones and compare the players' scores |
+| #1686 Stone Game VI | Medium | Choose stones with different values for each player |
+| #1690 Stone Game VII | Medium | Remove stones from either end and calculate the score difference |
+| #2029 Stone Game IX | Medium | Choose stones based on the sum modulo 3 |
+| #1696 Jump Game VI | Medium | Jump up to k positions at a time to maximize the score |
+| #1871 Jump Game VII | Medium | Move across a string of open positions within the allowed jump range |
+| #2770 Maximum Number of Jumps to Reach the Last Index | Medium | Choose jumps whose value differences are within the allowed range |
+| #337 House Robber III | Medium | Select tree nodes without choosing both a parent and its child |
+| #473 Matchsticks to Square | Medium | Arrange the matchsticks into four equal sides |
+| #474 Ones and Zeroes | Medium | Choose strings within the available zero and one budgets |
+| #698 Partition to K Equal Sum Subsets | Medium | Divide the items into k groups with equal sums |
+| #983 Minimum Cost For Tickets | Medium | Choose daily, weekly, or yearly travel passes |
+| #1105 Filling Bookcase Shelves | Medium | Arrange books on shelves to minimize the total height |
+| #1770 Maximum Score from Performing Multiplication Operations | Medium | Choose values from either end to maximize the score |
 
-| #3573 Best Time to Buy and Sell Stock V | Medium | เลือกเปิดสถานะ long หรือ short ภายใต้จำนวนธุรกรรมจำกัด |
-| #3652 Best Time to Buy and Sell Stock using Strategy | Medium | ปรับช่วงคำสั่งในแผนซื้อ/ถือ/ขายเพื่อเพิ่มกำไร |
-| #1563 Stone Game V | Medium | เลือกจุดแบ่งแถวหินเพื่อรักษาฝั่งที่ได้คะแนน |
-| #1872 Stone Game VIII | Medium | เลือกจุดรวมกองและตัดสินใจว่าจะหยุดเมื่อใด |
-| #174 Dungeon Game | Medium | วางเส้นทางผ่านห้องโดยรักษาพลังชีวิตให้รอด |
-| #576 Out of Boundary Paths | Medium | เดินตัวหมากบนกริดภายในจำนวนก้าวที่จำกัด |
-| #688 Knight Probability in Chessboard | Medium | ขยับม้าและดูโอกาสที่ยังอยู่บนกระดาน |
-| #935 Knight Dialer | Medium | เดินม้าบนแป้นตัวเลขเพื่อสร้างรหัส |
-| #1575 Count All Possible Routes | Medium | ขับรถระหว่างเมืองโดยมีน้ำมันจำกัด |
-| #2267 Check if There Is a Valid Parentheses String Path | Medium | เดินบนกริดพร้อมรักษาวงเล็บให้สมดุล |
-| #3418 Maximum Amount of Money Robot Can Earn | Medium | บังคับหุ่นยนต์เก็บเงินและใช้สิทธิ์ป้องกันกับดัก |
-| #837 New 21 Game | Medium | จั่วแต้มและเลือกว่าจะหยุดก่อนเกินขีดจำกัดหรือไม่ |
-| #1223 Dice Roll Simulation | Medium | ทอยลูกเต๋าโดยจำกัดจำนวนครั้งที่หน้าเดิมออกติดกัน |
-| #1235 Maximum Profit in Job Scheduling | Medium | เลือกรับงานที่ไม่ทับช่วงเวลาเพื่อทำกำไร |
-| #1335 Minimum Difficulty of a Job Schedule | Medium | แบ่งงานตามวันโดยลดวันที่ยากที่สุด |
-| #1388 Pizza With 3n Slices | Medium | เลือกชิ้นพิซซ่าที่ไม่ติดกันเพื่อทำคะแนน |
-| #1547 Minimum Cost to Cut a Stick | Medium | เลือกลำดับตัดไม้ให้เสียต้นทุนน้อยที่สุด |
-| #1927 Sum Game | Medium | เติมเลขที่หายไปเพื่อทำให้ผลรวมสองฝั่งสมดุล |
-
-## Randomized parameters
-
-Every game can start a new randomized round. Generated values stay within the
-original problem constraints, with smaller practical input sizes for large
-arrays and grids so the game remains responsive. Most variable-size games
-provide a maximum-size setting; randomized sizes range from at least half the
-selected ceiling up to that ceiling, while respecting each game's minimum.
-Generate Parentheses lets you choose an exact `n` and tracks submitted answers
-against all valid combinations for that `n`. Fixed-size games keep their
-designed board or item counts.
-
-| LeetCode | Randomized parameters |
-| --- | --- |
-| #1 Two Sum | 50–100 numbers in `[-10^9, 10^9]`; target is a valid pair sum |
-| #2 Add Two Numbers | Two linked lists with 3–8 digits; add one digit and carry at a time |
-| #15 3Sum | Adjustable 3–100 values within ±10,000; each round has a zero-sum triplet |
-| #45 Jump Game II | Adjustable 2–100 positions and maximum generated jump length 1–1,000; each round is generated with a reachable finish |
-| #48 Rotate Image | Adjustable square matrix, 1×1–20×20; values 0–9 |
-| #51 N-Queens | Adjustable square board, 1×1–9×9 |
-| #62 Unique Paths | Adjustable grid, up to 20×20; click cells to calculate the DP table from top and left |
-| #75 Sort Colors | Adjustable 1–100 values, each 0, 1, or 2 |
-| #78 Subsets | Adjustable 1–10 distinct values; save all subsets for the selected set |
-| #84 Largest Rectangle in Histogram | Adjustable 1–100 bars and height ceiling 1–10,000 |
-| #130 Surrounded Regions | Adjustable square board, 1×1–20×20 |
-| #155 Min Stack | Numeric values can be pushed and popped interactively |
-| #622 Design Circular Queue | Adjustable capacity 1–100; values wrap around the slots |
-| #682 Baseball Game | Score commands support integers, `+`, `D`, and `C` |
-| #59 Spiral Matrix II | Adjustable square board, 1×1–20×20 |
-| #63 Unique Paths II | Adjustable grid, 2×2–20×20, with obstacles; click cells to fill path counts from top and left |
-| #64 Minimum Path Sum | Adjustable square grid, 1×1–20×20; click cells to fill accumulated minimum costs |
-| #74 Search a 2D Matrix | Adjustable sorted matrix, up to 20×20 |
-| #221 Maximal Square | Adjustable binary grid, up to 20×20 |
-| #463 Island Perimeter | Adjustable grid, up to 20×20 |
-| #94 Binary Tree Inorder Traversal | Adjustable complete binary tree, up to 31 nodes |
-| #102 Binary Tree Level Order Traversal | Adjustable complete binary tree, up to 31 nodes |
-| #103 Binary Tree Zigzag Level Order Traversal | Adjustable complete binary tree, up to 31 nodes |
-| #104 Maximum Depth of Binary Tree | Random depth from 2 to 5 |
-| #111 Minimum Depth of Binary Tree | Sample tree has a nearest leaf at depth 2 |
-| #112 Path Sum | Fixed tree with target sum 22 |
-| #113 Path Sum II | Fixed tree with two paths totaling 5 |
-| #36 Valid Sudoku | Standard 9×9 puzzle, with rounds that may contain a duplicate |
-| #37 Sudoku Solver | Fixed puzzle with a known complete solution |
-| #85 Maximal Rectangle | Adjustable binary matrix, up to 20×20 |
-| #240 Search a 2D Matrix II | Adjustable sorted square matrix, up to 20×20, with a target present |
-| #378 Kth Smallest Element in a Sorted Matrix | Adjustable sorted square matrix, up to 20×20; rank selected from its cells |
-| #498 Diagonal Traverse | Adjustable matrix, up to 20×20 |
-| #566 Reshape the Matrix | Choose a new 1–12 row/column shape whose product stays 12 |
-| #766 Toeplitz Matrix | Adjustable 2×2–20×20 matrix; rounds may include a diagonal mismatch |
-| #807 Max Increase to Keep City Skyline | Adjustable square grid, 1×1–20×20; heights 1–8 |
-| #840 Magic Squares In Grid | Adjustable grid, 3×3–20×20, with an embedded Lo Shu square |
-| #931 Minimum Falling Path Sum | Adjustable square grid, 1×1–20×20; click cells to fill minimum costs from the row above |
-| #329 Longest Increasing Path in a Matrix | Adjustable square grid, 1×1–20×20; values from 0 to 30 |
-| #934 Shortest Bridge | Adjustable square board, 5×5–20×20, with two generated two-cell islands |
-| #959 Regions Cut By Slashes | Adjustable square grid, 1×1–20×20, with blank, `/`, and `\\` cells |
-| #1030 Matrix Cells in Distance Order | Adjustable grid, up to 20×20, with a center start cell |
-| #835 Image Overlap | Adjustable square binary images, 2×2–20×20; shift image B in four directions |
-| #1001 Grid Illumination | Adjustable square board, 1×1–20×20, with interactive lamp placement and queries |
-| #1162 As Far from Land as Possible | Adjustable square map, 2×2–20×20, with land and water |
-| #1034 Coloring A Border | Adjustable square grid, 1×1–20×20, with four selectable colors |
-| #1074 Number of Submatrices That Sum to Target | Adjustable grid, up to 20×20; values from -2 to 2 |
-| #1277 Count Square Submatrices with All Ones | Adjustable binary grid, up to 20×20; fill each DP square size and sum the table |
-| #1284 Minimum Number of Flips to Convert Binary Matrix to Zero Matrix | Adjustable square board, 1×1–3×3; solvable states generated by applying random flips |
-| #1293 Shortest Path in a Grid with Obstacles Elimination | Adjustable square grid, 2×2–20×20; `k` is editable within the board-cell count |
-| #1380 Lucky Numbers in a Matrix | Adjustable matrix, up to 20×20, with a guaranteed lucky number |
-| #1391 Check if There Is a Valid Path in a Grid | Adjustable 2×2–20×20 grid with a generated valid street path |
-| #1572 Matrix Diagonal Sum | Adjustable square matrix, up to 20×20 |
-| #1582 Special Positions in a Binary Matrix | Adjustable binary matrix, up to 20×20 |
-| #1605 Find Valid Matrix Given Row and Column Sums | Adjustable allocation matrix, up to 20×20; row and column sums are generated together |
-| #1765 Map of Highest Peak | Adjustable square map, 2×2–20×20, with water cells |
-| #1631 Path With Minimum Effort | Adjustable square grid, up to 20×20; heights from 0 to 20 |
-| #1727 Largest Submatrix With Rearrangements | Adjustable square binary matrix, up to 20×20 |
-| #1861 Rotating the Box | Adjustable box, up to 20×20, with generated stones and obstacles |
-| #1914 Cyclically Rotating a Grid | Adjustable square grid, 2×2–20×20 |
-| #2946 Matrix Similarity After Cyclic Shifts | Adjustable grid up to 20×20 and generated shift k in 1..columns−1 |
-| #116 Populating Next Right Pointers in Each Node | Fixed seven-node, three-level tree |
-| #199 Binary Tree Right Side View | Fixed seven-node tree; choose the rightmost value on each level |
-| #226 Invert Binary Tree | Fixed seven-node tree |
-| #230 Kth Smallest Element in a BST | Seven-node BST with a randomized rank from 2 to 6 |
-| #257 Binary Tree Paths | Fixed seven-node tree with four root-to-leaf paths |
-| #133 Clone Graph | Four-node connected graph explored with BFS |
-| #173 Binary Search Tree Iterator | Seven-node BST with seven next operations |
-| #235 Lowest Common Ancestor of a Binary Search Tree | Fixed BST with one selected node from each side of the root |
-| #297 Serialize and Deserialize Binary Tree | Fixed tree serialized with level-order null markers |
-| #310 Minimum Height Trees | Six-node tree peeled layer by layer |
-| #399 Evaluate Division | Four-variable ratio graph with four queries |
-| #404 Sum of Left Leaves | Fixed binary tree; sum left leaves |
-| #429 N-ary Tree Level Order Traversal | Six-node N-ary tree with three levels |
-| #449 Serialize and Deserialize BST | Fixed seven-node BST serialized in preorder |
-| #450 Delete Node in a BST | Fixed BST with a deletion target of 3 |
-| #513 Find Bottom Left Tree Value | Fixed tree with a deeper leftmost leaf |
-| #515 Find Largest Value in Each Tree Row | Fixed tree with three levels |
-| #530 Minimum Absolute Difference in BST | Six sorted values with randomized positive gaps |
-| #538 Convert BST to Greater Tree | Fixed nine-node BST |
-| #543 Diameter of Binary Tree | Fixed seven-node balanced tree |
-| #572 Subtree of Another Tree | Fixed main tree and matching subtree candidate |
-| #617 Merge Two Binary Trees | Two fixed trees with overlapping and missing nodes |
-| #637 Average of Levels in Binary Tree | Fixed three-level tree |
-| #653 Two Sum IV - Input is a BST | Six BST values with a target of nine |
-| #662 Maximum Width of Binary Tree | Fixed tree with a bottom-level gap |
-| #589 N-ary Tree Preorder Traversal | Six-node N-ary tree with three levels |
-| #590 N-ary Tree Postorder Traversal | Six-node N-ary tree with three levels |
-| #669 Trim a Binary Search Tree | Fixed seven-value BST trimmed to [2, 6] |
-| #700 Search in a Binary Search Tree | Seven-node BST with target value 6 |
-| #701 Insert into a Binary Search Tree | Seven-node BST with value 8 inserted |
-| #211 Design Add and Search Words Data Structure | Starts with three words and supports additions and wildcard searches |
-| #303 Range Sum Query - Immutable | Adjustable array length up to 100; values from -10,000 to 10,000 |
-| #304 Range Sum Query 2D - Immutable | Adjustable matrix up to 20×20; values from -4 to 9 |
-| #352 Data Stream as Disjoint Intervals | Seven-value stream with overlapping adjacent ranges |
-| #355 Design Twitter | Two users with posts, follow actions, and ordered feeds |
-| #384 Shuffle an Array | Eight values shuffled with Fisher–Yates |
-| #460 LFU Cache | Capacity three; ties use least recent access |
-| #676 Implement Magic Dictionary | Starts with three words and supports additions and one-letter searches |
-| #677 Map Sum Pairs | Starts with two words and supports value replacement and prefix sums |
-| #705 Design HashSet | Numeric membership operations |
-| #706 Design HashMap | String key/value operations |
-| #707 Design Linked List | Starts with three nodes and supports indexed operations |
-| #715 Range Module | Half-open numeric intervals with add, remove, and query controls |
-| #729 My Calendar I | Half-open bookings; overlapping intervals are rejected |
-| #731 My Calendar II | Half-open bookings; triple overlap is rejected |
-| #732 My Calendar III | Half-open bookings; maximum simultaneous overlap is shown |
-| #1352 Product of the Last K Numbers | Append nonnegative values and query any valid suffix length |
-| #815 Bus Routes | Three fixed routes from stop 1 to stop 9 |
-| #43 Multiply Strings | String multiplication with per-digit accumulation |
-| #67 Add Binary | Binary addition with carry |
-| #258 Add Digits | Repeated digit-sum rounds |
-| #412 Fizz Buzz | Interactive sequence from 1 to 20 |
-| #415 Add Strings | Decimal string addition with carry |
-| #11 Container With Most Water | 50–100 line heights from 1 to 9 |
-| #20 Valid Parentheses | 100–200 bracket characters |
-| #22 Generate Parentheses | Select 1–8 pairs; unique valid answers are saved and counted against all Catalan combinations for the selected `n` |
-| #42 Trapping Rain Water | 50–100 bars; heights from 0 to 8 |
-| #54 Spiral Matrix | 6–10 rows and columns; values from 0 to 9 |
-| #55 Jump Game | 50–100 positions; jumps up to 4, with reachable and unreachable rounds |
-| #56 Merge Intervals | 25–50 intervals with endpoints from 0 to 35 |
-| #70 Climbing Stairs | Random `n` from 23 to 45; custom `n` from 1 to 45 |
-| #73 Set Matrix Zeroes | 10–20 rows and columns; values from 1 to 9 with 1–3 zeroes |
-| #79 Word Search | 6×6 letter board; target word has 4–6 letters |
-| #121 Best Time to Buy and Sell Stock | 50–100 days; prices from 0 to 10,000 |
-| #146 LRU Cache | Capacity 15–30; 50–100 GET/PUT operations |
-| #200 Number of Islands | 10–20 rows and columns; cells are land or water |
-| #215 Kth Largest Element in an Array | 50–100 values in `[-10,000, 10,000]`; `k` is within the array |
-| #278 First Bad Version | 500–1,000 versions; first bad version is between 1 and `n` |
-| #374 Guess Number Higher or Lower | random `n` from 10 to 1,000; custom `n` supports the full constraint, 1 to `2^31 - 1` |
-| #529 Minesweeper | Adjustable grid, 2×2–20×20; mine count is configurable from 1 to cells−1; first reveal is safe |
-| #679 24 Game | Four cards, each from 1 to 9 |
-| #695 Max Area of Island | 10–20 rows and columns; each cell is land with 43% probability |
-| #733 Flood Fill | 10–20 rows and columns; four possible colors |
-| #735 Asteroid Collision | 50–100 nonzero asteroids in `[-1,000, 1,000]` |
-| #739 Daily Temperatures | 50–100 days; temperatures from 5 to 35 |
-| #752 Open the Lock | Four-digit target and 50–100 forbidden codes; start is `0000` |
-| #874 Walking Robot Simulation | 50–100 commands; 50–100 obstacles within coordinates `[-6, 6]` |
-| #950 Reveal Cards In Increasing Order | 50–99 unique cards from 1 to 99 |
-| #994 Rotting Oranges | 10–20 rows and columns; cells are empty, fresh, or rotten |
-| #1091 Shortest Path in Binary Matrix | 10×10 to 20×20; a clear path is guaranteed |
-| #1219 Path with Maximum Gold | 4×4 grid; gold values from 1 to 5 or empty cells |
-| #1275 Find Winner on a Tic Tac Toe Game | 3×3 board; opening player is randomized |
-| #1706 Where Will the Ball Fall | 10–20 rows and columns; panels slope left or right |
-
-
-| #208 Implement Trie (Prefix Tree) | Fixed example values; edit the input to explore other cases |
-| #225 Implement Stack using Queues | Fixed example values; edit the input to explore other cases |
-| #232 Implement Queue using Stacks | Fixed example values; edit the input to explore other cases |
-| #239 Sliding Window Maximum | Fixed example values; edit the input to explore other cases |
-| #295 Find Median from Data Stream | Fixed example values; edit the input to explore other cases |
-| #322 Coin Change | Fixed example values; edit the input to explore other cases |
-| #394 Decode String | Fixed example values; edit the input to explore other cases |
-| #641 Design Circular Deque | Fixed example values; edit the input to explore other cases |
-| #703 Kth Largest Element in a Stream | Fixed example values; edit the input to explore other cases |
-| #785 Is Graph Bipartite? | Fixed example values; edit the input to explore other cases |
-| #841 Keys and Rooms | Fixed example values; edit the input to explore other cases |
-| #1046 Last Stone Weight | Fixed example values; edit the input to explore other cases |
-| #1249 Minimum Remove to Make Valid Parentheses | Fixed example values; edit the input to explore other cases |
-
-| #495 Teemo Attacking | Fixed example values; edit the input to explore other cases |
-| #592 Fraction Addition and Subtraction | Fixed example values; edit the input to explore other cases |
-| #640 Solve the Equation | Fixed example values; edit the input to explore other cases |
-| #657 Robot Return to Origin | Fixed example values; edit the input to explore other cases |
-| #832 Flipping an Image | Fixed example values; edit the input to explore other cases |
-| #844 Backspace String Compare | Fixed example values; edit the input to explore other cases |
-| #867 Transpose Matrix | Fixed example values; edit the input to explore other cases |
-| #946 Validate Stack Sequences | Fixed example values; edit the input to explore other cases |
-| #1041 Robot Bounded In Circle | Fixed example values; edit the input to explore other cases |
-| #1094 Car Pooling | Fixed example values; edit the input to explore other cases |
-| #1103 Distribute Candies to People | Fixed example values; edit the input to explore other cases |
-| #1252 Cells with Odd Values in a Matrix | Fixed example values; edit the input to explore other cases |
-| #1260 Shift 2D Grid | Fixed example values; edit the input to explore other cases |
-| #1389 Create Target Array in the Given Order | Fixed example values; edit the input to explore other cases |
-| #1409 Queries on a Permutation With Key | Fixed example values; edit the input to explore other cases |
-| #1441 Build an Array With Stack Operations | Fixed example values; edit the input to explore other cases |
-| #1518 Water Bottles | Fixed example values; edit the input to explore other cases |
-| #1646 Get Maximum in Generated Array | Fixed example values; edit the input to explore other cases |
-| #1688 Count of Matches in Tournament | Fixed example values; edit the input to explore other cases |
-| #1701 Average Waiting Time | Fixed example values; edit the input to explore other cases |
-| #2022 Convert 1D Array Into 2D Array | Fixed example values; edit the input to explore other cases |
-| #2161 Partition Array According to Given Pivot | Fixed example values; edit the input to explore other cases |
-| #2243 Calculate Digit Sum of a String | Fixed example values; edit the input to explore other cases |
-| #2553 Separate the Digits in an Array | Fixed example values; edit the input to explore other cases |
-
-| #122 Best Time to Buy and Sell Stock II | Fixed small input; adjust values and parameters to explore |
-| #123 Best Time to Buy and Sell Stock III | Fixed small input; adjust values and parameters to explore |
-| #188 Best Time to Buy and Sell Stock IV | Fixed small input; adjust values and parameters to explore |
-| #309 Best Time to Buy and Sell Stock with Cooldown | Fixed small input; adjust values and parameters to explore |
-| #714 Best Time to Buy and Sell Stock with Transaction Fee | Fixed small input; adjust values and parameters to explore |
-| #198 House Robber | Fixed small input; adjust values and parameters to explore |
-| #213 House Robber II | Fixed small input; adjust values and parameters to explore |
-| #279 Perfect Squares | Fixed small input; adjust values and parameters to explore |
-| #300 Longest Increasing Subsequence | Fixed small input; adjust values and parameters to explore |
-| #343 Integer Break | Fixed small input; adjust values and parameters to explore |
-| #377 Combination Sum IV | Fixed small input; adjust values and parameters to explore |
-| #416 Partition Equal Subset Sum | Fixed small input; adjust values and parameters to explore |
-| #494 Target Sum | Fixed small input; adjust values and parameters to explore |
-| #518 Coin Change II | Fixed small input; adjust values and parameters to explore |
-| #746 Min Cost Climbing Stairs | Fixed small input; adjust values and parameters to explore |
-| #877 Stone Game | Fixed small input; adjust values and parameters to explore |
-| #1025 Divisor Game | Fixed small input; adjust values and parameters to explore |
-| #1049 Last Stone Weight II | Fixed small input; adjust values and parameters to explore |
-| #1155 Number of Dice Rolls With Target Sum | Fixed small input; adjust values and parameters to explore |
-| #1510 Stone Game IV | Fixed small input; adjust values and parameters to explore |
-| #486 Predict the Winner | Fixed small input; adjust values and parameters to explore |
-
-| #853 Car Fleet | Fixed example input; edit values to explore |
-| #885 Spiral Matrix III | Fixed example input; edit values to explore |
-| #999 Available Captures for Rook | Fixed example input; edit values to explore |
-| #1006 Clumsy Factorial | Fixed example input; edit values to explore |
-| #1222 Queens That Can Attack the King | Fixed example input; edit values to explore |
-| #1503 Last Moment Before All Ants Fall Out of a Plank | Fixed example input; edit values to explore |
-| #1560 Most Visited Sector in a Circular Track | Fixed example input; edit values to explore |
-| #1599 Maximum Profit of Operating a Centennial Wheel | Fixed example input; edit values to explore |
-| #1606 Find Servers That Handled Most Number of Requests | Fixed example input; edit values to explore |
-| #1535 Find the Winner of an Array Game | Fixed example input; edit values to explore |
-| #1700 Number of Students Unable to Eat Lunch | Fixed example input; edit values to explore |
-| #2075 Decode the Slanted Ciphertext | Fixed example input; edit values to explore |
-
-| #212 Word Search II | Fixed example board or list; edit it to explore |
-| #417 Pacific Atlantic Water Flow | Fixed example board or list; edit it to explore |
-| #433 Minimum Genetic Mutation | Fixed example board or list; edit it to explore |
-| #435 Non-overlapping Intervals | Fixed example board or list; edit it to explore |
-| #452 Minimum Number of Arrows to Burst Balloons | Fixed example board or list; edit it to explore |
-| #542 01 Matrix | Fixed example board or list; edit it to explore |
-| #547 Number of Provinces | Fixed example board or list; edit it to explore |
-| #621 Task Scheduler | Fixed example board or list; edit it to explore |
-| #773 Sliding Puzzle | Fixed example board or list; edit it to explore |
-| #1095 Find in Mountain Array | Fixed example board or list; edit it to explore |
-| #2596 Check Knight Tour Configuration | Fixed example board or list; edit it to explore |
-| #1237 Find Positive Integer Solution for a Given Equation | Fixed example board or list; edit it to explore |
-
-| #292 Nim Game | Fixed example values; edit them to explore strategy |
-| #464 Can I Win | Fixed example values; edit them to explore strategy |
-| #403 Frog Jump | Fixed example values; edit them to explore strategy |
-| #1140 Stone Game II | Fixed example values; edit them to explore strategy |
-| #1406 Stone Game III | Fixed example values; edit them to explore strategy |
-| #1686 Stone Game VI | Fixed example values; edit them to explore strategy |
-| #1690 Stone Game VII | Fixed example values; edit them to explore strategy |
-| #2029 Stone Game IX | Fixed example values; edit them to explore strategy |
-| #1696 Jump Game VI | Fixed example values; edit them to explore strategy |
-| #1871 Jump Game VII | Fixed example values; edit them to explore strategy |
-| #2770 Maximum Number of Jumps to Reach the Last Index | Fixed example values; edit them to explore strategy |
-| #337 House Robber III | Fixed example values; edit them to explore strategy |
-| #473 Matchsticks to Square | Fixed example values; edit them to explore strategy |
-| #474 Ones and Zeroes | Fixed example values; edit them to explore strategy |
-| #698 Partition to K Equal Sum Subsets | Fixed example values; edit them to explore strategy |
-| #983 Minimum Cost For Tickets | Fixed example values; edit them to explore strategy |
-| #1105 Filling Bookcase Shelves | Fixed example values; edit them to explore strategy |
-| #1770 Maximum Score from Performing Multiplication Operations | Fixed example values; edit them to explore strategy |
-
-| #3573 Best Time to Buy and Sell Stock V | Fixed sample; edit the values or parameters to explore |
-| #3652 Best Time to Buy and Sell Stock using Strategy | Fixed sample; edit the values or parameters to explore |
-| #1563 Stone Game V | Fixed sample; edit the values or parameters to explore |
-| #1872 Stone Game VIII | Fixed sample; edit the values or parameters to explore |
-| #174 Dungeon Game | Fixed sample; edit the values or parameters to explore |
-| #576 Out of Boundary Paths | Fixed sample; edit the values or parameters to explore |
-| #688 Knight Probability in Chessboard | Fixed sample; edit the values or parameters to explore |
-| #935 Knight Dialer | Fixed sample; edit the values or parameters to explore |
-| #1575 Count All Possible Routes | Fixed sample; edit the values or parameters to explore |
-| #2267 Check if There Is a Valid Parentheses String Path | Fixed sample; edit the values or parameters to explore |
-| #3418 Maximum Amount of Money Robot Can Earn | Fixed sample; edit the values or parameters to explore |
-| #837 New 21 Game | Fixed sample; edit the values or parameters to explore |
-| #1223 Dice Roll Simulation | Fixed sample; edit the values or parameters to explore |
-| #1235 Maximum Profit in Job Scheduling | Fixed sample; edit the values or parameters to explore |
-| #1335 Minimum Difficulty of a Job Schedule | Fixed sample; edit the values or parameters to explore |
-| #1388 Pizza With 3n Slices | Fixed sample; edit the values or parameters to explore |
-| #1547 Minimum Cost to Cut a Stick | Fixed sample; edit the values or parameters to explore |
-| #1927 Sum Game | Fixed sample; edit the values or parameters to explore |
-
-Game metadata and links live in `catalog.js`. To add a game, add its metadata
-and module, then register its lazy import in `play.js` (or create a dedicated
-page like #679 when a game needs its own layout). The shared runner loads only
-the selected game module.
-The catalog supports search, problem-tag and difficulty filters, sorting,
-selectable page sizes, and direct page navigation.
-
-## Language
-
-Use the language selector in the top bar to switch between Thai and English.
-Your choice is saved in this browser.
-
-## Typeface
-
-The interface uses Sarabun for Thai and English, with Thonburi/Tahoma fallbacks.
-Fonts are not loaded from an external network.
+| #3573 Best Time to Buy and Sell Stock V | Medium | Open long or short positions while staying within the transaction limit |
+| #3652 Best Time to Buy and Sell Stock using Strategy | Medium | Adjust a buy, hold, or sell strategy interval to increase profit |
+| #1563 Stone Game V | Medium | Choose a split point in the stone row and keep the higher-scoring side |
+| #1872 Stone Game VIII | Medium | Choose when to merge piles and decide when to stop |
+| #174 Dungeon Game | Medium | Find a route through the dungeon while keeping the hero alive |
+| #576 Out of Boundary Paths | Medium | Move a piece on the grid within a limited number of steps |
+| #688 Knight Probability in Chessboard | Medium | Move a knight and track the probability it remains on the board |
+| #935 Knight Dialer | Medium | Move a knight across a number pad to form a code |
+| #1575 Count All Possible Routes | Medium | Drive between cities with a limited amount of fuel |
+| #2267 Check if There Is a Valid Parentheses String Path | Medium | Move through the grid while keeping the parentheses balanced |
+| #3418 Maximum Amount of Money Robot Can Earn | Medium | Guide a robot to collect money and use shields against traps |
+| #837 New 21 Game | Medium | Draw points and decide whether to stop before exceeding the limit |
+| #1223 Dice Roll Simulation | Medium | Roll dice while limiting consecutive appearances of the same face |
+| #1235 Maximum Profit in Job Scheduling | Medium | Choose non-overlapping jobs to maximize profit |
+| #1335 Minimum Difficulty of a Job Schedule | Medium | Divide jobs across days while minimizing the most difficult daily schedule |
+| #1388 Pizza With 3n Slices | Medium | Choose non-adjacent pizza slices to maximize your score |
+| #1547 Minimum Cost to Cut a Stick | Medium | Choose the cutting order that minimizes the total cost |
+| #1927 Sum Game | Medium | Fill in missing digits to balance the sums of both halves |
