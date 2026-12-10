@@ -187,8 +187,6 @@ Fonts are not loaded from an external network.
 | #1219 Path with Maximum Gold | Medium | Collect gold without revisiting cells |
 | #1275 Find Winner on a Tic Tac Toe Game | Easy | Play moves and identify the game result |
 | #1706 Where Will the Ball Fall | Medium | Trace balls through angled panels |
-
-
 | #208 Implement Trie (Prefix Tree) | Medium | Build a word trie and search for words by prefix |
 | #225 Implement Stack using Queues | Medium | Perform stack operations using queues and inspect data transfers |
 | #232 Implement Queue using Stacks | Medium | Perform queue operations using two stacks |
