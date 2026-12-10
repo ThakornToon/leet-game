@@ -302,6 +302,11 @@
 .stack-item { min-width: 130px; padding: 8px 14px; border: 1px solid #d9ddd2; border-radius: 7px; background: #fffefa; text-align: center; font-family: var(--mono); }
 
 .stat-chip.queue-head { outline: 2px solid #678471; }
+.multiplication-work { display: grid; gap: 7px; margin: 10px auto; max-width: 560px; padding: 12px; border: 1px solid #d9ddd2; border-radius: 10px; background: #fbfcf8; font-family: var(--mono); }
+.multiplication-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
+.multiplication-expression { min-width: 90px; }
+.multiplication-partial { color: #315d42; }
+.multiplication-total { margin-top: 5px; padding-top: 7px; border-top: 1px solid #9baa91; white-space: pre-line; color: #203a29; font-weight: 700; }
 
 .matrix-cell.is-blocked { background: #343a32; color: #fff; }
 
