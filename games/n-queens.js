@@ -16,13 +16,27 @@ export function mount(root) {
   shell.actions.prepend(check);
   function render() {
     board.style.setProperty("--queen-size", n);
+    const attacked = new Map();
+    for (const key of queens) {
+      const [queenRow, queenCol] = key.split(",").map(Number);
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]) {
+        for (let row = queenRow + dr, col = queenCol + dc; row >= 0 && row < n && col >= 0 && col < n; row += dr, col += dc) {
+          const attackedKey = `${row},${col}`;
+          attacked.set(attackedKey, (attacked.get(attackedKey) ?? 0) + 1);
+        }
+      }
+    }
     board.replaceChildren(...Array.from({ length: n * n }, (_, index) => {
       const row = Math.floor(index / n); const col = index % n; const key = `${row},${col}`;
+      const isQueen = queens.has(key);
+      const attackCount = attacked.get(key) ?? 0;
       const cell = actionButton(queens.has(key) ? "♛" : "", () => {
         if (queens.has(key)) queens.delete(key); else queens.add(key);
         clearFeedback(shell); render();
-      }, "queen-cell");
-      cell.setAttribute("aria-label", t(`แถว ${row + 1} คอลัมน์ ${col + 1}${queens.has(key) ? " มีควีน" : " ว่าง"}`, `Row ${row + 1}, column ${col + 1}${queens.has(key) ? ", queen" : ", empty"}`));
+      }, `queen-cell${attackCount ? " is-attacked" : ""}${isQueen && attackCount ? " is-conflict" : ""}`);
+      const description = isQueen ? t("มีควีน", "queen") : t("ว่าง", "empty");
+      const attackDescription = attackCount ? t(`อยู่ในแนวโจมตีของควีน ${attackCount} ตัว`, `in the attack line of ${attackCount} queen(s)`) : "";
+      cell.setAttribute("aria-label", t(`แถว ${row + 1} คอลัมน์ ${col + 1}: ${description}${attackDescription ? `, ${attackDescription}` : ""}`, `Row ${row + 1}, column ${col + 1}: ${description}${attackDescription ? `, ${attackDescription}` : ""}`));
       return cell;
     }));
   }

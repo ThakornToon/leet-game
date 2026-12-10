@@ -259,6 +259,8 @@
 }
 
 .queen-cell:nth-child(odd) { background: #e9eee6; }
+.queen-cell.is-attacked { background: #f7d9d4; box-shadow: inset 0 0 0 2px #d97768; }
+.queen-cell.is-conflict { background: #e8aaa1; color: #7d2319; box-shadow: inset 0 0 0 3px #a83225; }
 
 .capture-grid {
   display: grid;
