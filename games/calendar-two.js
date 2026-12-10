@@ -1,0 +1,8 @@
+import { actionButton, createGameShell, element, labelledInput, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+export function mount(root){
+  const shell=createGameShell(root,{title:t("ปฏิทินจองเวลาที่ซ้อนได้สอง","My Calendar II"),description:t("รับนัดใหม่ได้เมื่อไม่มีช่วงเวลาใดถูกจองพร้อมกันเกินสองรายการ","Accept a booking only if it does not create a triple booking.")});
+  let bookings=[],double=[];const start=labelledInput("Start",{type:"number",value:10});const end=labelledInput("End (exclusive)",{type:"number",value:20});const view=element("div","number-tiles");shell.board.append(start.label,end.label,view);shell.actions.append(actionButton("Book",book,"button-primary"),actionButton(t("ล้างนัด","Clear bookings"),()=>{bookings=[];double=[];render();},"button-secondary"));sidePanel(shell.sidebar,t("ซ้อนได้ไม่เกินสอง","At most two overlaps"),t("นัดที่สามถูกปฏิเสธ","A third booking is rejected"),t("เก็บช่วงที่ซ้อนสองครั้งไว้เพื่อตรวจนัดใหม่","Track double-booked sections to validate new bookings."));
+  function render(){view.replaceChildren(...bookings.map(([a,b])=>element("span","stat-chip","["+a+", "+b+")")));}
+  function book(){const a=Number(start.input.value),b=Number(end.input.value);if(a>=b)return;if(double.some(([x,y])=>a<y&&b>x)){setStatus(shell,t("จองไม่ได้: จะซ้อนเป็นครั้งที่สาม","Rejected: this would create a triple booking."),"error");return;}const added=[];for(const [x,y] of bookings){const l=Math.max(a,x),r=Math.min(b,y);if(l<r)added.push([l,r]);}double.push(...added);bookings.push([a,b]);render();setStatus(shell,t("จองสำเร็จ","Booking accepted."),"success");showFeedback(shell,"success","["+a+", "+b+")");}
+  render();
+}

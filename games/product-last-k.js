@@ -1,0 +1,9 @@
+import { actionButton, createGameShell, element, labelledInput, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+export function mount(root){
+  const shell=createGameShell(root,{title:t("ผลคูณของ k ค่าสุดท้าย","Product of the Last K Numbers"),description:t("เพิ่มตัวเลขลงในสตรีมแล้วถามผลคูณของ k ค่าสุดท้าย","Append numbers to a stream and query the product of its last k values.")});
+  let values=[];const value=labelledInput(t("เลขใหม่","New number"),{type:"number",value:3,min:0});const k=labelledInput("k",{type:"number",value:2,min:1});const view=element("div","number-tiles");shell.board.append(value.label,k.label,view);shell.actions.append(actionButton(t("เพิ่มลงสตรีม","Add to stream"),add,"button-outline"),actionButton(t("คำนวณผลคูณ","Get product"),product,"button-primary"),actionButton(t("เริ่มใหม่","Reset"),()=>{values=[];render();},"button-secondary"));sidePanel(shell.sidebar,t("Prefix products","Prefix products"),t("ศูนย์รีเซ็ตผลคูณ","Zero resets the product"),t("เก็บผลคูณตั้งแต่ค่าศูนย์ล่าสุดเพื่อแบ่งช่วงได้เร็ว","Store products since the latest zero to answer range products quickly."));
+  function render(){view.replaceChildren(...values.map(v=>element("span","stat-chip",String(v))));}
+  function add(){const v=Number(value.input.value);if(Number.isInteger(v)&&v>=0){values.push(v);render();setStatus(shell,t("เพิ่มค่าแล้ว","Value appended."));}}
+  function product(){const count=Number(k.input.value);if(!Number.isInteger(count)||count<1||count>values.length){setStatus(shell,t("k อยู่นอกช่วง","k is out of range."),"error");return;}const result=values.slice(-count).reduce((a,b)=>a*b,1);setStatus(shell,t("ผลคูณของ "+count+" ค่าสุดท้ายคือ "+result,"Product of the last "+count+" values is "+result+"."),"success");showFeedback(shell,"success",values.slice(-count).join(" × ")+" = "+result);}
+  render();
+}

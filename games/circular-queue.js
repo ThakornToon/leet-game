@@ -1,0 +1,13 @@
+import { actionButton, clearFeedback, createGameShell, element, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+
+export function mount(root) {
+  const shell = createGameShell(root, { title: t("คิววงกลม", "Design Circular Queue"), description: t("เพิ่มและนำค่าจากคิวที่มีความจุจำกัด โดยตำแหน่งท้ายจะวนกลับไปต้นแถว", "Enqueue and dequeue values in a fixed-size queue whose tail wraps back to the start.") });
+  const capacity = 5; let slots = Array(capacity).fill(null); let head = 0; let count = 0; const input = element("input", "module-input"); input.type = "number"; input.value = "7"; const field = element("label", "module-field", t("ค่าใหม่", "New value")); field.append(input); const view = element("div", "number-tiles"); const stats = element("p", "module-side-description"); shell.board.append(field, view, stats);
+  shell.actions.append(actionButton(t("เพิ่มท้ายคิว", "Enqueue"), enqueue, "button-primary"), actionButton(t("นำหัวคิวออก", "Dequeue"), dequeue, "button-outline"), actionButton(t("สุ่มคิวใหม่", "New queue"), reset, "button-secondary"));
+  sidePanel(shell.sidebar, t("สถานะคิว", "Queue status"), t("เข้าท้าย ออกจากหัว", "Enter at the rear, leave at the front"), t("เมื่อเต็มแล้วจะปฏิเสธการเพิ่ม เมื่อว่างจะปฏิเสธการนำออก", "A full queue rejects new values; an empty queue cannot dequeue."));
+  function render() { view.replaceChildren(...slots.map((value, i) => element("span", `stat-chip${value !== null ? " is-active" : ""}${i === head ? " queue-head" : ""}`, `${value === null ? "·" : value}${i === head && count ? " ←" : ""}`))); stats.textContent = t(`${count}/${capacity} ช่อง · หัวที่ช่อง ${head + 1} · ท้ายที่ช่อง ${(head + count) % capacity + 1}`, `${count}/${capacity} slots · front ${head + 1} · next rear ${(head + count) % capacity + 1}`); }
+  function enqueue() { if (count === capacity) { setStatus(shell, t("คิวเต็มแล้ว", "The queue is full."), "error"); return; } const tail = (head + count) % capacity; slots[tail] = Number(input.value); count += 1; clearFeedback(shell); setStatus(shell, t(`เพิ่มข้อมูลที่ช่อง ${tail + 1}`, `Enqueued at slot ${tail + 1}.`)); render(); }
+  function dequeue() { if (!count) { setStatus(shell, t("คิวว่าง ไม่มีข้อมูลให้นำออก", "The queue is empty."), "error"); return; } const value = slots[head]; slots[head] = null; head = (head + 1) % capacity; count -= 1; setStatus(shell, t(`นำ ${value} ออกจากหัวคิว`, `Dequeued ${value} from the front.`)); render(); }
+  function reset() { slots = Array(capacity).fill(null); head = 0; count = randomInteger(1, 4); for (let i = 0; i < count; i += 1) slots[i] = randomInteger(0, 9); clearFeedback(shell); render(); }
+  render();
+}
