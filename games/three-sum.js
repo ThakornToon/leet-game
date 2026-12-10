@@ -1,4 +1,4 @@
-import { actionButton, clearFeedback, createGameShell, element, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, createGameShell, element, randomInteger, randomSize, randomSizeLimitControl, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, {
@@ -6,6 +6,8 @@ export function mount(root) {
     description: t("เลือกการ์ดสามตำแหน่งที่มีผลรวมเป็นศูนย์ ตำแหน่งเดิมเลือกซ้ำไม่ได้", "Choose three distinct cards whose values add up to zero."),
   });
   let values = [-4, -1, 0, 1, 2, 5, 7];
+  let maxValues = 50;
+  let maxMagnitude = 100;
   let selected = [];
   const cards = element("div", "number-tiles");
   const check = actionButton(t("ตรวจสามใบนี้", "Check these three"), checkSelection, "button-primary");
@@ -13,6 +15,8 @@ export function mount(root) {
   shell.board.append(cards);
   shell.actions.append(check, actionButton(t("สุ่มชุดใหม่", "New numbers"), newRound, "button-secondary"));
   sidePanel(shell.sidebar, t("เป้าหมาย", "Goal"), t("ผลรวมต้องเป็น 0", "The sum must be 0"), t("เลือกการ์ดสามใบ ค่าซ้ำกันได้ถ้าเป็นคนละตำแหน่ง", "Choose three cards. Values may repeat when they come from different positions."));
+  randomSizeLimitControl(shell.sidebar,{label:t("จำนวนตัวเลขสูงสุด","Maximum number of values"),min:3,max:100,onApply:value=>{maxValues=value;newRound();}});
+  randomSizeLimitControl(shell.sidebar,{label:t("ค่าสัมบูรณ์สูงสุด","Maximum absolute value"),min:1,max:10000,onApply:value=>{maxMagnitude=value;newRound();}});
 
   function render() {
     cards.replaceChildren(...values.map((value, index) => {
@@ -41,12 +45,12 @@ export function mount(root) {
     }
   }
   function newRound() {
-    values = Array.from({ length: 9 }, () => randomInteger(-9, 9));
-    const a = randomInteger(-6, 6);
-    let b = randomInteger(-6, 6);
+    values = Array.from({ length: randomSize(3,maxValues) }, () => randomInteger(-maxMagnitude, maxMagnitude));
+    const a = randomInteger(-maxMagnitude, maxMagnitude);
+    let b = randomInteger(-maxMagnitude, maxMagnitude);
     let c = -(a + b);
-    while (c < -9 || c > 9) {
-      b = randomInteger(-6, 6);
+    while (c < -maxMagnitude || c > maxMagnitude) {
+      b = randomInteger(-maxMagnitude, maxMagnitude);
       c = -(a + b);
     }
     values.splice(0, 3, a, b, c);

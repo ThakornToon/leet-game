@@ -1,4 +1,4 @@
-import { actionButton, createGameShell, element, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, createGameShell, element, gridDimensionsControl, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, {
@@ -10,6 +10,7 @@ export function mount(root) {
   shell.board.append(board);
   shell.actions.append(actionButton(t("หมุน 90° ตามเข็ม", "Rotate 90° clockwise"), rotate, "button-primary"), actionButton(t("สุ่มภาพใหม่", "New image"), newRound, "button-secondary"));
   sidePanel(shell.sidebar, t("การแปลง", "Transformation"), t("แถวกลายเป็นคอลัมน์", "Rows become columns"), t("ช่องแถวบนสุดจะย้ายไปเป็นคอลัมน์ขวาสุด", "Cells from the top row move into the rightmost column."));
+  gridDimensionsControl(shell.sidebar,{rows:matrix.length,cols:matrix.length,maxRows:20,maxCols:20,square:true,onApply:size=>{matrix=Array.from({length:size},()=>Array.from({length:size},()=>randomInteger(0,9)));render();}});
   function render() {
     board.style.setProperty("--matrix-size", matrix.length);
     board.replaceChildren(...matrix.flatMap((row) => row.map((value) => element("span", "matrix-cell", String(value)))));
@@ -22,7 +23,7 @@ export function mount(root) {
     render();
   }
   function newRound() {
-    const n = randomInteger(3, 5);
+    const n = matrix.length;
     matrix = Array.from({ length: n }, () => Array.from({ length: n }, () => randomInteger(0, 9)));
     setStatus(shell, t("กดหมุนเพื่อดูการย้ายตำแหน่ง", "Rotate to see how positions change."));
     render();

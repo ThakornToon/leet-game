@@ -94,6 +94,28 @@ export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
   panel.append(field.label, hint, applyButton);
 }
 
+export function gridDimensionsControl(sidebar, { rows, cols, minRows = 1, maxRows = 20, minCols = 1, maxCols = 20, square = false, onApply }) {
+  const panel = settingsPanel(sidebar, t("ตั้งค่าขนาดกระดาน", "Board dimensions"), t("เลือกจำนวนแถวและคอลัมน์", "Choose rows and columns"));
+  const rowField = labelledInput(t("แถว", "Rows"), { type: "number", value: rows, min: minRows, max: maxRows, step: 1 });
+  const colField = square ? null : labelledInput(t("คอลัมน์", "Columns"), { type: "number", value: cols, min: minCols, max: maxCols, step: 1 });
+  rowField.input.addEventListener("input", () => rowField.input.setCustomValidity(""));
+  colField?.input.addEventListener("input", () => colField.input.setCustomValidity(""));
+  const apply = actionButton(t("ใช้ขนาดและสุ่มกระดานใหม่", "Apply size and create a new board"), () => {
+    const nextRows = rowField.input.valueAsNumber;
+    const nextCols = square ? nextRows : colField.input.valueAsNumber;
+    const validRows = Number.isInteger(nextRows) && nextRows >= minRows && nextRows <= maxRows;
+    const validCols = Number.isInteger(nextCols) && nextCols >= minCols && nextCols <= maxCols;
+    rowField.input.setCustomValidity(validRows ? "" : t(`ใส่จำนวนแถว ${minRows}–${maxRows}`, `Enter ${minRows}–${maxRows} rows.`));
+    if (colField) colField.input.setCustomValidity(validCols ? "" : t(`ใส่จำนวนคอลัมน์ ${minCols}–${maxCols}`, `Enter ${minCols}–${maxCols} columns.`));
+    if (!rowField.input.reportValidity() || (colField && !colField.input.reportValidity())) return;
+    onApply(nextRows, nextCols);
+  }, "button-outline");
+  panel.append(rowField.label);
+  if (colField) panel.append(colField.label);
+  panel.append(apply);
+  return panel;
+}
+
 export function labelledInput(labelText, {
   type = "text",
   value = "",

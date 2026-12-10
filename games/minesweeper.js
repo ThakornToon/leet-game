@@ -3,6 +3,8 @@ import {
   clearFeedback,
   createGameShell,
   element,
+  gridDimensionsControl,
+  labelledInput,
   randomInteger,
   setStatus,
   showFeedback,
@@ -11,9 +13,6 @@ import {
 } from "./shared.js";
 
 const directions = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-const rowCount = 8;
-const columnCount = 8;
-const mineCount = 10;
 
 export function mount(root) {
   const shell = createGameShell(root, {
@@ -23,6 +22,9 @@ export function mount(root) {
       "Reveal safe cells and use neighboring mine counts to clear the board.",
     ),
   });
+  let rowCount = 8;
+  let columnCount = 8;
+  let mineCount = 10;
   let board = [];
   let firstMove = true;
   let flagMode = false;
@@ -47,6 +49,26 @@ export function mount(root) {
       "Reveal every safe cell. Numbers count mines in the eight surrounding cells. Switch to flag mode to mark suspected mines.",
     ),
   );
+  const mineField = labelledInput(t("จำนวนระเบิด", "Mine count"), { type: "number", value: mineCount, min: 1, max: rowCount * columnCount - 1, step: 1 });
+  shell.sidebar.append(mineField.label, actionButton(t("ใช้จำนวนระเบิด", "Apply mine count"), () => {
+    const next = mineField.input.valueAsNumber;
+    if (!Number.isInteger(next) || next < 1 || next >= rowCount * columnCount) {
+      mineField.input.setCustomValidity(t(`ใส่จำนวนระเบิดตั้งแต่ 1 ถึง ${rowCount * columnCount - 1}`, `Enter 1 to ${rowCount * columnCount - 1} mines.`));
+      mineField.input.reportValidity();
+      return;
+    }
+    mineCount = next;
+    newRound();
+  }, "button-outline"));
+  mineField.input.addEventListener("input", () => mineField.input.setCustomValidity(""));
+  gridDimensionsControl(shell.sidebar, { rows: rowCount, cols: columnCount, minRows: 2, minCols: 2, maxRows: 20, maxCols: 20, onApply: (rows, cols) => {
+    rowCount = rows;
+    columnCount = cols;
+    mineCount = Math.min(mineCount, rows * cols - 1);
+    mineField.input.max = String(rows * cols - 1);
+    mineField.input.value = String(mineCount);
+    newRound();
+  } });
 
   function makeBoard() {
     const cells = Array.from({ length: rowCount }, () =>

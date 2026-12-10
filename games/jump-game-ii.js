@@ -1,4 +1,4 @@
-import { actionButton, clearFeedback, createGameShell, element, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, createGameShell, element, randomInteger, randomSize, randomSizeLimitControl, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, {
@@ -6,12 +6,26 @@ export function mount(root) {
     description: t("แต่ละช่องบอกระยะกระโดดไกลสุดจากตำแหน่งนั้น พาโทเคนถึงเส้นชัยด้วยจำนวนครั้งน้อยที่สุด", "Each value is the maximum jump length from that position. Reach the finish in as few jumps as possible."),
   });
   let jumps = [2, 3, 1, 1, 4];
+  let maxPositions = 100;
+  let maxJump = 20;
   let path = [0];
   const board = element("div", "number-tiles");
   const route = element("p", "module-side-description");
   shell.board.append(board, route);
   shell.actions.append(actionButton(t("ย้อนกลับ", "Undo"), undo, "button-outline"), actionButton(t("สุ่มด่านใหม่", "New level"), newRound, "button-secondary"));
   sidePanel(shell.sidebar, t("การเดินทาง", "Route"), t("เลือกช่องที่ไปถึงได้", "Choose a reachable cell"), t("เลขบนช่องปัจจุบันคือจำนวนช่องสูงสุดที่กระโดดไปข้างหน้าได้", "The current cell's value is the maximum number of positions you can jump forward."));
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนตำแหน่งสูงสุด", "Maximum number of positions"),
+    min: 2,
+    max: 100,
+    onApply: (value) => { maxPositions = value; newRound(); },
+  });
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("ระยะกระโดดสูงสุดที่สุ่มได้", "Maximum generated jump length"),
+    min: 1,
+    max: 1000,
+    onApply: (value) => { maxJump = value; newRound(); },
+  });
 
   function minimumJumps() {
     const distance = Array(jumps.length).fill(Infinity);
@@ -55,14 +69,14 @@ export function mount(root) {
     render();
   }
   function newRound() {
-    const length = randomInteger(6, 9);
-    jumps = Array.from({ length }, () => randomInteger(1, 4));
-    jumps[0] = randomInteger(2, 4);
-    for (let i = 0; i < length - 1; i += 1) {
-      if (i + jumps[i] >= length - 1) break;
-      if (i === length - 2) jumps[i] = 1;
+    const length = randomSize(2, maxPositions);
+    jumps = Array.from({ length }, () => randomInteger(0, maxJump));
+    jumps[length - 1] = 0;
+    let reachable = 0;
+    while (reachable < length - 1) {
+      if (jumps[reachable] === 0) jumps[reachable] = 1;
+      reachable = randomInteger(reachable + 1, Math.min(length - 1, reachable + jumps[reachable]));
     }
-    jumps[length - 2] = 1;
     path = [0];
     clearFeedback(shell);
     setStatus(shell, t("พาโทเคนไปถึงช่องสุดท้าย", "Move the token to the final position."));

@@ -313,65 +313,65 @@ designed board or item counts.
 | --- | --- |
 | #1 Two Sum | 50–100 numbers in `[-10^9, 10^9]`; target is a valid pair sum |
 | #2 Add Two Numbers | Two linked lists with 3–8 digits; add one digit and carry at a time |
-| #15 3Sum | Nine values from -9 to 9 with at least one valid triplet |
-| #45 Jump Game II | Six to nine positions; jump lengths from 1 to 4 and a reachable finish |
-| #48 Rotate Image | Random square matrix, 3×3 to 5×5 |
-| #51 N-Queens | Fixed 5×5 board; place five queens |
-| #62 Unique Paths | Random grid from 3×3 to 6×6 |
-| #75 Sort Colors | Eight values, each 0, 1, or 2 |
-| #78 Subsets | Four distinct values; save all 16 subsets |
-| #84 Largest Rectangle in Histogram | Seven bar heights from 1 to 8 |
-| #130 Surrounded Regions | 6×6 board of O and X cells |
+| #15 3Sum | Adjustable 3–100 values within ±10,000; each round has a zero-sum triplet |
+| #45 Jump Game II | Adjustable 2–100 positions and maximum generated jump length 1–1,000; each round is generated with a reachable finish |
+| #48 Rotate Image | Adjustable square matrix, 1×1–20×20; values 0–9 |
+| #51 N-Queens | Adjustable square board, 1×1–9×9 |
+| #62 Unique Paths | Adjustable grid, up to 20×20 |
+| #75 Sort Colors | Adjustable 1–100 values, each 0, 1, or 2 |
+| #78 Subsets | Adjustable 1–10 distinct values; save all subsets for the selected set |
+| #84 Largest Rectangle in Histogram | Adjustable 1–100 bars and height ceiling 1–10,000 |
+| #130 Surrounded Regions | Adjustable square board, 1×1–20×20 |
 | #155 Min Stack | Numeric values can be pushed and popped interactively |
-| #622 Design Circular Queue | Fixed capacity of five; values wrap around the slots |
+| #622 Design Circular Queue | Adjustable capacity 1–100; values wrap around the slots |
 | #682 Baseball Game | Score commands support integers, `+`, `D`, and `C` |
-| #59 Spiral Matrix II | Fixed 4×4 board filled from 1 to 16 |
-| #63 Unique Paths II | 5×5 grid with four blocked cells |
-| #64 Minimum Path Sum | Random 5×5 grid with costs from 1 to 9 |
-| #74 Search a 2D Matrix | Sorted 5×6 matrix; inspect binary-search midpoints |
-| #221 Maximal Square | Random 6×6 binary grid |
-| #463 Island Perimeter | Random 5×5 land-water grid |
-| #94 Binary Tree Inorder Traversal | Fixed seven-node binary tree |
-| #102 Binary Tree Level Order Traversal | Fixed seven-node binary tree |
-| #103 Binary Tree Zigzag Level Order Traversal | Fixed seven-node binary tree |
+| #59 Spiral Matrix II | Adjustable square board, 1×1–20×20 |
+| #63 Unique Paths II | Adjustable grid, 2×2–20×20, with generated obstacles |
+| #64 Minimum Path Sum | Adjustable square grid, 1×1–20×20; costs 1–9 |
+| #74 Search a 2D Matrix | Adjustable sorted matrix, up to 20×20 |
+| #221 Maximal Square | Adjustable binary grid, up to 20×20 |
+| #463 Island Perimeter | Adjustable grid, up to 20×20 |
+| #94 Binary Tree Inorder Traversal | Adjustable complete binary tree, up to 31 nodes |
+| #102 Binary Tree Level Order Traversal | Adjustable complete binary tree, up to 31 nodes |
+| #103 Binary Tree Zigzag Level Order Traversal | Adjustable complete binary tree, up to 31 nodes |
 | #104 Maximum Depth of Binary Tree | Random depth from 2 to 5 |
 | #111 Minimum Depth of Binary Tree | Sample tree has a nearest leaf at depth 2 |
 | #112 Path Sum | Fixed tree with target sum 22 |
 | #113 Path Sum II | Fixed tree with two paths totaling 5 |
 | #36 Valid Sudoku | Standard 9×9 puzzle, with rounds that may contain a duplicate |
 | #37 Sudoku Solver | Fixed puzzle with a known complete solution |
-| #85 Maximal Rectangle | Random 6×6 binary matrix |
-| #240 Search a 2D Matrix II | Sorted 6×6 matrix with a target present |
-| #378 Kth Smallest Element in a Sorted Matrix | Sorted 6×6 matrix and a randomized rank from 7 to 25 |
-| #498 Diagonal Traverse | Fixed 4×5 matrix |
-| #566 Reshape the Matrix | Fixed 3×4 matrix reshaped to 2×6 |
-| #766 Toeplitz Matrix | Random 5×6 matrix; rounds may include a diagonal mismatch |
-| #807 Max Increase to Keep City Skyline | Random 4×4 building heights from 1 to 8 |
-| #840 Magic Squares In Grid | Random 4×4 grid with one embedded Lo Shu square |
-| #931 Minimum Falling Path Sum | Random 5×5 grid with values from -5 to 9 |
-| #329 Longest Increasing Path in a Matrix | Random 4×4 grid with values from 0 to 30 |
-| #934 Shortest Bridge | Fixed 6×6 board with two two-cell islands; shortest bridge is four cells |
-| #959 Regions Cut By Slashes | Random 3×3 grid of blank, `/`, and `\\` cells |
-| #1030 Matrix Cells in Distance Order | Fixed 5×6 grid with a center start cell |
-| #835 Image Overlap | Two fixed 4×4 binary images; shift image B in four directions |
-| #1001 Grid Illumination | 6×6 board with interactive lamp placement and queries |
-| #1162 As Far from Land as Possible | Fixed 6×6 map with land and water |
-| #1034 Coloring A Border | Random 5×5 grid with four selectable colors |
-| #1074 Number of Submatrices That Sum to Target | Random 4×4 grid with values from -2 to 2 |
-| #1277 Count Square Submatrices with All Ones | Random 5×5 binary matrix |
-| #1284 Minimum Number of Flips to Convert Binary Matrix to Zero Matrix | Solvable 3×3 board generated by applying random flips |
-| #1293 Shortest Path in a Grid with Obstacles Elimination | 6×6 grid with two obstacle removals available |
-| #1380 Lucky Numbers in a Matrix | Random 4×4 matrix with a guaranteed lucky number |
-| #1391 Check if There Is a Valid Path in a Grid | Fixed 3×3 street path |
-| #1572 Matrix Diagonal Sum | Random 5×5 matrix |
-| #1582 Special Positions in a Binary Matrix | Random 4×5 binary matrix |
-| #1605 Find Valid Matrix Given Row and Column Sums | 3×3 allocation board with fixed sums of 5, 7, 6 and 6, 4, 8 |
-| #1765 Map of Highest Peak | 5×5 map with three water cells |
-| #1631 Path With Minimum Effort | Random 5×5 heights from 0 to 20 |
-| #1727 Largest Submatrix With Rearrangements | Random 5×5 binary matrix |
-| #1861 Rotating the Box | Fixed 3×4 box with stones and obstacles |
-| #1914 Cyclically Rotating a Grid | Fixed 4×4 grid with two layers |
-| #2946 Matrix Similarity After Cyclic Shifts | Random 4×6 matrix and shift count from 1 to 5 |
+| #85 Maximal Rectangle | Adjustable binary matrix, up to 20×20 |
+| #240 Search a 2D Matrix II | Adjustable sorted square matrix, up to 20×20, with a target present |
+| #378 Kth Smallest Element in a Sorted Matrix | Adjustable sorted square matrix, up to 20×20; rank selected from its cells |
+| #498 Diagonal Traverse | Adjustable matrix, up to 20×20 |
+| #566 Reshape the Matrix | Choose a new 1–12 row/column shape whose product stays 12 |
+| #766 Toeplitz Matrix | Adjustable 2×2–20×20 matrix; rounds may include a diagonal mismatch |
+| #807 Max Increase to Keep City Skyline | Adjustable square grid, 1×1–20×20; heights 1–8 |
+| #840 Magic Squares In Grid | Adjustable grid, 3×3–20×20, with an embedded Lo Shu square |
+| #931 Minimum Falling Path Sum | Adjustable square grid, 1×1–20×20; values -5 to 9 |
+| #329 Longest Increasing Path in a Matrix | Adjustable square grid, 1×1–20×20; values from 0 to 30 |
+| #934 Shortest Bridge | Adjustable square board, 5×5–20×20, with two generated two-cell islands |
+| #959 Regions Cut By Slashes | Adjustable square grid, 1×1–20×20, with blank, `/`, and `\\` cells |
+| #1030 Matrix Cells in Distance Order | Adjustable grid, up to 20×20, with a center start cell |
+| #835 Image Overlap | Adjustable square binary images, 2×2–20×20; shift image B in four directions |
+| #1001 Grid Illumination | Adjustable square board, 1×1–20×20, with interactive lamp placement and queries |
+| #1162 As Far from Land as Possible | Adjustable square map, 2×2–20×20, with land and water |
+| #1034 Coloring A Border | Adjustable square grid, 1×1–20×20, with four selectable colors |
+| #1074 Number of Submatrices That Sum to Target | Adjustable grid, up to 20×20; values from -2 to 2 |
+| #1277 Count Square Submatrices with All Ones | Adjustable binary grid, up to 20×20 |
+| #1284 Minimum Number of Flips to Convert Binary Matrix to Zero Matrix | Adjustable square board, 1×1–3×3; solvable states generated by applying random flips |
+| #1293 Shortest Path in a Grid with Obstacles Elimination | Adjustable square grid, 2×2–20×20; `k` is editable within the board-cell count |
+| #1380 Lucky Numbers in a Matrix | Adjustable matrix, up to 20×20, with a guaranteed lucky number |
+| #1391 Check if There Is a Valid Path in a Grid | Adjustable 2×2–20×20 grid with a generated valid street path |
+| #1572 Matrix Diagonal Sum | Adjustable square matrix, up to 20×20 |
+| #1582 Special Positions in a Binary Matrix | Adjustable binary matrix, up to 20×20 |
+| #1605 Find Valid Matrix Given Row and Column Sums | Adjustable allocation matrix, up to 20×20; row and column sums are generated together |
+| #1765 Map of Highest Peak | Adjustable square map, 2×2–20×20, with water cells |
+| #1631 Path With Minimum Effort | Adjustable square grid, up to 20×20; heights from 0 to 20 |
+| #1727 Largest Submatrix With Rearrangements | Adjustable square binary matrix, up to 20×20 |
+| #1861 Rotating the Box | Adjustable box, up to 20×20, with generated stones and obstacles |
+| #1914 Cyclically Rotating a Grid | Adjustable square grid, 2×2–20×20 |
+| #2946 Matrix Similarity After Cyclic Shifts | Adjustable grid up to 20×20 and generated shift k in 1..columns−1 |
 | #116 Populating Next Right Pointers in Each Node | Fixed seven-node, three-level tree |
 | #199 Binary Tree Right Side View | Fixed seven-node tree; choose the rightmost value on each level |
 | #226 Invert Binary Tree | Fixed seven-node tree |
@@ -403,8 +403,8 @@ designed board or item counts.
 | #700 Search in a Binary Search Tree | Seven-node BST with target value 6 |
 | #701 Insert into a Binary Search Tree | Seven-node BST with value 8 inserted |
 | #211 Design Add and Search Words Data Structure | Starts with three words and supports additions and wildcard searches |
-| #303 Range Sum Query - Immutable | Twelve random values from -5 to 12 |
-| #304 Range Sum Query 2D - Immutable | Random 5×5 matrix with values from -4 to 9 |
+| #303 Range Sum Query - Immutable | Adjustable array length up to 100; values from -10,000 to 10,000 |
+| #304 Range Sum Query 2D - Immutable | Adjustable matrix up to 20×20; values from -4 to 9 |
 | #352 Data Stream as Disjoint Intervals | Seven-value stream with overlapping adjacent ranges |
 | #355 Design Twitter | Two users with posts, follow actions, and ordered feeds |
 | #384 Shuffle an Array | Eight values shuffled with Fisher–Yates |
@@ -441,7 +441,7 @@ designed board or item counts.
 | #215 Kth Largest Element in an Array | 50–100 values in `[-10,000, 10,000]`; `k` is within the array |
 | #278 First Bad Version | 500–1,000 versions; first bad version is between 1 and `n` |
 | #374 Guess Number Higher or Lower | random `n` from 10 to 1,000; custom `n` supports the full constraint, 1 to `2^31 - 1` |
-| #529 Minesweeper | 8×8 board with 10 mines; first reveal is safe |
+| #529 Minesweeper | Adjustable grid, 2×2–20×20; mine count is configurable from 1 to cells−1; first reveal is safe |
 | #679 24 Game | Four cards, each from 1 to 9 |
 | #695 Max Area of Island | 10–20 rows and columns; each cell is land with 43% probability |
 | #733 Flood Fill | 10–20 rows and columns; four possible colors |

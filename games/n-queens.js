@@ -1,16 +1,17 @@
-import { actionButton, clearFeedback, createGameShell, element, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, {
     title: t("วางควีน", "N-Queens"),
     description: t("วางควีน N ตัวบนกระดาน N×N โดยไม่มีคู่ใดโจมตีกัน", "Place N queens on an N×N board so that no pair can attack each other."),
   });
-  const n = 5;
+  let n = 5;
   let queens = new Set();
   const board = element("div", "queen-board");
   shell.board.append(board);
   shell.actions.append(actionButton(t("ล้างกระดาน", "Clear board"), () => { queens.clear(); clearFeedback(shell); render(); }, "button-outline"));
   sidePanel(shell.sidebar, t("กติกา", "Rules"), t("ห้ามอยู่แถว คอลัมน์ หรือแนวทแยงเดียวกัน", "No shared row, column, or diagonal"), t("แตะช่องเพื่อวางหรือเอาควีนออก วางครบแล้วตรวจความปลอดภัยของทุกคู่", "Click a square to place or remove a queen. Place all queens to check every pair."));
+  gridDimensionsControl(shell.sidebar, { rows: n, cols: n, minRows: 1, maxRows: 9, square: true, onApply: (size) => { n = size; queens.clear(); clearFeedback(shell); render(); } });
   const check = actionButton(t("ตรวจตำแหน่ง", "Check positions"), checkBoard, "button-primary");
   shell.actions.prepend(check);
   function render() {
@@ -26,6 +27,11 @@ export function mount(root) {
     }));
   }
   function checkBoard() {
+    if (n === 2 || n === 3) {
+      setStatus(shell, t(`ไม่มีคำตอบสำหรับกระดาน ${n}×${n}`, `There is no solution for an ${n}×${n} board.`), "error");
+      showFeedback(shell, "error", t("โจทย์ N-Queens ไม่มีการจัดวางที่ปลอดภัยเมื่อ N เท่ากับ 2 หรือ 3", "N-Queens has no valid arrangement when N is 2 or 3."));
+      return;
+    }
     const spots = [...queens].map((key) => key.split(",").map(Number));
     const safe = spots.length === n && spots.every(([r, c], i) => spots.slice(i + 1).every(([rr, cc]) => r !== rr && c !== cc && Math.abs(r - rr) !== Math.abs(c - cc)));
     if (safe) { setStatus(shell, t("วางควีนได้ปลอดภัยครบทุกตัว!", "All queens are placed safely!"), "success"); showFeedback(shell, "success", t("ไม่มีคู่ใดโจมตีกัน", "No queens attack each other.")); }

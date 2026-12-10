@@ -1,4 +1,4 @@
-import { actionButton, clearFeedback, createGameShell, element, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, {
@@ -13,6 +13,7 @@ export function mount(root) {
   const label = element("label", "module-field", t("จำนวนเส้นทางทั้งหมด", "Total number of paths")); label.append(field);
   shell.actions.append(label, actionButton(t("ตรวจจำนวน", "Check count"), check, "button-primary"), actionButton(t("สุ่มกริดใหม่", "New grid"), newRound, "button-secondary"));
   sidePanel(shell.sidebar, t("วิธีคิด", "Think it through"), t("จำนวนทางเข้าช่อง = ด้านบน + ด้านซ้าย", "Ways to a cell = from above + from the left"), t("ทุกเส้นทางสุดท้ายต้องเข้าจากช่องด้านบนหรือด้านซ้าย", "Every path reaches a cell from either above or the left."));
+  gridDimensionsControl(shell.sidebar, { rows, cols, maxRows: 20, maxCols: 20, onApply: (r, c) => { rows = r; cols = c; field.value = ""; clearFeedback(shell); render(); } });
   function paths() { const dp = Array.from({ length: rows }, () => Array(cols).fill(1)); for (let r = 1; r < rows; r += 1) for (let c = 1; c < cols; c += 1) dp[r][c] = dp[r - 1][c] + dp[r][c - 1]; return dp; }
   function render() {
     const dp = paths(); board.style.setProperty("--path-cols", cols);
