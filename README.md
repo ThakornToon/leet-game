@@ -8,6 +8,9 @@ easier to grasp and offer a fun way to pass the time.
 The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
+## Status
+WIP need to check and fix some problems you can play all problems at 4f337f7fd6973102f65127ee4ed6a3d6abb2212a and first 38 problems (range 1-121)
+
 ## Run locally
 
 Start a web server from this directory:
