@@ -157,6 +157,7 @@ export function createGameShell(root, { title, description }) {
 
   const descriptionText = element("p", "module-description", description);
   const board = element("div", "module-board", "");
+  observeTreeViews(board);
   const status = element("p", "module-status", "");
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
@@ -171,6 +172,65 @@ export function createGameShell(root, { title, description }) {
   layout.append(main, sidebar);
   root.replaceChildren(layout);
   return { main, board, status, actions, feedback, sidebar };
+}
+
+function observeTreeViews(board) {
+  const redraw = (tree) => {
+    if (tree.classList.contains("traversal-tree") || tree.classList.contains("path-sum-tree")) return;
+    requestAnimationFrame(() => {
+      if (!tree.isConnected || !tree.querySelector(".tree-level")) return;
+      tree.querySelector(".tree-connections")?.remove();
+      const levels = [...tree.querySelectorAll(":scope > .tree-level")];
+      if (levels.length < 2) return;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.classList.add("tree-connections");
+      svg.setAttribute("aria-hidden", "true");
+      const rect = tree.getBoundingClientRect();
+      const width = Math.max(tree.scrollWidth, rect.width);
+      const height = Math.max(tree.scrollHeight, rect.height);
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("width", String(width));
+      svg.setAttribute("height", String(height));
+      levels.slice(1).forEach((level, depth) => {
+        const parents = [...levels[depth].children];
+        [...level.children].forEach((child, index) => {
+          if (child.textContent.trim() === "·") return;
+          const parent = parents[Math.floor(index / 2)];
+          if (!parent || parent.textContent.trim() === "·") return;
+          const a = parent.getBoundingClientRect();
+          const b = child.getBoundingClientRect();
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", String(a.left + a.width / 2 - rect.left + tree.scrollLeft));
+          line.setAttribute("y1", String(a.bottom - rect.top + tree.scrollTop));
+          line.setAttribute("x2", String(b.left + b.width / 2 - rect.left + tree.scrollLeft));
+          line.setAttribute("y2", String(b.top - rect.top + tree.scrollTop));
+          svg.append(line);
+        });
+      });
+      tree.prepend(svg);
+    });
+  };
+  const observer = new MutationObserver((records) => {
+    const trees = new Set();
+    for (const record of records) {
+      if ([...record.addedNodes, ...record.removedNodes].every((node) => node.nodeType === Node.ELEMENT_NODE && node.classList.contains("tree-connections"))) continue;
+      const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+      const tree = target?.closest?.(".tree-view");
+      if (tree) trees.add(tree);
+      record.addedNodes.forEach((node) => {
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        if (node.matches?.(".tree-view")) trees.add(node);
+        node.querySelectorAll?.(".tree-view").forEach((item) => trees.add(item));
+      });
+    }
+    trees.forEach(redraw);
+  });
+  observer.observe(board, { childList: true, subtree: true });
+  board.addEventListener("scroll", (event) => {
+    const tree = event.target.closest?.(".tree-view");
+    if (tree) redraw(tree);
+  }, true);
+  window.addEventListener("resize", () => board.querySelectorAll(".tree-view").forEach(redraw), { passive: true });
 }
 
 export function sidePanel(sidebar, label, title, description = "") {
