@@ -38,9 +38,9 @@ export function mount(root) {
   const coveragePanel = element("section", "module-guide parentheses-coverage-panel");
   const coverageStatus = element("p", "parentheses-coverage-status");
   const historyDetails = document.createElement("details");
-  historyDetails.className = "parentheses-answer-history";
+  historyDetails.className = "subset-answer-history";
   const historySummary = element("summary");
-  const historyList = element("ol", "parentheses-answer-list");
+  const historyList = element("div", "subset-answer-list");
   historyDetails.append(historySummary, historyList);
   coveragePanel.append(
     element("p", "section-label", t("ติดตามชุดคำตอบ", "Combination coverage")),
@@ -121,7 +121,7 @@ export function mount(root) {
     );
     if (renderAnswers) {
       historyList.replaceChildren(
-        ...[...answers].map((answer) => element("li", "", answer)),
+        ...[...answers].map((answer) => element("span", "subset-answer-item", answer)),
       );
     }
   }
@@ -189,7 +189,7 @@ export function mount(root) {
     const alreadySubmitted = answers.has(sequence);
     if (!alreadySubmitted) {
       answers.add(sequence);
-      historyList.append(element("li", "", sequence));
+      historyList.append(element("span", "subset-answer-item", sequence));
       saveSubmittedAnswers();
     }
     renderCoverage();

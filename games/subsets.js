@@ -5,7 +5,7 @@ export function mount(root) {
   let values = [1, 2, 3, 4]; let maxValues=8; const chosen = new Set(); const saved = new Set();
   const cards = element("div", "number-tiles"); const collection = element("p", "module-side-description");
   const history = document.createElement("details"); history.className = "subset-answer-history";
-  const historySummary = element("summary"); const historyList = element("ol", "subset-answer-list");
+  const historySummary = element("summary"); const historyList = element("div", "subset-answer-list");
   history.append(historySummary, historyList);
   shell.board.append(cards, collection, history);
   shell.actions.append(actionButton(t("บันทึกชุดนี้", "Save this subset"), save, "button-primary"), actionButton(t("เริ่มใหม่", "New set"), reset, "button-secondary"));
@@ -16,9 +16,9 @@ export function mount(root) {
     cards.replaceChildren(...values.map((value) => { const button = actionButton(String(value), () => { chosen.has(value) ? chosen.delete(value) : chosen.add(value); render(); }, "choice-tile"); button.classList.toggle("is-selected", chosen.has(value)); button.setAttribute("aria-pressed", String(chosen.has(value))); return button; }));
     collection.textContent = t(`บันทึกแล้ว ${saved.size}/${2 ** values.length} ชุด · ชุดปัจจุบัน: {${key()}}`, `${saved.size}/${2 ** values.length} subsets saved · Current: {${key()}}`);
     historySummary.textContent = t(`ชุดคำตอบที่ส่งแล้ว (${saved.size})`, `Submitted subsets (${saved.size})`);
-    historyList.replaceChildren(...[...saved].sort((a, b) => compareKeys(a, b)).map((answer, index) => {
+    historyList.replaceChildren(...[...saved].sort((a, b) => compareKeys(a, b)).map((answer) => {
       const valuesLabel = answer ? `{${answer}}` : "∅";
-      return element("li", "subset-answer-item", `${index + 1}. ${valuesLabel}`);
+      return element("span", "subset-answer-item", valuesLabel);
     }));
   }
   function compareKeys(a, b) { const left = a ? a.split(",").map(Number) : []; const right = b ? b.split(",").map(Number) : []; if (left.length !== right.length) return left.length - right.length; for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) return left[i] - right[i]; return 0; }
