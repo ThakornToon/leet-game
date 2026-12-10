@@ -182,6 +182,18 @@ function observeTreeViews(board) {
       tree.querySelector(".tree-connections")?.remove();
       const levels = [...tree.querySelectorAll(":scope > .tree-level")];
       if (levels.length < 2) return;
+      const explicitParents = tree.querySelector("[data-parent]");
+      if (!explicitParents) {
+        const columns = 2 ** (levels.length - 1);
+        tree.style.setProperty("--tree-columns", String(columns));
+        levels.forEach((level, rowIndex) => {
+          level.classList.add("tree-grid-row");
+          const span = 2 ** (levels.length - rowIndex - 1);
+          [...level.children].forEach((node, index) => {
+            node.style.gridColumn = `${index * span + 1} / span ${span}`;
+          });
+        });
+      }
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.classList.add("tree-connections");
       svg.setAttribute("aria-hidden", "true");
@@ -193,9 +205,12 @@ function observeTreeViews(board) {
       svg.setAttribute("height", String(height));
       levels.slice(1).forEach((level, depth) => {
         const parents = [...levels[depth].children];
+        const nodesById = new Map([...tree.querySelectorAll("[data-tree-node]")].map((node) => [node.dataset.treeNode, node]));
         [...level.children].forEach((child, index) => {
           if (child.textContent.trim() === "·") return;
-          const parent = parents[Math.floor(index / 2)];
+          const parent = child.dataset.parent
+            ? nodesById.get(child.dataset.parent)
+            : parents[Math.floor(index / 2)];
           if (!parent || parent.textContent.trim() === "·") return;
           const a = parent.getBoundingClientRect();
           const b = child.getBoundingClientRect();

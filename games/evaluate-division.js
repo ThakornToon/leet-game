@@ -65,5 +65,7 @@ export function mount(root) {
     setStatus(shell, answer.value === -1 ? t("ไม่มีเส้นทางเชื่อมถึงกัน", "No connecting path exists.") : t("คำนวณได้แล้ว", "Ratio evaluated."), answer.value === -1 ? "error" : "success");
     if (answer.value !== -1) showFeedback(shell, "success", t("คูณอัตราส่วนไปตามเส้นทาง", "Multiply ratios along the path."));
   }
+  const resizeObserver = new ResizeObserver(() => { if (view.isConnected) render(); });
+  resizeObserver.observe(view);
   render();
 }
