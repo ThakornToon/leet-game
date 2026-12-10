@@ -315,6 +315,7 @@
 .sudoku-cell:nth-child(3n) { border-right: 2px solid #87927f; }
 .sudoku-cell:nth-child(n+19):nth-child(-n+27), .sudoku-cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid #87927f; }
 .sudoku-cell.is-given { background: #edf0e9; font-weight: 700; }
+.sudoku-cell.is-conflict { background: #ffd9d9; color: #a12626; box-shadow: inset 0 0 0 2px #d34b4b; }
 .sudoku-cell.is-wrong { background: #f6dddd; color: #9b3333; }
 .reshape-boards { display: flex; flex-direction: column; align-items: center; gap: 4px; overflow-x: auto; }
 .overlap-boards { display: flex; flex-wrap: wrap; align-items: start; justify-content: center; gap: 12px; }
