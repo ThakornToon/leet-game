@@ -218,6 +218,29 @@
   outline-offset: 2px;
 }
 
+.sort-colors-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sort-color-key {
+  padding: 7px 11px;
+  border: 1px solid #d9ddd2;
+  border-radius: 999px;
+  background: #fffefa;
+  color: #454a40;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.sort-colors-board { justify-content: center; }
+.sort-color-tile { display: flex; min-width: 76px; flex-direction: column; align-items: center; gap: 3px; }
+.sort-color-emoji { font-size: 1.5rem; }
+.sort-color-value { color: #4e584b; font: 700 0.9rem var(--mono); }
+
 .number-tiles {
   display: flex;
   flex-wrap: wrap;
