@@ -241,6 +241,18 @@
 .sort-color-emoji { font-size: 1.5rem; }
 .sort-color-value { color: #4e584b; font: 700 0.9rem var(--mono); }
 
+.subset-answer-history {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid #d9ddd2;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.subset-answer-history summary { cursor: pointer; color: #354e3a; font-weight: 700; }
+.subset-answer-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 14px; max-height: 260px; overflow: auto; margin: 12px 0 0; padding-left: 28px; }
+.subset-answer-item { padding: 3px 6px; border-radius: 6px; background: #f1f4ed; font-family: var(--mono); }
+
 .number-tiles {
   display: flex;
   flex-wrap: wrap;
