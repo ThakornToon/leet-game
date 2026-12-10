@@ -224,6 +224,34 @@
   gap: 10px;
 }
 
+.dp-worksheet {
+  flex-basis: 100%;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #e6e5dc;
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.dp-worksheet h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.dp-worksheet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dp-worksheet-label {
+  min-width: 150px;
+  color: #686b60;
+  font-size: 0.9rem;
+}
+
 .addition-board {
   padding: 18px;
   border: 1px solid #e6e5dc;
@@ -1161,6 +1189,22 @@ button.cell-button:disabled {
 
 .stair-step.is-finish {
   border-style: dashed;
+}
+
+.stair-ways-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.stair-way-cell {
+  min-width: 76px;
+  padding: 8px;
+  border: 1px solid #d9ddd2;
+  border-radius: 8px;
+  background: #fffefa;
+  font-family: var(--mono);
 }
 
 .stair-path {

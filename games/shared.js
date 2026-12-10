@@ -9,6 +9,106 @@ export function element(tagName, className = "", text = "") {
   return item;
 }
 
+export function renderDpWorksheet(container, id, raw) {
+  const [list, parameter] = raw.split("|").map((part) => part.trim());
+  const nums = (list || "").split(",").map(Number).filter(Number.isFinite);
+  const section = element("section", "dp-worksheet");
+  section.append(element("h3", "", t("ที่ทดคำนวณ", "Scratch work")));
+  const addRow = (label, values) => {
+    const row = element("div", "dp-worksheet-row");
+    row.append(element("span", "dp-worksheet-label", label));
+    for (const value of values) row.append(element("span", "stat-chip", String(value)));
+    section.append(row);
+  };
+  if (id === 198 || id === 213) {
+    const rob = (values, label) => {
+      let before = 0, previous = 0;
+      const states = ["0"];
+      values.forEach((n, i) => {
+        const current = Math.max(previous, before + n);
+        states.push(`dp[${i + 1}]=${current}`);
+        [before, previous] = [previous, current];
+      });
+      addRow(label, states);
+    };
+    if (id === 198) rob(nums, "บ้านถึงบ้าน");
+    else { rob(nums.slice(0, -1), "ไม่ปล้นบ้านสุดท้าย"); rob(nums.slice(1), "ไม่ปล้นบ้านแรก"); }
+  } else if (id === 322) {
+    const coins = (list || "").split(",").map(Number).filter((n) => n > 0);
+    const target = Math.max(0, Math.min(60, Number(parameter) || 0));
+    const dp = Array(target + 1).fill(Infinity); dp[0] = 0;
+    addRow("เริ่ม", dp.map((n) => Number.isFinite(n) ? n : "∞"));
+    for (const coin of coins) {
+      for (let amount = coin; amount <= target; amount++) dp[amount] = Math.min(dp[amount], dp[amount - coin] + 1);
+      addRow(`เหรียญ ${coin}`, dp.map((n) => Number.isFinite(n) ? n : "∞"));
+    }
+  } else if (id === 518) {
+    const coins = (list || "").split(",").map(Number).filter((n) => n > 0);
+    const target = Math.max(0, Math.min(60, Number(parameter) || 0));
+    const dp = Array(target + 1).fill(0); dp[0] = 1;
+    addRow("เริ่ม", dp);
+    for (const coin of coins) {
+      for (let amount = coin; amount <= target; amount++) dp[amount] += dp[amount - coin];
+      addRow(`เพิ่มเหรียญ ${coin}`, dp);
+    }
+  } else if (id === 746) {
+    const dp = Array(nums.length).fill(0);
+    for (let i = 2; i < nums.length; i++) dp[i] = Math.min(dp[i - 1] + nums[i - 1], dp[i - 2] + nums[i - 2]);
+    addRow("ค่าใช้จ่ายถึงขั้น", dp.map((n, i) => `dp[${i}]=${n}`));
+  } else if (id === 279) {
+    const n = Math.max(0, Math.min(60, nums[0] || 0));
+    const dp = Array(n + 1).fill(Infinity); dp[0] = 0;
+    for (let i = 1; i <= n; i++) for (let square = 1; square * square <= i; square++) dp[i] = Math.min(dp[i], dp[i - square * square] + 1);
+    addRow("จำนวนกำลังสองขั้นต่ำตามยอด", dp.map((v, i) => `${i}:${v}`));
+  } else if (id === 377) {
+    const choices = (list || "").split(",").map(Number).filter((n) => n > 0);
+    const target = Math.max(0, Math.min(60, Number(parameter) || 0));
+    const dp = Array(target + 1).fill(0); dp[0] = 1;
+    for (let sum = 1; sum <= target; sum++) for (const choice of choices) if (choice <= sum) dp[sum] += dp[sum - choice];
+    addRow("วิธีเรียงลำดับตามผลรวม", dp);
+  } else if (id === 416) {
+    const total = nums.reduce((sum, n) => sum + n, 0);
+    const target = Math.floor(total / 2);
+    const dp = Array(target + 1).fill(false); dp[0] = true;
+    addRow("เริ่มต้น", dp.map((v) => v ? "✓" : "·"));
+    for (const n of nums) {
+      for (let sum = target; sum >= n; sum--) dp[sum] ||= dp[sum - n];
+      addRow(`เพิ่ม ${n}`, dp.map((v) => v ? "✓" : "·"));
+    }
+  } else if (id === 494) {
+    const target = Number(parameter) || 0;
+    let ways = new Map([[0, 1]]);
+    addRow("เริ่ม sum=0", [`1 วิธี`]);
+    for (const n of nums) {
+      const next = new Map();
+      for (const [sum, count] of ways) {
+        next.set(sum + n, (next.get(sum + n) || 0) + count);
+        next.set(sum - n, (next.get(sum - n) || 0) + count);
+      }
+      ways = next;
+      addRow(`ใช้ ${n}`, [`เป้าหมาย ${target}: ${ways.get(target) || 0}`, `ผลรวมที่เป็นไปได้ ${ways.size} ค่า`]);
+    }
+  } else if (id === 1155) {
+    const [, faces, targetValue] = (list || "").split(",").map(Number);
+    const target = Math.max(0, Math.min(60, Number(parameter) || targetValue || 0));
+    const dice = Math.max(0, Math.min(10, nums[0] || 0));
+    let dp = Array(target + 1).fill(0); dp[0] = 1;
+    addRow("0 ลูกเต๋า", dp);
+    for (let die = 1; die <= dice; die++) {
+      const next = Array(target + 1).fill(0);
+      for (let sum = 1; sum <= target; sum++) for (let face = 1; face <= faces && face <= sum; face++) next[sum] += dp[sum - face];
+      dp = next;
+      addRow(`${die} ลูกเต๋า`, dp);
+    }
+  } else if (id === 343) {
+    const n = Math.max(0, Math.min(60, nums[0] || 0));
+    const dp = Array(n + 1).fill(0);
+    for (let i = 2; i <= n; i++) for (let part = 1; part < i; part++) dp[i] = Math.max(dp[i], part * (i - part), part * dp[i - part]);
+    addRow("ผลคูณดีที่สุดตามจำนวนเต็ม", dp.map((v, i) => `${i}:${v}`));
+  } else return;
+  container.append(section);
+}
+
 export function actionButton(text, onClick, variant = "button-outline") {
   const item = element("button", `button ${variant}`, text);
   item.type = "button";

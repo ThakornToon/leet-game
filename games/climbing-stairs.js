@@ -24,10 +24,13 @@ export function mount(root) {
   let maxSteps = 45;
   let position = 0;
   let path = [];
+  let waysWork = [];
   const target = element("p", "target-label", "");
   const stairView = element("div", "stair-view");
   const pathLabel = element("p", "stair-path");
-  shell.board.append(target, stairView, pathLabel);
+  const waysTitle = element("p", "target-label", t("ตารางทดจำนวนวิธี", "Ways worksheet"));
+  const waysBoard = element("div", "stair-ways-board");
+  shell.board.append(target, stairView, pathLabel, waysTitle, waysBoard);
 
   const oneStep = actionButton(t("ก้าว 1 ขั้น", "Step 1"), () => takeStep(1), "button-outline");
   const twoSteps = actionButton(t("ก้าว 2 ขั้น", "Step 2"), () => takeStep(2), "button-outline");
@@ -57,6 +60,7 @@ export function mount(root) {
     element("p", "section-label", t("ลองจำลอง", "Try a path")),
     element("h3", "", t("ก้าวทีละ 1 หรือ 2", "Take one or two steps")),
     element("p", "", t("ปุ่มก้าวจะแสดงเส้นทางหนึ่งแบบ ใช้ย้อนหนึ่งก้าวเพื่อทดลองเส้นทางอื่น", "The step buttons show one path. Undo a step to try a different route.")),
+    element("p", "", t("ทดแยกได้: จำนวนวิธีถึงขั้น i = วิธีถึง i−1 + วิธีถึง i−2 แตะขั้นใดก็ได้เมื่อค่าที่ต้องใช้อยู่แล้ว", "Work it out separately: ways to step i = ways to i−1 + ways to i−2. Tap any step once its required values are available.")),
   );
   shell.sidebar.append(guide);
   const settings = settingsPanel(
@@ -116,9 +120,32 @@ export function mount(root) {
     pathLabel.textContent = path.length
       ? t(`เส้นทางนี้: ${path.join(" → ")} → ${position}`, `Path: ${path.join(" → ")} → ${position}`)
       : t("เส้นทางเริ่มต้น: 0", "Starting point: 0");
+    waysBoard.replaceChildren(...Array.from({ length: steps + 1 }, (_, step) => {
+      const value = waysWork[step];
+      return actionButton(`${step}: ${value ?? "·"}`, () => fillWays(step), "stair-way-cell");
+    }));
     oneStep.disabled = position + 1 > steps;
     twoSteps.disabled = position + 2 > steps;
     undo.disabled = path.length === 0;
+  }
+
+  function fillWays(step) {
+    if (waysWork[step] !== null && waysWork[step] !== undefined) {
+      for (let i = step; i < waysWork.length; i += 1) waysWork[i] = null;
+      render();
+      return;
+    }
+    if (step === 0) waysWork[step] = 1;
+    else if (step === 1) waysWork[step] = 1;
+    else {
+      if (waysWork[step - 1] == null || waysWork[step - 2] == null) {
+        setStatus(shell, t(`คำนวณขั้น ${step - 1} และ ${step - 2} ก่อน`, `Calculate steps ${step - 1} and ${step - 2} first.`), "error");
+        return;
+      }
+      waysWork[step] = waysWork[step - 1] + waysWork[step - 2];
+    }
+    setStatus(shell, t(`จำนวนวิธีถึงขั้น ${step} = ${waysWork[step]}`, `Ways to step ${step} = ${waysWork[step]}`));
+    render();
   }
 
   function takeStep(distance) {
@@ -173,6 +200,7 @@ export function mount(root) {
     steps = nextSteps;
     position = 0;
     path = [];
+    waysWork = Array(steps + 1).fill(null);
     answerField.input.value = "";
     answerField.input.setCustomValidity("");
     setStatus(shell, t("เลือกก้าว 1 หรือ 2 ขั้นเพื่อทดลองเส้นทาง", "Choose a one- or two-step move to try a path."));
