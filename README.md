@@ -200,7 +200,6 @@ Fonts are not loaded from an external network.
 | #841 Keys and Rooms | Medium | Explore rooms, collect keys, and unlock new rooms |
 | #1046 Last Stone Weight | Medium | Smash the two heaviest stones in each round |
 | #1249 Minimum Remove to Make Valid Parentheses | Medium | Remove the fewest parentheses to make the string valid |
-
 | #495 Teemo Attacking | Medium | Place poison intervals on a timeline and count their duration |
 | #592 Fraction Addition and Subtraction | Medium | Combine fractions one operation at a time |
 | #640 Solve the Equation | Medium | Move terms across the equation to solve for x |
@@ -225,7 +224,6 @@ Fonts are not loaded from an external network.
 | #2161 Partition Array According to Given Pivot | Medium | Divide cards into values below, equal to, and above the pivot |
 | #2243 Calculate Digit Sum of a String | Medium | Repeatedly sum the digits for the specified number of rounds |
 | #2553 Separate the Digits in an Array | Medium | Split each array value into its individual digits |
-
 | #122 Best Time to Buy and Sell Stock II | Medium | Make multiple trades by choosing when to buy and sell |
 | #123 Best Time to Buy and Sell Stock III | Medium | Complete at most two transactions |
 | #188 Best Time to Buy and Sell Stock IV | Medium | Set the maximum number of transactions, k |
@@ -247,7 +245,6 @@ Fonts are not loaded from an external network.
 | #1155 Number of Dice Rolls With Target Sum | Medium | Roll dice to reach the target sum |
 | #1510 Stone Game IV | Medium | Remove square numbers of stones to force a win or loss |
 | #486 Predict the Winner | Medium | Take numbers from either end and predict whether the first player wins |
-
 | #853 Car Fleet | Medium | Simulate cars with different speeds and count fleets reaching the finish |
 | #885 Spiral Matrix III | Medium | Guide a walker across the grid in a spiral |
 | #999 Available Captures for Rook | Medium | Move a rook across a chessboard to capture targets |
@@ -260,7 +257,6 @@ Fonts are not loaded from an external network.
 | #1535 Find the Winner of an Array Game | Medium | Simulate pairwise contests until one value wins consecutively |
 | #1700 Number of Students Unable to Eat Lunch | Medium | Simulate a lunch queue as students choose sandwiches |
 | #2075 Decode the Slanted Ciphertext | Medium | Read the message along its diagonals |
-
 | #212 Word Search II | Medium | Find multiple words on a board by tracing adjacent letters |
 | #417 Pacific Atlantic Water Flow | Medium | Trace water across an elevation map toward both oceans |
 | #433 Minimum Genetic Mutation | Medium | Change one gene at a time to reach the target in the fewest steps |
@@ -273,7 +269,6 @@ Fonts are not loaded from an external network.
 | #1095 Find in Mountain Array | Medium | Search a mountain array with a limited number of queries |
 | #2596 Check Knight Tour Configuration | Medium | Move a knight and verify that it visits every cell in order |
 | #1237 Find Positive Integer Solution for a Given Equation | Medium | Query a function to find the pair of values that matches the target |
-
 | #292 Nim Game | Medium | Take stones in turns and find a strategy that guarantees a win |
 | #464 Can I Win | Medium | Choose unused numbers to reach the target sum before your opponent |
 | #403 Frog Jump | Medium | Choose jump lengths according to the rules to cross the river |
@@ -292,7 +287,6 @@ Fonts are not loaded from an external network.
 | #983 Minimum Cost For Tickets | Medium | Choose daily, weekly, or yearly travel passes |
 | #1105 Filling Bookcase Shelves | Medium | Arrange books on shelves to minimize the total height |
 | #1770 Maximum Score from Performing Multiplication Operations | Medium | Choose values from either end to maximize the score |
-
 | #3573 Best Time to Buy and Sell Stock V | Medium | Open long or short positions while staying within the transaction limit |
 | #3652 Best Time to Buy and Sell Stock using Strategy | Medium | Adjust a buy, hold, or sell strategy interval to increase profit |
 | #1563 Stone Game V | Medium | Choose a split point in the stone row and keep the higher-scoring side |
