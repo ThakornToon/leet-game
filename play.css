@@ -2484,6 +2484,7 @@ button.cell-button:disabled {
   color: #3b4a3a;
   font-family: var(--mono);
   font-size: 13px;
+  white-space: pre-line;
 }
 
 .stock-step-details {
@@ -3170,4 +3171,165 @@ button.cell-button:disabled {
     width: 100%;
     max-width: 320px;
   }
+}
+
+/* Best Time to Buy and Sell Stock IV — daily DP walkthrough */
+.stock4-table-host {
+  margin-top: 10px;
+}
+
+.stock4-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e6e5dc;
+  border-radius: 11px;
+  background: #fffefa;
+}
+
+.stock4-table {
+  width: 100%;
+  min-width: 330px;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.stock4-table th,
+.stock4-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e8e9e1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stock4-table thead th {
+  background: #f1f4ec;
+  color: #5b6056;
+  text-align: center;
+  font-weight: 700;
+}
+
+.stock4-table tbody th {
+  background: #fbfcf8;
+  color: #6b6f64;
+  text-align: left;
+  font-weight: 600;
+}
+
+.stock4-table tbody tr:last-child th,
+.stock4-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.stock4-table tbody tr.is-current {
+  background: #eef3e8;
+}
+
+.stock4-table tbody tr.is-current th,
+.stock4-table tbody tr.is-current td {
+  color: #2f4a35;
+  font-weight: 700;
+}
+
+.stock4-note {
+  margin: 10px 0 0;
+  color: #7b7e73;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.module-side-description.is-pre-line,
+.stock-step-body.is-pre-line {
+  white-space: pre-line;
+}
+
+.module-side-description,
+.stock-step-body {
+  text-wrap: pretty;
+}
+
+.stock4-area {
+  pointer-events: none;
+}
+
+.stock4-line {
+  fill: none;
+  stroke: #3f4a3d;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stock4-band {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stock4-band.is-visible {
+  opacity: 0.18;
+}
+
+.stock4-band-1 {
+  fill: #5f8263;
+}
+
+.stock4-band-2 {
+  fill: #c08a55;
+}
+
+.stock4-band-3 {
+  fill: #4f6f9f;
+}
+
+.stock4-band-4 {
+  fill: #8a5a8a;
+}
+
+.stock4-band-5 {
+  fill: #3f8f8a;
+}
+
+.stock4-badge {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.stock4-badge.is-visible {
+  opacity: 1;
+}
+
+.stock4-badge rect {
+  fill: #ffffff;
+  stroke: #5f8263;
+  stroke-width: 1.5;
+}
+
+.stock4-badge text {
+  fill: #35513a;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stock4-current-line {
+  stroke: #2f4a35;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.stock4-current-line.is-visible {
+  opacity: 0.75;
+}
+
+.stock4-current-dot {
+  fill: #ffffff;
+  stroke: #2f4a35;
+  stroke-width: 3;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.stock4-current-dot.is-visible {
+  opacity: 1;
 }
