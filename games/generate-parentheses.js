@@ -79,7 +79,7 @@ export function mount(root) {
     t("เลือกจำนวนคู่ n", "Choose pair count n"),
   );
   const pairCountField = labelledInput(
-    t("จำนวนคู่", "Pair count"),
+    t(`จำนวนคู่ (${MIN_PAIRS}–${MAX_PAIRS})`, `Pair count (${MIN_PAIRS}–${MAX_PAIRS})`),
     { type: "number", value: pairs, min: MIN_PAIRS, max: MAX_PAIRS, step: 1 },
   );
   const applyPairCountButton = actionButton(
@@ -94,8 +94,8 @@ export function mount(root) {
       "p",
       "module-side-description setting-range",
       t(
-        `ช่วง ${MIN_PAIRS}–${MAX_PAIRS} คู่ · ปุ่มสุ่มใช้ช่วงเดียวกัน`,
-        `Range: ${MIN_PAIRS}–${MAX_PAIRS} pairs. The randomize button uses the same range.`,
+        `ปุ่มสุ่มใช้ช่วง ${MIN_PAIRS}–${MAX_PAIRS} คู่เดียวกัน`,
+        `The randomize button uses the same ${MIN_PAIRS}–${MAX_PAIRS} pair range.`,
       ),
     ),
     applyPairCountButton,

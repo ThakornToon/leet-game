@@ -59,7 +59,7 @@ export function mount(root) {
   );
   guide.append(element("p", "module-side-description", t("เลขลับจะไม่แสดงจนกว่าจะเดาถูกหรือใช้จำนวนครั้งหมด", "The number stays hidden until you guess it or run out of attempts.")));
   const settings = settingsPanel(shell.sidebar, t("ตั้งค่าโจทย์", "Puzzle settings"), t("เลือกช่วงตัวเลข", "Choose the number range"));
-  const maximumField = labelledInput(t("เลขสูงสุด (เริ่มจาก 1)", "Maximum number (range starts at 1)"), {
+  const maximumField = labelledInput(t("เลขสูงสุด (1–2,147,483,647)", "Maximum number (1–2,147,483,647)"), {
     type: "number",
     value: maximum,
     min: 1,
@@ -100,6 +100,10 @@ export function mount(root) {
     randomizeButton,
   );
 
+  const syncGuessRange = () => {
+    guessField.label.firstChild.nodeValue = t(`ใส่ตัวเลขที่เดา (${lowerBound}–${upperBound})`, `Your guess (${lowerBound}–${upperBound})`);
+  };
+
   function startRound(nextMaximum) {
     maximum = nextMaximum;
     maximumField.input.value = String(maximum);
@@ -114,6 +118,7 @@ export function mount(root) {
     guessField.input.value = "";
     guessField.input.disabled = false;
     guessField.input.setCustomValidity("");
+    syncGuessRange();
     guessButton.disabled = false;
     guessList.replaceChildren();
     renderSearchRange(boundaryView, { min: 1, max: maximum, low: lowerBound, high: upperBound });
@@ -166,6 +171,7 @@ export function mount(root) {
     }
     guessField.input.min = String(lowerBound);
     guessField.input.max = String(upperBound);
+    syncGuessRange();
     renderSearchRange(boundaryView, { min: 1, max: maximum, low: lowerBound, high: upperBound });
     const limit = Math.ceil(Math.log2(maximum + 1));
     if (attempts.length >= limit) {

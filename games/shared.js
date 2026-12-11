@@ -263,19 +263,23 @@ export function settingsPanel(sidebar, label, title) {
   return panel;
 }
 
+function withRange(label,min,max){
+  return label.includes("(") ? label : `${label} (${min}–${max})`;
+}
+
 export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
   const panel = settingsPanel(
     sidebar,
     t("ตั้งค่าการสุ่ม", "Randomization"),
     t("กำหนดเพดานขนาด", "Set a size limit"),
   );
-  const field = labelledInput(label, { type: "number", value: max, min, max, step: 1 });
+  const field = labelledInput(withRange(label,min,max), { type: "number", value: max, min, max, step: 1 });
   const hint = element(
     "p",
     "module-side-description setting-range",
     t(
-      `ช่วงที่กำหนด: ${min}–${max} · ค่าที่เลือกใช้เป็นขอบเขตบนของค่าที่สุ่ม`,
-      `Allowed range: ${min}–${max}. The value you enter is the upper bound for the randomized values.`,
+      "ค่าที่เลือกใช้เป็นขอบเขตบนของค่าที่สุ่ม",
+      "The value you enter is the upper bound for the randomized values.",
     ),
   );
   const applyButton = actionButton(
@@ -298,20 +302,16 @@ export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
 
 export function gridDimensionsControl(sidebar, { rows, cols, minRows = 1, maxRows = 20, minCols = 1, maxCols = 20, square = false, onApply }) {
   const panel = settingsPanel(sidebar, t("ตั้งค่าขนาดกระดาน", "Board dimensions"), t("เลือกจำนวนแถวและคอลัมน์", "Choose rows and columns"));
-  const rowField = labelledInput(t("แถว", "Rows"), { type: "number", value: rows, min: minRows, max: maxRows, step: 1 });
-  const colField = square ? null : labelledInput(t("คอลัมน์", "Columns"), { type: "number", value: cols, min: minCols, max: maxCols, step: 1 });
+  const rowLabel = square ? t("ขนาดด้าน", "Board side") : t("แถว", "Rows");
+  const colLabel = square ? null : t("คอลัมน์", "Columns");
+  const rowField = labelledInput(withRange(rowLabel, minRows, maxRows), { type: "number", value: rows, min: minRows, max: maxRows, step: 1 });
+  const colField = square ? null : labelledInput(withRange(colLabel, minCols, maxCols), { type: "number", value: cols, min: minCols, max: maxCols, step: 1 });
   const hint = element(
     "p",
     "module-side-description setting-range",
     square
-      ? t(
-          `ขนาดจัตุรัส: ${minRows}–${maxRows}`,
-          `Square board side: ${minRows}–${maxRows}`,
-        )
-      : t(
-          `แถว: ${minRows}–${maxRows} · คอลัมน์: ${minCols}–${maxCols}`,
-          `Rows: ${minRows}–${maxRows} · Columns: ${minCols}–${maxCols}`,
-        ),
+      ? t("ใช้ค่านี้เป็นขนาดด้านของกระดาน", "Use this value as the board side length.")
+      : t("ใช้ค่าเหล่านี้เพื่อสร้างกระดานใหม่", "Use these values to create a new board."),
   );
   rowField.input.addEventListener("input", () => rowField.input.setCustomValidity(""));
   colField?.input.addEventListener("input", () => colField.input.setCustomValidity(""));

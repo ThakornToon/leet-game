@@ -58,6 +58,7 @@ export function mount(root) {
   const syncMineRange = () => {
     const maxMines = rowCount * columnCount - 1;
     mineField.input.max = String(maxMines);
+    mineField.label.firstChild.nodeValue = t(`จำนวนระเบิด (1–${maxMines})`, `Mine count (1–${maxMines})`);
     mineRange.textContent = t(`ช่วง 1–${maxMines} ระเบิด`, `Range: 1–${maxMines} mines.`);
   };
   syncMineRange();

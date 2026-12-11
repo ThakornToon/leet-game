@@ -53,11 +53,11 @@ function mountIterator(root){
   sidePanel(shell.sidebar,t("ตัววน BST","BST iterator"),t("Inorder จากน้อยไปมาก","Inorder from smallest to largest"),t("ตัววนคืนค่าทีละตัวโดยใช้ stack ความสูงต้นไม้ ซึ่งใช้ O(h) หน่วยความจำ","The iterator returns one value at a time using a stack proportional to the tree height, O(h) extra space."));
 
   const settings=settingsPanel(shell.sidebar,t("ตั้งค่า","Settings"),t("พารามิเตอร์ต้นไม้","Tree parameters"));
-  const nodesField=labelledInput(t("จำนวนโหนดสูงสุด","Maximum nodes"),{type:"number",value:String(maxNodes),min:3,max:MAX_NODES,step:1});
-  const valueField=labelledInput(t("ค่าสูงสุด","Maximum value"),{type:"number",value:String(maxValue),min:3,max:MAX_VALUE,step:1});
+  const nodesField=labelledInput(t("จำนวนโหนดสูงสุด (3–10)","Maximum nodes (3–10)"),{type:"number",value:String(maxNodes),min:3,max:MAX_NODES,step:1});
+  const valueField=labelledInput(t("ค่าสูงสุด (3–200)","Maximum value (3–200)"),{type:"number",value:String(maxValue),min:3,max:MAX_VALUE,step:1});
   const hint=element("p","module-side-description setting-range",t(
-    `เพดานสูงสุด: โหนด 3–${MAX_NODES} · ค่า 3–${MAX_VALUE} · ค่าสูงสุดต้องมากกว่าหรือเท่าจำนวนโหนดสูงสุด`,
-    `Hard caps: nodes 3–${MAX_NODES} · values 3–${MAX_VALUE} · maximum value must be at least the maximum node count.`,
+    "ค่าสูงสุดต้องมากกว่าหรือเท่าจำนวนโหนดสูงสุด",
+    "Maximum value must be at least the maximum node count.",
   ));
   const applyButton=actionButton(t("ใช้ค่าและสุ่มใหม่","Apply and randomize"),applySettings,"button-primary");
   settings.append(nodesField.label,valueField.label,hint,applyButton);

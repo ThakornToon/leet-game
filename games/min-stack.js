@@ -37,12 +37,12 @@ export function mount(root) {
   input.type = "number";
   input.step = "1";
   input.placeholder = "7";
-  const inputField = element("label", "module-field", t("ค่าที่จะ push", "Value to push"));
+  const inputField = element("label", "module-field", t("ค่าที่จะ push (จำนวนเต็ม)", "Value to push (whole number)"));
   inputField.append(input);
   const inputHint = element(
     "p",
     "module-side-description",
-    t("ใส่จำนวนเต็มแล้วกด Push", "Enter a whole number, then press Push."),
+    t("ใส่จำนวนเต็มได้ทุกค่า (ไม่มีขีดจำกัด) แล้วกด Push", "Enter any whole number (no range limit), then press Push."),
   );
   const controls = element("div", "min-stack-controls");
   controls.append(inputField, inputHint);
