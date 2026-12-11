@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: Some problems still need review and fixes. All problems marked as checked are playable as of [commit `4f337f7`](https://github.com/ThakornToon/leet-game/commit/4f337f7fd6973102f65127ee4ed6a3d6abb2212a). The catalog currently includes 38 problems with IDs from 1 to 121. Recent code updates improve the tree and graph visualizations.
+Work in progress: The problems I've check is 48 problems with IDs from 1 to 198. 
 
 ## Run locally
 
