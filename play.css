@@ -72,6 +72,13 @@
   line-height: 1.75;
 }
 
+.setting-range {
+  color: #3d5a42;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
 .module-settings {
   display: grid;
   gap: 10px;
@@ -470,16 +477,90 @@
 .mht-tree .tree-node { width: clamp(38px, 7vw, 48px); height: clamp(38px, 7vw, 48px); justify-self: center; align-self: center; }
 .mht-tree .tree-node.is-leaf { border-color: #c87848; background: #fff0dc; }
 .mht-tree .tree-node.is-removed { opacity: 1; border-color: #aab3a2; background: #e3e7df; color: #444b41; text-decoration: line-through; transform: scale(.88); }
-.clone-graph-view { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(84px, auto)); gap: clamp(10px, 2vw, 18px); width: min(100%, 600px); margin: 18px auto; padding: 8px; isolation: isolate; }
-.clone-graph-edges { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.clone-graph-edges line { stroke: #a1ad97; stroke-width: 3; stroke-linecap: round; }
-.clone-graph-edges line.is-copied { stroke: #c87848; stroke-width: 5; }
-.clone-graph-view .graph-node { z-index: 1; min-width: 0; align-self: center; }
-.clone-graph-view .graph-node-0 { grid-area: 1 / 1; }
-.clone-graph-view .graph-node-1 { grid-area: 1 / 3; }
-.clone-graph-view .graph-node-2 { grid-area: 2 / 2; }
-.clone-graph-view .graph-node-3 { grid-area: 3 / 2; }
-.clone-graph-view .graph-node.is-current { border-color: #c87848; box-shadow: 0 0 0 4px rgba(200, 120, 72, .18); }
+.clone-graph-view {
+  position: relative;
+  width: min(100%, 620px);
+  aspect-ratio: 1 / 1;
+  margin: 18px auto;
+  isolation: isolate;
+  border: 0;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(200, 120, 72, .07), transparent 58%),
+    linear-gradient(145deg, #fbfcf8, #f2f5ee);
+  box-shadow:
+    0 0 0 1px #e3e6dc,
+    0 18px 44px rgba(35, 51, 36, .08);
+}
+.clone-graph-edges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.clone-graph-edges path {
+  fill: none;
+  stroke: #a1ad97;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.clone-graph-edges path.is-copied {
+  stroke: #c87848;
+  stroke-width: 5;
+}
+.clone-graph-view .graph-node {
+  position: absolute;
+  z-index: 1;
+  min-width: 0;
+  width: clamp(48px, 16%, 92px);
+  aspect-ratio: 1 / 1;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  border-radius: 18px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 20px rgba(35, 51, 36, .10);
+}
+.clone-graph-view .graph-node strong {
+  font-size: clamp(15px, 3.2vw, 22px);
+  line-height: 1;
+}
+.clone-graph-view .graph-node small {
+  font-size: clamp(8px, 1.8vw, 11px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.clone-graph-view .graph-node.is-selected { border-color: #678471; background: #eef4ea; }
+.clone-graph-view .graph-node.is-current {
+  border-color: #c87848;
+  background: #fff3e8;
+  box-shadow: 0 0 0 4px rgba(200, 120, 72, .18), 0 12px 26px rgba(35, 51, 36, .14);
+}
+.clone-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 620px);
+  margin: 12px auto 0;
+  color: #596653;
+  font-size: 12px;
+}
+.clone-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.clone-legend-line {
+  display: inline-block;
+  width: 24px;
+  height: 0;
+  border-top: 3px solid #a1ad97;
+  border-radius: 2px;
+}
+.clone-legend-line.is-copied { border-top-color: #c87848; border-top-width: 5px; }
 .evaluate-division-graph { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; gap: 4px; width: min(100%, 760px); min-height: 136px; margin: 12px auto; padding: 8px 4px; isolation: isolate; }
 .evaluate-division-graph .ratio-edges { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .evaluate-division-graph .ratio-edges line { stroke: #87977f; stroke-width: 3; stroke-linecap: round; }
@@ -1924,4 +2005,684 @@ button.cell-button:disabled {
 .robot-distance {
   display: block;
   line-height: 1.8;
+}
+
+/* Best Time to Buy and Sell Stock II — step visualization */
+.stock-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stock-summary-item {
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #e6e5dc;
+  border-radius: 11px;
+  background: #fcfbf7;
+}
+
+.stock-summary-item.is-accent {
+  border-color: #d5dccd;
+  background: #eef1e8;
+}
+
+.stock-summary-label {
+  display: block;
+  overflow: hidden;
+  color: #7b7e73;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stock-summary-value {
+  display: block;
+  margin-top: 3px;
+  color: #343a32;
+  font: 600 17px/1.2 var(--mono);
+}
+
+.stock-summary-item.is-accent .stock-summary-value {
+  color: #3d6345;
+}
+
+.stock-chart-viewport {
+  padding: 8px;
+  border: 1px solid #e6e5dc;
+  border-radius: 14px;
+  background: #fcfbf7;
+}
+
+.stock-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.stk-grid {
+  stroke: #ecebe4;
+  stroke-width: 1;
+}
+
+.stk-axis-label {
+  fill: #8b8d82;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.stk-day-label {
+  font-size: 10px;
+}
+
+.stk-area {
+  pointer-events: none;
+}
+
+.stk-region {
+  fill: #7d9d75;
+  fill-opacity: 0;
+  transition: fill-opacity 0.35s ease;
+}
+
+.stk-region.is-visible {
+  fill-opacity: 0.14;
+}
+
+.stk-base-line {
+  fill: none;
+  stroke: #a9b3a2;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stk-segment {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease, opacity 0.3s ease;
+}
+
+.stk-segment.is-skip {
+  stroke: #d8d8cc;
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+  opacity: 0.95;
+}
+
+.stk-segment.is-future {
+  stroke: #c6d0bd;
+  stroke-width: 3;
+  opacity: 0.9;
+}
+
+.stk-segment.is-current {
+  stroke: #4f7557;
+  stroke-width: 4;
+}
+
+.stk-segment.is-captured {
+  stroke: #7d9d75;
+  stroke-width: 3;
+  opacity: 0.95;
+}
+
+.stk-badge {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stk-badge.is-visible {
+  opacity: 1;
+}
+
+.stk-badge rect {
+  fill: #5f8263;
+}
+
+.stk-badge text {
+  fill: #ffffff;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stk-tag {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.stk-tag.is-visible {
+  opacity: 1;
+}
+
+.stk-tag rect {
+  fill: #fff8e8;
+  stroke: #d8b98d;
+  stroke-width: 1;
+}
+
+.stk-tag text {
+  fill: #8a5a33;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stk-dot {
+  fill: #fffefa;
+  stroke: #6f7b6b;
+  stroke-width: 2;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+}
+
+.stk-dot.is-active {
+  fill: #ffffff;
+  stroke: #2f4a35;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 5px rgba(95, 130, 100, 0.5));
+}
+
+.stk-dot.is-buy {
+  stroke: #5f8263;
+}
+
+.stk-dot.is-sell {
+  stroke: #c08a55;
+}
+
+.stock-ledger {
+  padding: 12px 14px;
+  border: 1px solid #e6e5dc;
+  border-radius: 13px;
+  background: #fffefa;
+}
+
+.stock-ledger-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stock-ledger-title {
+  color: #5b6056;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stock-total-value {
+  color: #3d6345;
+  font: 600 14px var(--mono);
+}
+
+.stock-ledger-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.stock-ledger-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid #dbe2d2;
+  border-radius: 999px;
+  background: #f4f7ef;
+  color: #465345;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.stock-ledger-index {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: #5f8263;
+  color: #ffffff;
+  font: 700 11px var(--mono);
+}
+
+.stock-ledger-empty {
+  color: #8a8d82;
+  font-size: 13px;
+}
+
+.stock-step-card {
+  padding: 17px 18px 16px;
+  border: 1px solid #dce3d3;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fbfcf8 0%, #f4f7ef 100%);
+}
+
+.stock-step-kicker {
+  margin: 0;
+  color: #5f8263;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stock-step-title {
+  margin: 7px 0 0;
+  color: #2f352d;
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.stock-step-body {
+  margin: 8px 0 0;
+  color: #5d6258;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.stock-step-math {
+  display: inline-block;
+  margin: 11px 0 0;
+  padding: 8px 11px;
+  border: 1px solid #d8dfd0;
+  border-radius: 9px;
+  background: #fffefa;
+  color: #3b4a3a;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.stock-step-details {
+  margin-top: 12px;
+  border: 1px solid #e6e5dc;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.stock-step-details summary {
+  padding: 11px 14px;
+  color: #4b6b50;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stock-step-list {
+  display: grid;
+  gap: 6px;
+  padding: 0 10px 12px;
+}
+
+.stock-step-jump {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 12px;
+}
+
+.stock-step-jump.is-current {
+  border-color: #a9bfa4;
+  background: #eef3e8;
+  color: #35513a;
+}
+
+.stock-formula {
+  margin-top: 2px;
+  padding: 11px 12px;
+  border: 1px solid #dbe2d2;
+  border-radius: 10px;
+  background: #f4f7ef;
+  color: #3b4a3a;
+  font-family: var(--mono);
+  font-size: 14px;
+  text-align: center;
+}
+
+.stock-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #5d6258;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.stock-legend-swatch {
+  width: 26px;
+  height: 0;
+  flex: 0 0 26px;
+  border-top-width: 3px;
+  border-top-style: solid;
+}
+
+.stock-legend-swatch.is-green {
+  border-color: #5f8263;
+}
+
+.stock-legend-swatch.is-dashed {
+  border-color: #b9bab0;
+  border-top-style: dashed;
+}
+
+.stock-legend-swatch.is-orange {
+  border-color: #c08a55;
+}
+
+/* Best Time to Buy and Sell Stock III — split/analysis visualization */
+.stk3-line {
+  fill: none;
+  stroke: #3f4a3d;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stk3-bands {
+  pointer-events: none;
+}
+
+.stk3-band {
+  fill-opacity: 0;
+  transition: fill-opacity 0.35s ease;
+}
+
+.stk3-band.is-visible {
+  fill-opacity: 0.16;
+}
+
+.stk3-band.is-current {
+  fill-opacity: 0.24;
+}
+
+.stk3-band.is-past {
+  fill-opacity: 0.16;
+}
+
+.stk3-band-one {
+  fill: #5f8263;
+}
+
+.stk3-band-two {
+  fill: #c08a55;
+}
+
+.stk3-split-line {
+  stroke: #b07a45;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stk3-split-line.is-visible {
+  opacity: 1;
+}
+
+.stk3-split-label {
+  fill: #a96f3d;
+  font: 700 10px var(--mono);
+  paint-order: stroke;
+  stroke: #fcfbf7;
+  stroke-width: 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stk3-split-label.is-visible {
+  opacity: 1;
+}
+
+.stk3-badge {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stk3-badge.is-visible {
+  opacity: 1;
+}
+
+.stk3-badge rect {
+  fill: #5f8263;
+}
+
+.stk3-badge.is-orange rect {
+  fill: #c08a55;
+}
+
+.stk3-badge text {
+  fill: #ffffff;
+  font: 700 12px var(--mono);
+}
+
+.stk3-tag {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.stk3-tag.is-visible {
+  opacity: 1;
+}
+
+.stk3-tag rect {
+  fill: #fff8e8;
+  stroke: #d8b98d;
+  stroke-width: 1;
+}
+
+.stk3-tag text {
+  fill: #8a5a33;
+  font: 700 11px var(--mono);
+}
+
+.stock3-content {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stock3-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stock3-chip {
+  min-width: 44px;
+  padding: 6px 8px 5px;
+  border: 1px solid #e0e3d8;
+  border-radius: 9px;
+  background: #fffefa;
+  text-align: center;
+}
+
+.stock3-chip-day {
+  display: block;
+  color: #8b8d82;
+  font: 600 10px/1.2 var(--mono);
+}
+
+.stock3-chip-value {
+  display: block;
+  margin-top: 2px;
+  color: #343a32;
+  font: 700 14px/1.2 var(--mono);
+}
+
+.stock3-chip.is-highlight {
+  border-color: #5f8263;
+  background: #eef3e8;
+  box-shadow: inset 0 0 0 1px #5f8263;
+}
+
+.stock3-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.stock3-table {
+  width: 100%;
+  min-width: 240px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.stock3-table th,
+.stock3-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid #e6e5dc;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stock3-table thead th {
+  color: #7b7e73;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stock3-table tbody th {
+  color: #4b5147;
+  font-weight: 600;
+  text-align: left;
+}
+
+.stock3-table tr.is-best {
+  background: #eef3e8;
+}
+
+.stock3-table tr.is-best td {
+  color: #35513a;
+  font-weight: 700;
+}
+
+.stock3-table tr.is-tie {
+  background: #fbf3e6;
+}
+
+.stock3-table tr.is-tie td {
+  color: #8a5a33;
+}
+
+.stock3-table-note {
+  color: #6f746a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.stock3-cards,
+.stock3-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stock3-card {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #e0e3d8;
+  border-radius: 11px;
+  background: #fffefa;
+}
+
+.stock3-card.is-one {
+  border-top: 3px solid #5f8263;
+}
+
+.stock3-card.is-two {
+  border-top: 3px solid #c08a55;
+}
+
+.stock3-card.is-neutral {
+  border-top: 3px solid #b9bab0;
+}
+
+.stock3-card.is-wide {
+  grid-column: 1 / -1;
+}
+
+.stock3-card.is-winner {
+  grid-column: 1 / -1;
+  border-color: #b9c9ae;
+  background: #eef3e8;
+}
+
+.stock3-card-title {
+  color: #6f746a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stock3-card-value {
+  display: block;
+  margin-top: 4px;
+  color: #343a32;
+  font: 700 18px/1.2 var(--mono);
+}
+
+.stock3-card-note {
+  margin-top: 5px;
+  color: #6f746a;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.stock-legend-swatch.is-split {
+  border-color: #b07a45;
+  border-top-style: dashed;
+}
+
+@media (max-width: 440px) {
+  .stock-summary-item {
+    padding: 8px 9px;
+  }
+
+  .stock-summary-label {
+    font-size: 10px;
+  }
+
+  .stock-summary-value {
+    font-size: 14px;
+  }
+
+  .stock-step-card {
+    padding: 15px 14px 14px;
+  }
+
+  .stock-step-title {
+    font-size: 19px;
+  }
+
+  .stock-step-body {
+    font-size: 13px;
+  }
+
+  .stock-ledger-item {
+    font-size: 11px;
+  }
+
+  .stock3-cards,
+  .stock3-compare {
+    grid-template-columns: 1fr;
+  }
+
+  .stock3-card.is-wide,
+  .stock3-card.is-winner {
+    grid-column: auto;
+  }
+
+  .stock3-table {
+    min-width: 220px;
+    font-size: 11px;
+  }
+
+  .stock3-table th,
+  .stock3-table td {
+    padding: 6px 4px;
+  }
 }

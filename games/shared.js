@@ -272,10 +272,10 @@ export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
   const field = labelledInput(label, { type: "number", value: max, min, max, step: 1 });
   const hint = element(
     "p",
-    "module-side-description",
+    "module-side-description setting-range",
     t(
-      "สุ่มขนาดตั้งแต่อย่างน้อยครึ่งหนึ่งของเพดานจนถึงเพดาน",
-      "Randomized size ranges from at least half the limit up to the limit.",
+      `ช่วงที่กำหนด: ${min}–${max} · ค่าที่เลือกใช้เป็นขอบเขตบนของค่าที่สุ่ม`,
+      `Allowed range: ${min}–${max}. The value you enter is the upper bound for the randomized values.`,
     ),
   );
   const applyButton = actionButton(
@@ -300,6 +300,19 @@ export function gridDimensionsControl(sidebar, { rows, cols, minRows = 1, maxRow
   const panel = settingsPanel(sidebar, t("ตั้งค่าขนาดกระดาน", "Board dimensions"), t("เลือกจำนวนแถวและคอลัมน์", "Choose rows and columns"));
   const rowField = labelledInput(t("แถว", "Rows"), { type: "number", value: rows, min: minRows, max: maxRows, step: 1 });
   const colField = square ? null : labelledInput(t("คอลัมน์", "Columns"), { type: "number", value: cols, min: minCols, max: maxCols, step: 1 });
+  const hint = element(
+    "p",
+    "module-side-description setting-range",
+    square
+      ? t(
+          `ขนาดจัตุรัส: ${minRows}–${maxRows}`,
+          `Square board side: ${minRows}–${maxRows}`,
+        )
+      : t(
+          `แถว: ${minRows}–${maxRows} · คอลัมน์: ${minCols}–${maxCols}`,
+          `Rows: ${minRows}–${maxRows} · Columns: ${minCols}–${maxCols}`,
+        ),
+  );
   rowField.input.addEventListener("input", () => rowField.input.setCustomValidity(""));
   colField?.input.addEventListener("input", () => colField.input.setCustomValidity(""));
   const apply = actionButton(t("ใช้ขนาดและสุ่มกระดานใหม่", "Apply size and create a new board"), () => {
@@ -314,7 +327,7 @@ export function gridDimensionsControl(sidebar, { rows, cols, minRows = 1, maxRow
   }, "button-outline");
   panel.append(rowField.label);
   if (colField) panel.append(colField.label);
-  panel.append(apply);
+  panel.append(hint, apply);
   return panel;
 }
 
@@ -337,6 +350,84 @@ export function labelledInput(labelText, {
   if (placeholder) input.placeholder = placeholder;
   label.append(input);
   return { label, input };
+}
+
+export function answerPanel(shell, {
+  title,
+  label,
+  placeholder = "",
+  validate,
+  type = "text",
+  min,
+  max,
+  step,
+}) {
+  const panel = element("section", "answer-card module-side-panel answer-check-panel");
+  panel.append(
+    element("p", "section-label", t("ตรวจคำตอบ", "Check answer")),
+    element("h2", "", title),
+  );
+
+  const field = labelledInput(label, { type, placeholder, min, max, step });
+  const check = actionButton(t("ตรวจคำตอบ", "Check answer"), submit, "button-primary");
+  const message = element("div", "result-message answer-check-message", "");
+  message.hidden = true;
+  message.setAttribute("role", "status");
+  panel.append(field.label, check, message);
+  shell.sidebar.append(panel);
+
+  let solved = false;
+
+  function submit() {
+    if (solved) return;
+    const result = validate(field.input.value);
+    if (!result) return;
+    if (result.ok) {
+      solved = true;
+      check.disabled = true;
+      field.input.disabled = true;
+      message.hidden = false;
+      message.dataset.kind = "success";
+      message.textContent = result.message;
+      showFeedback(shell, "success", result.message);
+      setStatus(shell, result.message, "success");
+    } else {
+      message.hidden = false;
+      message.dataset.kind = "error";
+      message.textContent = result.message;
+      field.input.setAttribute("aria-invalid", "true");
+      setStatus(shell, result.message, "error");
+    }
+  }
+
+  field.input.addEventListener("input", () => {
+    field.input.setCustomValidity("");
+    field.input.removeAttribute("aria-invalid");
+    if (!solved) {
+      message.hidden = true;
+      message.textContent = "";
+      delete message.dataset.kind;
+    }
+  });
+
+  return {
+    panel,
+    input: field.input,
+    check,
+    message,
+    reset() {
+      solved = false;
+      check.disabled = false;
+      field.input.disabled = false;
+      field.input.value = "";
+      field.input.removeAttribute("aria-invalid");
+      field.input.setCustomValidity("");
+      message.hidden = true;
+      message.textContent = "";
+      delete message.dataset.kind;
+      clearFeedback(shell);
+    },
+  };
 }
 
 export function showFeedback(shell, kind, message) {

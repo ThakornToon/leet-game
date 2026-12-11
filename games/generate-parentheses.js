@@ -88,7 +88,18 @@ export function mount(root) {
     "button-outline",
   );
   pairCountField.input.addEventListener("input", () => pairCountField.input.setCustomValidity(""));
-  pairSettings.append(pairCountField.label, applyPairCountButton);
+  pairSettings.append(
+    pairCountField.label,
+    element(
+      "p",
+      "module-side-description setting-range",
+      t(
+        `ช่วง ${MIN_PAIRS}–${MAX_PAIRS} คู่ · ปุ่มสุ่มใช้ช่วงเดียวกัน`,
+        `Range: ${MIN_PAIRS}–${MAX_PAIRS} pairs. The randomize button uses the same range.`,
+      ),
+    ),
+    applyPairCountButton,
+  );
 
   function counts() {
     return {

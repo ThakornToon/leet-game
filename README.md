@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-WIP need to check and fix some problems you can play all problems at 4f337f7fd6973102f65127ee4ed6a3d6abb2212a and first 38 problems (range 1-121)
+Work in progress: Some problems still need review and fixes. All problems marked as checked are playable as of [commit `4f337f7`](https://github.com/ThakornToon/leet-game/commit/4f337f7fd6973102f65127ee4ed6a3d6abb2212a). The catalog currently includes 38 problems with IDs from 1 to 121. Recent code updates improve the tree and graph visualizations.
 
 ## Run locally
 
@@ -37,6 +37,16 @@ Your choice is saved in this browser.
 
 The interface uses Sarabun for Thai and English, with Thonburi/Tahoma fallbacks.
 Fonts are not loaded from an external network.
+
+## Randomization settings
+
+Several games generate a new board, list, or sequence and expose a numeric limit in their settings panel. The panel states the accepted range and treats the entered value as the upper bound for the generated values. Grid controls show the row and column ranges, or the square side length when the board is square. A few games update their limit when the board size changes.
+
+Examples:
+
+- Size/length limits (days, bars, cards, nodes, values): each panel shows its own `min–max`, such as `6–45` for climbing stairs, `1–100` for sort colors, or `6–16` for Stock III.
+- Grid dimensions: rows and columns default to `1–20`; games with a custom minimum (for example Minesweeper's `2×2` minimum) show that narrower range. Square boards show a single side-length range.
+- Custom setup fields: Generate Parentheses accepts `1–8` pairs; Minesweeper accepts `1–(rows × cols − 1)` mines and updates the limit when the board size changes; Guess the Number accepts `1–2,147,483,647` and randomizes `10–1,000`; Circular Queue capacity is `1–100`.
 
 ## Game catalog
 
@@ -224,8 +234,8 @@ Fonts are not loaded from an external network.
 | #2161 Partition Array According to Given Pivot | Medium | Divide cards into values below, equal to, and above the pivot |
 | #2243 Calculate Digit Sum of a String | Medium | Repeatedly sum the digits for the specified number of rounds |
 | #2553 Separate the Digits in an Array | Medium | Split each array value into its individual digits |
-| #122 Best Time to Buy and Sell Stock II | Medium | Make multiple trades by choosing when to buy and sell |
-| #123 Best Time to Buy and Sell Stock III | Medium | Complete at most two transactions |
+| #122 Best Time to Buy and Sell Stock II | Medium | Walk valley-to-peak trades and see each profit step by step |
+| #123 Best Time to Buy and Sell Stock III | Medium | Walk the left/right passes, pick the best split, and trace two non-overlapping trades on the chart |
 | #188 Best Time to Buy and Sell Stock IV | Medium | Set the maximum number of transactions, k |
 | #309 Best Time to Buy and Sell Stock with Cooldown | Medium | Wait before buying again after a sale |
 | #714 Best Time to Buy and Sell Stock with Transaction Fee | Medium | Pay a fee for each transaction |

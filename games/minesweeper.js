@@ -50,7 +50,18 @@ export function mount(root) {
     ),
   );
   const mineField = labelledInput(t("จำนวนระเบิด", "Mine count"), { type: "number", value: mineCount, min: 1, max: rowCount * columnCount - 1, step: 1 });
-  shell.sidebar.append(mineField.label, actionButton(t("ใช้จำนวนระเบิด", "Apply mine count"), () => {
+  const mineRange = element(
+    "p",
+    "module-side-description setting-range",
+    t(`ช่วง 1–${rowCount * columnCount - 1} ระเบิด`, `Range: 1–${rowCount * columnCount - 1} mines.`),
+  );
+  const syncMineRange = () => {
+    const maxMines = rowCount * columnCount - 1;
+    mineField.input.max = String(maxMines);
+    mineRange.textContent = t(`ช่วง 1–${maxMines} ระเบิด`, `Range: 1–${maxMines} mines.`);
+  };
+  syncMineRange();
+  shell.sidebar.append(mineField.label, mineRange, actionButton(t("ใช้จำนวนระเบิด", "Apply mine count"), () => {
     const next = mineField.input.valueAsNumber;
     if (!Number.isInteger(next) || next < 1 || next >= rowCount * columnCount) {
       mineField.input.setCustomValidity(t(`ใส่จำนวนระเบิดตั้งแต่ 1 ถึง ${rowCount * columnCount - 1}`, `Enter 1 to ${rowCount * columnCount - 1} mines.`));
@@ -65,7 +76,7 @@ export function mount(root) {
     rowCount = rows;
     columnCount = cols;
     mineCount = Math.min(mineCount, rows * cols - 1);
-    mineField.input.max = String(rows * cols - 1);
+    syncMineRange();
     mineField.input.value = String(mineCount);
     newRound();
   } });
