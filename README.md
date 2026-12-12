@@ -25,8 +25,7 @@ use the shared runner. For example:
 
 <http://localhost:8000/play.html?problem=20>.
 
-A step-through map for #215, #23, #179 and their similar problems is at
-<http://localhost:8000/similar-problems.html>.
+
 
 If you use VS Code, you can also install the Live Server extension, then
 right-click `index.html` and select **Open with Live Server**.
