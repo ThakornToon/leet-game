@@ -25,6 +25,9 @@ use the shared runner. For example:
 
 <http://localhost:8000/play.html?problem=20>.
 
+A step-through map for #215, #23, #179 and their similar problems is at
+<http://localhost:8000/similar-problems.html>.
+
 If you use VS Code, you can also install the Live Server extension, then
 right-click `index.html` and select **Open with Live Server**.
 
@@ -44,9 +47,12 @@ Several games generate a new board, list, or sequence and expose a numeric limit
 
 Examples:
 
-- Size/length limits (days, bars, cards, nodes, values): each panel shows its own `min–max`, such as `6–45` for climbing stairs, `1–100` for sort colors, or `6–16` for Stock III.
+- Size/length limits (days, bars, cards, nodes, values): each panel shows its own `min–max`, such as `6–45` for climbing stairs, `6–40` for sort colors, or `6–16` for Stock III.
 - Grid dimensions: rows and columns default to `1–20`; games with a custom minimum (for example Minesweeper's `2×2` minimum) show that narrower range. Square boards show a single side-length range.
 - Custom setup fields: Generate Parentheses accepts `1–8` pairs; Minesweeper accepts `1–(rows × cols − 1)` mines and updates the limit when the board size changes; Guess the Number accepts `1–2,147,483,647` and randomizes `10–1,000`; Circular Queue capacity is `1–100`.
+- Similar-pattern games #15/#75/#56 cap randomized boards for readability: #15 uses 6–40 values (magnitude up to 10,000), #75 uses 6–40 cards and guarantees all three colors, and #56 uses 6–30 unique intervals with at least two merges.
+- Step-through #23/#179 regenerate their inputs with the **New parameters** button and a **Randomization** panel. #23 uses 2–6 lists of up to 2–8 sorted values from `1–999` (defaults `4 / 4 / 9`); #179 uses 3–10 numbers from `0–999` (defaults `6 / 99`), guarantees a two-digit value when the ceiling allows it, and returns `0` for an all-zero input.
+- #215 Kth Largest Element in an Array uses a **Randomization** panel for array size `3–30`, values `0–999`, and `k 1–30` (defaults `12 / 9 / 5`). `k` can equal the array length; the walkthrough shows the initial heap, each replace/skip, the final min-heap, and the answer; array bars mark heap members, the current value, processed values, and the answer.
 
 ## Game catalog
 
@@ -60,6 +66,7 @@ Examples:
 | #51 N-Queens | Hard | Place queens so that no two attack one another |
 | #62 Unique Paths | Medium | Count grid routes using the values above and to the left |
 | #75 Sort Colors | Medium | Swap cards to group values 0, 1, and 2 |
+| #179 Largest Number | Medium | Sort with a concatenation comparator, then join |
 | #78 Subsets | Medium | Save every include/exclude combination of the values |
 | #84 Largest Rectangle in Histogram | Hard | Select bars and calculate the largest rectangle beneath them |
 | #130 Surrounded Regions | Medium | Preserve regions connected to the board edge |
@@ -179,7 +186,8 @@ Examples:
 | #121 Best Time to Buy and Sell Stock | Easy | Choose buy and sell days to maximize profit |
 | #146 LRU Cache | Medium | Simulate accesses and least-recently-used eviction |
 | #200 Number of Islands | Medium | Explore a map and count connected islands |
-| #215 Kth Largest Element in an Array | Medium | Choose the value ranked kth from largest |
+| #215 Kth Largest Element in an Array | Medium | Walk through keeping the kth largest value in a min-heap |
+| #23 Merge k Sorted Lists | Hard | Pop the smallest head from a min-heap and advance that list |
 | #278 First Bad Version | Easy | Find the first bad version with binary search |
 | #289 Game of Life | Medium | Set up a board and predict its next generation |
 | #374 Guess Number Higher or Lower | Easy | Find the hidden number with higher/lower hints |

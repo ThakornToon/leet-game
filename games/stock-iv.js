@@ -2,6 +2,7 @@ import {
   actionButton,
   answerPanel,
   clearFeedback,
+  comparePanel,
   createGameShell,
   element,
   labelledInput,
@@ -99,6 +100,30 @@ export function mount(root) {
       "เทรดหนึ่งเทรดคือการซื้อก่อนแล้วขาย กำไรคือราคาขายลบราคาซื้อ เทรดที่สองต้องเริ่มหลังเทรดแรกปิด และคุณไม่จำเป็นต้องใช้ครบทุกเทรด การไม่ซื้อขายก็ได้กำไร 0",
       "A trade buys before it sells, and profit is the sale price minus the buy price. Later trades must start after the previous one closes. You may use fewer than k trades, and doing nothing is valid with profit 0.",
     ),
+  );
+
+  const alternatives = comparePanel(
+    shell.sidebar,
+    t("ทางเลือก", "Alternatives"),
+    t("เทียบวิธี", "Compare the approaches"),
+    t("เลือกตาม k และเวลาที่มี", "Choose based on k and time"),
+    [
+      [
+        t("DP buy/profit ตามจำนวนเทรด", "buy/profit DP by number of trades"),
+        t("O(n·k)", "O(n·k)"),
+        t("วิธีใน repo: อัปเดต buy[j]/profit[j] ทุกวัน", "Repo approach: update buy[j]/profit[j] every day"),
+      ],
+      [
+        t("recursive memoization (วัน, เทรด, ถือ/ไม่ถือ)", "Recursive memoization (day, trades, holding)"),
+        t("O(n·k)", "O(n·k)"),
+        t("ถูกต้องแต่ใช้ stack/memory มากกว่า DP แบบวน", "Correct but uses more stack/memory than the iterative DP"),
+      ],
+      [
+        t("ทดลองเลือกเทรดทุกแบบ (brute force)", "Try every trade selection"),
+        t("exponential ตาม n/k", "exponential in n/k"),
+        t("ใช้แค่ข้อมูลเล็กมากเพื่อตรวจสอบ", "Only practical for tiny inputs to verify"),
+      ],
+    ],
   );
 
   const analysisTitle = element("h2", "", t("การวิเคราะห์", "Analysis"));

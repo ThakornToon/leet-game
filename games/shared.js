@@ -256,6 +256,20 @@ export function sidePanel(sidebar, label, title, description = "") {
   return panel;
 }
 
+export function compareRow(name, complexity, note) {
+  const row = element("div", "compare-row");
+  const copy = element("div");
+  copy.append(element("strong", "", name), element("span", "", note));
+  row.append(copy, element("code", "", complexity));
+  return row;
+}
+
+export function comparePanel(sidebar, label, title, description, rows) {
+  const panel = sidePanel(sidebar, label, title, description);
+  rows.forEach(([name, complexity, note]) => panel.append(compareRow(name, complexity, note)));
+  return panel;
+}
+
 export function settingsPanel(sidebar, label, title) {
   const panel = element("section", "custom-deal module-settings", "");
   panel.append(element("p", "section-label", label), element("h2", "", title));
@@ -267,13 +281,13 @@ function withRange(label,min,max){
   return label.includes("(") ? label : `${label} (${min}–${max})`;
 }
 
-export function randomSizeLimitControl(sidebar, { label, min, max, onApply }) {
+export function randomSizeLimitControl(sidebar, { label, min, max, initial = max, onApply }) {
   const panel = settingsPanel(
     sidebar,
     t("ตั้งค่าการสุ่ม", "Randomization"),
     t("กำหนดเพดานขนาด", "Set a size limit"),
   );
-  const field = labelledInput(withRange(label,min,max), { type: "number", value: max, min, max, step: 1 });
+  const field = labelledInput(withRange(label,min,max), { type: "number", value: initial, min, max, step: 1 });
   const hint = element(
     "p",
     "module-side-description setting-range",

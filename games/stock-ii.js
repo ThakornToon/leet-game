@@ -2,6 +2,7 @@ import {
   actionButton,
   answerPanel,
   clearFeedback,
+  comparePanel,
   createGameShell,
   element,
   labelledInput,
@@ -94,6 +95,30 @@ export function mount(root) {
       "กด “ขั้นถัดไป” เพื่อดูแต่ละจุด หรือกด “เล่นอัตโนมัติ” ให้เกมเดินให้เอง เส้นเขียวคือเทรดที่เกิดขึ้น เส้นประเทาคือช่วงที่ราคาลงและไม่ซื้อขาย",
       "Press “Next step” to inspect each point, or “Play auto” to let the game run. Green segments are trades; dashed gray segments are drops with no trade.",
     ),
+  );
+
+  const alternatives = comparePanel(
+    shell.sidebar,
+    t("ทางเลือก", "Alternatives"),
+    t("เทียบวิธี", "Compare the approaches"),
+    t("เลือกตามรูปลงที่ของราคาและเวลาที่มี", "Choose based on the price pattern and time"),
+    [
+      [
+        t("เก็บผลต่างรายวัน (greedy peak-valley)", "Collect daily differences (greedy peak-valley)"),
+        t("O(n)", "O(n)"),
+        t("วิธีใน repo: อ่านราคาทุกวัน ซื้อ/ขายที่จุดเปลี่ยน", "Repo approach: scan prices and trade at each change"),
+      ],
+      [
+        t("DP ถือ/ไม่ถือ (hold/cash)", "Hold / no-hold DP"),
+        t("O(n)", "O(n)"),
+        t("ซับซ้อนกว่าในการอ่าน แต่ชัดเจนเมื่อต้องปรับเงื่อนไข", "More verbose, but clearer when conditions change"),
+      ],
+      [
+        t("ทดลองซื้อ-ขายทุกคู่ (brute force)", "Try every buy-sell pair"),
+        t("O(n²)", "O(n²)"),
+        t("ถูกต้องแต่ช้า ใช้ตรวจกับข้อมูลเล็ก", "Correct but slow; useful for small inputs"),
+      ],
+    ],
   );
 
   const formulaPanel = sidePanel(

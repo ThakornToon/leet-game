@@ -2,6 +2,7 @@ import {
   actionButton,
   answerPanel,
   clearFeedback,
+  comparePanel,
   createGameShell,
   element,
   labelledInput,
@@ -135,6 +136,30 @@ export function mount(root) {
       "แต่ละขั้นจะเทียบระหว่างข้ามบ้านกับปล้นบ้าน และเก็บค่าที่ดีที่สุดไว้เป็น dp[i] ค่าเหล่านี้เป็นชั่วคราวจนกว่าจะย้อนกลับสร้างแผนสุดท้าย",
       "Each step compares skipping the house with robbing it and keeps the best as dp[i]. These values are provisional until you walk backward to build the final plan.",
     ),
+  );
+
+  const alternatives = comparePanel(
+    shell.sidebar,
+    t("ทางเลือก", "Alternatives"),
+    t("เทียบวิธี", "Compare the approaches"),
+    t("เลือกตามจำนวนบ้านและเวลาที่มี", "Choose based on the number of houses and time"),
+    [
+      [
+        t("DP ต่อเนื่อง (rolling/dp array)", "Iterative DP (rolling/dp array)"),
+        t("O(n)", "O(n)"),
+        t("วิธีใน repo: C ใช้ rolling prevRob/maxRob, C++/RS ใช้ dp/rob-no_rob", "Repo approach: C uses rolling prevRob/maxRob; C++/RS use dp/rob-no_rob"),
+      ],
+      [
+        t("recursive memoization (ดัชนีที่กำลังตัดสินใจ)", "Recursive memoization (current index)"),
+        t("O(n)", "O(n)"),
+        t("ถูกต้องแต่ใช้ stack มากกว่า DP แบบวน", "Correct but uses more stack than the iterative DP"),
+      ],
+      [
+        t("ทดลองทุกส่วนผสม (brute force DFS)", "Try every subset (brute force DFS)"),
+        t("O(2^n)", "O(2^n)"),
+        t("ใช้แค่ข้อมูลเล็กมากเพื่อตรวจสอบ", "Only practical for tiny inputs to verify"),
+      ],
+    ],
   );
 
   const formulaPanel = sidePanel(

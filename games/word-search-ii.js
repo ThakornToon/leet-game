@@ -1,6 +1,7 @@
 import {
   actionButton,
   clearFeedback,
+  comparePanel,
   createGameShell,
   element,
   labelledInput,
@@ -573,6 +574,30 @@ export function mount(container) {
     element("li", "", t("ย้อนกลับแล้วเริ่มช่องถัดไป เมื่อค้นจนครบทุกช่อง/คำ = แสดงผล", "Backtrack, then start at the next cell; when the search is complete, show the results.")),
   );
   idea.append(stepsList);
+
+  const alternatives = comparePanel(
+    shell.sidebar,
+    t("ทางเลือก", "Alternatives"),
+    t("เทียบวิธี", "Compare the approaches"),
+    t("เลือกตามจำนวนคำและเวลาที่มี", "Choose based on the number of words and time"),
+    [
+      [
+        t("สร้าง trie แล้ว DFS + ย้อนกลับ (วิธีในเกม)", "Build a trie, then DFS with backtracking (current)"),
+        t("O(N · 4^L) แบบ worst-case, ตัดก้อนด้วย trie ทำให้จริงเร็วกว่า", "O(N · 4^L) worst-case; trie pruning makes it faster in practice"),
+        t("วิธีใน repo: trie + DFS, ตัดก้อนด้วย wordCount", "Repo approach: trie + DFS with wordCount pruning"),
+      ],
+      [
+        t("DFS ต่อคำแยก (ไม่ใช้ trie)", "DFS per word without a trie"),
+        t("O(W · N · 4^L)", "O(W · N · 4^L)"),
+        t("เข้าใจง่ายแต่ทำงานซ้ำกันเมื่อคำมีโพรฟิกซ์ซ้ำ", "Simpler but repeats work when words share prefixes"),
+      ],
+      [
+        t("ทดลองเส้นทุกเส้น (brute force)", "Try every path (brute force)"),
+        t("O(N · 4^N)", "O(N · 4^N)"),
+        t("ใช้แค่กระดันเล็กมากเพื่อตรวจสอบ", "Only practical for tiny boards to verify"),
+      ],
+    ],
+  );
 
   const legendPanel = sidePanel(
     shell.sidebar,

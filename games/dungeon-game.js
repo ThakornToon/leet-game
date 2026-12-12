@@ -1,6 +1,7 @@
 import {
   actionButton,
   clearFeedback,
+  comparePanel,
   createGameShell,
   element,
   gridDimensionsControl,
@@ -108,6 +109,31 @@ export function mount(root) {
       "dp[i][j] is the minimum HP needed before entering cell (i,j). Start at the exit and work backwards to the top-left; this gives the smallest starting health without trying every path.",
     ),
   );
+
+  const alternatives = comparePanel(
+    shell.sidebar,
+    t("ทางเลือก", "Alternatives"),
+    t("เทียบวิธี", "Compare the approaches"),
+    t("เลือกตามขนาดดันเจียนและเวลาที่มี", "Choose based on dungeon size and time"),
+    [
+      [
+        t("DP ย้อนกลับจากช่องออก", "Reverse DP from the exit"),
+        t("O(rows × cols)", "O(rows × cols)"),
+        t("วิธีใน repo (C/RS): DP ย้อนกลับจากช่องออก", "Repo approach (C/RS): reverse DP from the exit"),
+      ],
+      [
+        t("recursive memoization (ช่องและ HP ที่ต้องการ)", "Recursive memoization (cell and required HP)"),
+        t("O(rows × cols) state", "O(rows × cols) states"),
+        t("ถูกต้องแต่ใช้ stack มากกว่า DP แบบวน", "Correct but uses more stack than the iterative DP"),
+      ],
+      [
+        t("ทดลองทุกเส้นทาง (brute force DFS)", "Try every path (brute force DFS)"),
+        t("exponential ตามขนาดกระดาน", "exponential in board size"),
+        t("ใช้แค่ดันเจียนเล็กมากเพื่อตรวจสอบ", "Only practical for tiny dungeons to verify"),
+      ],
+    ],
+  );
+
   sidePanel(
     shell.sidebar,
     t("สัญลักษณ์", "Legend"),

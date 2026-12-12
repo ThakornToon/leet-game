@@ -2,6 +2,7 @@ import {
   actionButton,
   answerPanel,
   clearFeedback,
+  comparePanel,
   createGameShell,
   element,
   labelledInput,
@@ -250,6 +251,30 @@ export function mount(root) {
       "บ้านแรกกับบ้านสุดติดกัน ดังนั้นไม่สามารถปล้นทั้งสองข้างพร้อมกันได้ แปลงปัญหาเป็นกรณี A ที่ตัดบ้านสุดออก และกรณี B ที่ตัดบ้านแรกออก แล้วแก้ DP แถวละกรณีและเลือกค่ามากที่สุด",
       "The first and last houses are adjacent, so you cannot rob both. Split the problem into case A with the last house removed and case B with the first house removed, solve each row with DP, then take the larger total.",
     ),
+  );
+
+  const alternatives = comparePanel(
+    shell.sidebar,
+    t("ทางเลือก", "Alternatives"),
+    t("เทียบวิธี", "Compare the approaches"),
+    t("เลือกตามจำนวนบ้านและเวลาที่มี", "Choose based on the number of houses and time"),
+    [
+      [
+        t("DP แบ่งสองกรณี (ตัดบ้านสุด / ตัดบ้านแรก)", "DP with two cases (drop last / drop first)"),
+        t("O(n)", "O(n)"),
+        t("วิธีใน repo: แก้ช่วง [0,n−2] และ [1,n−1] แล้ว max", "Repo approach: solve [0,n−2] and [1,n−1], then take the max"),
+      ],
+      [
+        t("recursive memoization บนวงกลม (ช่วงเริ่ม/จบ)", "Recursive memoization on the circle (start/end)"),
+        t("O(n)", "O(n)"),
+        t("ถูกต้องแต่ใช้ stack มากกว่า DP แบบวน", "Correct but uses more stack than the iterative DP"),
+      ],
+      [
+        t("ทดลองทุกส่วนผสม (brute force DFS)", "Try every subset (brute force DFS)"),
+        t("O(2^n)", "O(2^n)"),
+        t("ใช้แค่ข้อมูลเล็กมากเพื่อตรวจสอบ", "Only practical for tiny inputs to verify"),
+      ],
+    ],
   );
 
   const formulaPanel = sidePanel(
