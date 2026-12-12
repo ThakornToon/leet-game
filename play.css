@@ -4619,3 +4619,222 @@ button.cell-button:disabled {
     gap: 2px;
   }
 }
+
+/* House Robber II — circular ring and two-case table */
+.hr2-casebar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+
+.hr2-case-card {
+  padding: 12px 14px;
+  border: 1px solid #d9ddd2;
+  border-radius: 14px;
+  background: #fffefa;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.hr2-case-card.is-active {
+  border-color: #c87848;
+  background: #fff7e6;
+  box-shadow: inset 0 0 0 2px #c87848;
+}
+
+.hr2-case-card.is-done {
+  border-color: #b9cdb4;
+  background: #f1f6ee;
+}
+
+.hr2-case-card.is-winner {
+  border-color: #6f9770;
+  background: #e4efe2;
+  box-shadow: inset 0 0 0 2px #6f9770;
+}
+
+.hr2-case-card.is-pending {
+  opacity: 0.8;
+}
+
+.hr2-case-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hr2-case-badge {
+  color: #a2673c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hr2-case-card.is-winner .hr2-case-badge {
+  color: #3e6946;
+}
+
+.hr2-case-rule {
+  color: #555b50;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hr2-case-meta {
+  margin-top: 6px;
+  color: #555b50;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hr2-ring-wrap {
+  margin: 10px 0 4px;
+  container-type: inline-size;
+}
+
+.hr2-ring {
+  --ring-size: min(520px, 99cqw);
+  --ring-radius: calc((min(520px, 99cqw) - 80px) / 2);
+  position: relative;
+  width: var(--ring-size);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 1px solid #e6e5dc;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffefa 0 58%, #f4f5ed 59% 100%);
+}
+
+.hr2-ring::before {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border: 2px dashed #c9cdbf;
+  border-radius: 50%;
+}
+
+.hr2-ring-caption {
+  margin: 8px 0 0;
+  color: #6b7064;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.hr2-house {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(40px, calc(var(--ring-size) * 0.135), 64px);
+  gap: clamp(2px, calc(var(--ring-size) * 0.009), 4px);
+  padding: clamp(6px, calc(var(--ring-size) * 0.018), 10px) clamp(4px, calc(var(--ring-size) * 0.014), 8px);
+  transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) translateY(calc(var(--ring-radius, 180px) * -1)) rotate(calc(var(--angle, 0deg) * -1));
+}
+
+.hr2-house .hr-house-index {
+  font-size: clamp(8px, calc(var(--ring-size) * 0.019), 9px);
+}
+
+.hr2-house strong {
+  font-size: clamp(16px, calc(var(--ring-size) * 0.038), 18px);
+}
+
+.hr2-house .hr-house-state {
+  font-size: clamp(8px, calc(var(--ring-size) * 0.019), 9px);
+}
+
+.hr2-house.is-excluded {
+  border-color: #b85c4a;
+  background: #fbe9e5;
+  outline: 2px solid #b85c4a;
+  outline-offset: 1px;
+}
+
+.hr2-house.is-excluded .hr-house-state {
+  color: #8f3f35;
+}
+
+.hr2-house.is-processed {
+  border-color: #e2e2d8;
+  background: #f7f7f1;
+}
+
+.hr2-house.is-processed .hr-house-state {
+  color: #8b9084;
+}
+
+.hr2-house.is-pending {
+  border-color: #d9ddd2;
+  background: #fffefa;
+}
+
+.hr2-house.is-pending .hr-house-state {
+  color: #7b8076;
+}
+
+.hr2-plan-group {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.hr2-plan-label {
+  color: #6b7064;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hr-table tbody tr.is-past {
+  background: #f7f7f1;
+}
+
+.hr-table tbody tr.is-excluded {
+  background: #fbe9e5;
+  box-shadow: inset 0 0 0 2px #b85c4a;
+}
+
+.hr-table tbody tr.is-plan {
+  box-shadow: inset 3px 0 0 #6f9770;
+}
+
+.hr-table tbody tr.is-current {
+  background: #fff1c9;
+  box-shadow: inset 0 0 0 2px #c87848;
+}
+
+.hr-table tfoot th {
+  background: #f4f5ed;
+  color: #343a32;
+  font-weight: 800;
+  border-top: 2px solid #d9ddd2;
+}
+
+@media (max-width: 640px) {
+  .hr2-casebar {
+    grid-template-columns: 1fr;
+  }
+
+  .hr2-house {
+    width: clamp(38px, calc(var(--ring-size) * 0.125), 52px);
+  }
+}
+
+@media (max-width: 360px) {
+  .hr2-house {
+    gap: 1px;
+    padding: 5px 3px;
+  }
+
+  .hr2-house strong {
+    font-size: 13px;
+  }
+
+  .hr2-house .hr-house-index,
+  .hr2-house .hr-house-state {
+    font-size: 8px;
+  }
+}
