@@ -8,11 +8,443 @@ function mountNext(root){
   function connect(){if(connected<depth)connected++;if(connected===depth){setStatus(shell,t("เชื่อมครบทุกระดับแล้ว!","All levels are connected!"),"success");showFeedback(shell,"success",t("โหนดขวาสุดของแต่ละระดับชี้เป็น null","The rightmost node on each level points to null."));}render();}
   render();
 }
-function mountRightView(root){
-  const shell=createGameShell(root,{title:t("มุมมองจากด้านขวา","Binary Tree Right Side View"),description:t("เลือกโหนดที่มองเห็นได้จากด้านขวาของต้นไม้ในแต่ละระดับ","Select the node visible from the right side at each level.")});const rows=[[1],[2,3],[4,5,6,7]],expected=[1,3,7];let level=0;const selected=new Set,tree=element("div","tree-view");shell.board.append(tree);shell.actions.append(actionButton(t("เริ่มใหม่","Restart"),()=>{level=0;selected.clear();render();},"button-secondary"));sidePanel(shell.sidebar,t("มองจากด้านขวา","View from the right"),t("เลือกโหนดขวาสุด","Choose the rightmost node"),t("เลือกหนึ่งโหนดในแต่ละระดับ โดยเริ่มจากราก","Select one node per level, starting at the root."));
-  function render(){tree.replaceChildren(...rows.map((row,r)=>{const line=element("div","tree-level");row.forEach(v=>line.append(actionButton(String(v),()=>choose(r,v),`tree-node${selected.has(v)?" is-selected":""}`)));return line;}));}
-  function choose(r,v){if(r!==level)return;if(v!==expected[level]){setStatus(shell,t("เลือกโหนดขวาสุดของระดับนี้","Choose the rightmost node on this level."),"error");return;}selected.add(v);level++;if(level===rows.length){setStatus(shell,t("มองเห็นครบทุกระดับแล้ว!","You found every visible node!"),"success");showFeedback(shell,"success",expected.join(" → "));}else setStatus(shell,t("ถูกต้อง ไปยังระดับถัดไป","Correct. Move to the next level."),"success");render();}
-  render();
+function labelledSelect(labelText, options, value) {
+  const label = element("label", "module-field", labelText);
+  const select = document.createElement("select");
+  select.className = "module-select";
+  for (const [optionValue, optionText] of options) {
+    const option = document.createElement("option");
+    option.value = optionValue;
+    option.textContent = optionText;
+    select.append(option);
+  }
+  select.value = value;
+  label.append(select);
+  return { label, input: select };
+}
+
+function legendItem(className, text) {
+  const item = element("span", "rv-legend-item");
+  item.append(element("i", `rv-dot ${className}`), element("span", "", text));
+  return item;
+}
+
+function shuffle(values) {
+  for (let index = values.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
+  }
+  return values;
+}
+
+function mountRightView(root) {
+  const MIN_DEPTH = 3;
+  const MAX_DEPTH = 5;
+  const shell = createGameShell(root, {
+    title: t("มุมมองจากด้านขวา", "Binary Tree Right Side View"),
+    description: t(
+      "เดินทั้งต้นไม้ด้วย BFS ทีละระดับ แล้วบันทึกโหนดขวาสุดของแต่ละระดับไว้",
+      "BFS the tree level by level and record the rightmost node of each level.",
+    ),
+  });
+
+  let depth = 4;
+  let valueMode = "sequential";
+  let speed = 700;
+  let nodes = new Map();
+  let levels = [];
+  let levelSizes = [];
+  let queue = [];
+  let processed = new Set();
+  let processedPerLevel = [];
+  let result = [];
+  let visibleValues = new Set();
+  let log = [];
+  let stepCount = 0;
+  let finished = false;
+  let autoTimer = null;
+
+  const tree = element("div", "tree-view rv-tree");
+  const resultCard = element("div", "rv-result-card");
+  const resultLabel = element("span", "rv-result-label", t("มุมมองจากด้านขวา", "Right side view"));
+  const resultChips = element("div", "rv-result-chips");
+  resultCard.append(resultLabel, resultChips);
+
+  const treeColumn = element("div", "rv-tree-column");
+  treeColumn.append(tree);
+
+  const queueCard = element("aside", "rv-queue-card");
+  const queueHead = element("div", "rv-queue-head");
+  const queueTitle = element("span", "", t("คิว BFS", "BFS queue"));
+  const queueCount = element("strong", "rv-queue-count", "0");
+  queueHead.append(queueTitle, queueCount);
+  const queueList = element("div", "rv-queue-list");
+  queueList.setAttribute("aria-live", "polite");
+  const queueHint = element(
+    "p",
+    "rv-queue-hint",
+    t("หน้าของคิวคือโหนดที่จะถูกประมวลผลต่อไป", "The front of the queue is the next node to process."),
+  );
+  const logList = element("ol", "rv-log");
+  logList.setAttribute("aria-label", t("ลำดับขั้นล่าสุด", "Recent steps"));
+  const legend = element("div", "rv-legend");
+  legend.append(
+    legendItem("rv-dot-visible", t("ขวาสุดของระดับ", "rightmost in level")),
+    legendItem("rv-dot-queued", t("อยู่ในคิว", "waiting in queue")),
+    legendItem("rv-dot-current", t("ถัดไป", "next up")),
+  );
+  const queueMain = element("div", "rv-queue-main");
+  queueMain.append(queueHead, queueList, queueHint, legend);
+
+  const queueLogWrap = element("div", "rv-queue-log-wrap");
+  queueLogWrap.append(
+    element("p", "rv-queue-log-title", t("ลำดับขั้นล่าสุด", "Recent steps")),
+    logList,
+  );
+
+  queueCard.append(queueMain, queueLogWrap);
+  shell.board.append(resultCard, treeColumn, queueCard);
+
+  const nextButton = actionButton(
+    t("ถัดไป: โหนดถัดไป", "Next: next node"),
+    () => {
+      stopAuto();
+      step();
+    },
+    "button-primary",
+  );
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Autoplay"), toggleAuto, "button-outline");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), reset, "button-secondary");
+  shell.actions.append(nextButton, autoButton, restartButton);
+
+  const idea = sidePanel(
+    shell.sidebar,
+    t("หลักการ", "The idea"),
+    t("BFS ทีละระดับ", "BFS level by level"),
+    t(
+      "คิวเก็บโหนดที่ยังไม่ประมวลผล โหนดตัวสุดท้ายที่ถูกนำออกจากคิวในแต่ละระดับคือโหนดขวาที่มองเห็นได้",
+      "The queue holds unprocessed nodes. The last node removed from a level is the rightmost visible node.",
+    ),
+  );
+  const steps = element("ol", "rv-steps");
+  steps.append(
+    element("li", "", t("หยิบโหนดหน้าคิวออกมาและประมวลผล", "Dequeue the front node and process it.")),
+    element("li", "", t("ถ้าเป็นโหนดตัวสุดท้ายของระดับ ให้บันทึกค่าเข้าไปในผลลัพธ์", "If it is the last node of its level, append its value to the result.")),
+    element("li", "", t("ใส่ลูกซ้ายและลูกขวาลงท้ายคิว (ถ้ามี)", "Enqueue its left and right children (if any).")),
+  );
+  idea.append(steps);
+  const complexity = element(
+    "p",
+    "rv-complexity",
+    t("เวลา O(n) · คิวสูงสุด O(w) เมื่อ w คือความกว้างของระดับที่ widest", "Time O(n) · queue O(w), where w is the width of the widest level."),
+  );
+  idea.append(complexity);
+
+  const settings = settingsPanel(shell.sidebar, t("ตั้งค่า", "Settings"), t("ปรับต้นไม้และความเร็ว", "Adjust the tree and speed"));
+  const depthField = labelledInput(t("จำนวนระดับ (3–5)", "Tree depth (3–5)"), {
+    type: "number",
+    value: String(depth),
+    min: MIN_DEPTH,
+    max: MAX_DEPTH,
+    step: 1,
+  });
+  const modeField = labelledSelect(
+    t("วิธีกำหนดค่า", "Value assignment"),
+    [
+      ["sequential", t("เรียง 1 ถึง N", "Sequential 1..N")],
+      ["random", t("สุ่มไม่ซ้ำ", "Random distinct")],
+    ],
+    valueMode,
+  );
+  const speedField = labelledSelect(
+    t("ความเร็วเล่นอัตโนมัติ", "Autoplay speed"),
+    [
+      [1200, t("ช้า", "Slow")],
+      [700, t("ปกติ", "Normal")],
+      [350, t("เร็ว", "Fast")],
+    ],
+    String(speed),
+  );
+  const hint = element(
+    "p",
+    "module-side-description setting-range",
+    t("เปลี่ยนค่าแล้วกดใช้ จะสร้างต้นไม้ใหม่และเริ่มเดินใหม่", "Change a value and press Apply to rebuild the tree and restart the walk."),
+  );
+  const applyButton = actionButton(t("ใช้ค่าและสร้างต้นไม้ใหม่", "Apply and rebuild"), applySettings, "button-primary");
+  settings.append(depthField.label, modeField.label, speedField.label, hint, applyButton);
+
+  speedField.input.addEventListener("change", () => {
+    speed = Number(speedField.input.value);
+    if (autoTimer) {
+      stopAuto();
+      startAuto();
+    }
+  });
+
+  function buildTree() {
+    nodes = new Map();
+    levels = [];
+    let nextId = 1;
+    for (let level = 0; level < depth; level += 1) {
+      const count = 2 ** level;
+      const ids = Array.from({ length: count }, (_, index) => nextId + index);
+      nextId += count;
+      levels.push(ids);
+    }
+
+    const placement = [];
+    levels.forEach((ids, level) => ids.forEach((id, index) => placement.push({ id, level, index })));
+    const values = Array.from({ length: placement.length }, (_, index) => index + 1);
+    if (valueMode === "random") shuffle(values);
+    placement.forEach((item, index) => {
+      nodes.set(item.id, { id: item.id, value: values[index], level: item.level, left: null, right: null });
+    });
+
+    for (const node of nodes.values()) {
+      node.left = node.id * 2 <= nodes.size ? nodes.get(node.id * 2) : null;
+      node.right = node.id * 2 + 1 <= nodes.size ? nodes.get(node.id * 2 + 1) : null;
+    }
+    levelSizes = levels.map((ids) => ids.length);
+  }
+
+  function reset() {
+    queue = [1];
+    processed = new Set();
+    processedPerLevel = new Array(depth).fill(0);
+    result = [];
+    visibleValues = new Set();
+    log = [];
+    stepCount = 0;
+    finished = false;
+    stopAuto();
+    setStatus(shell, t("กดถัดไปเพื่อเริ่มเดินจากราก", "Press Next to start at the root."));
+    render();
+  }
+
+  function fitTree() {
+    const columns = 2 ** (depth - 1);
+    const gap = 4;
+    const usable = Math.max(240, tree.clientWidth - 16 - (columns - 1) * gap);
+    const nodeSize = Math.max(22, Math.min(52, usable / columns));
+    tree.style.setProperty("--tree-columns", String(columns));
+    tree.style.setProperty("--node-size", `${nodeSize}px`);
+  }
+
+  function drawConnections() {
+    tree.querySelector(".tree-connections")?.remove();
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "tree-connections");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.width = "100%";
+    svg.style.height = "100%";
+    tree.prepend(svg);
+    const bounds = svg.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    const positions = new Map();
+    tree.querySelectorAll(".tree-node").forEach((node) => {
+      const rect = node.getBoundingClientRect();
+      positions.set(node.dataset.id, {
+        x: rect.left - bounds.left,
+        y: rect.top - bounds.top,
+        w: rect.width,
+        h: rect.height,
+      });
+    });
+    for (const node of nodes.values()) {
+      for (const childId of [node.left?.id, node.right?.id]) {
+        if (!childId) continue;
+        const parent = positions.get(String(node.id));
+        const child = positions.get(String(childId));
+        if (!parent || !child) continue;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("class", "tree-edge");
+        line.setAttribute("x1", String(parent.x + parent.w / 2));
+        line.setAttribute("y1", String(parent.y + parent.h));
+        line.setAttribute("x2", String(child.x + child.w / 2));
+        line.setAttribute("y2", String(child.y));
+        svg.append(line);
+      }
+    }
+  }
+
+  function render() {
+    fitTree();
+    const rows = levels.map((ids) => {
+      const row = element("div", "tree-level tree-grid-row");
+      ids.forEach((id, index) => {
+        const node = nodes.get(id);
+        const span = 2 ** (depth - 1 - node.level);
+        const chip = element("span", "tree-node", String(node.value));
+        chip.style.gridColumn = `${index * span + 1} / span ${span}`;
+        chip.dataset.id = String(id);
+        chip.dataset.value = String(node.value);
+        chip.setAttribute("role", "img");
+        chip.setAttribute(
+          "aria-label",
+          t(`โหนด ${node.value} ระดับ ${node.level + 1}`, `Node ${node.value} at level ${node.level + 1}`),
+        );
+        chip.classList.toggle("is-processed", processed.has(id));
+        chip.classList.toggle("is-visible", visibleValues.has(node.value));
+        chip.classList.toggle("is-queued", queue.includes(id));
+        chip.classList.toggle("is-current", !finished && queue[0] === id);
+        row.append(chip);
+      });
+      return row;
+    });
+    tree.replaceChildren(...rows);
+    drawConnections();
+    renderQueue();
+    renderResult();
+    renderLog();
+    renderControls();
+  }
+
+  function renderQueue() {
+    queueCount.textContent = String(queue.length);
+    if (!queue.length) {
+      queueList.replaceChildren(
+        element("span", "rv-queue-empty", t("ว่างเปล่า — เดินครบทุกโหนดแล้ว", "Empty — all nodes processed.")),
+      );
+      return;
+    }
+    queueList.replaceChildren(
+      ...queue.map((id, index) => {
+        const chip = element("span", `rv-queue-chip${index === 0 ? " is-front" : ""}`, String(nodes.get(id).value));
+        chip.title = t(`ระดับ ${nodes.get(id).level + 1}`, `Level ${nodes.get(id).level + 1}`);
+        return chip;
+      }),
+    );
+  }
+
+  function renderResult() {
+    if (!result.length) {
+      resultChips.replaceChildren(
+        element("span", "rv-result-empty", t("ยังไม่มีโหนดที่มองเห็น", "No visible node yet.")),
+      );
+      return;
+    }
+    resultChips.replaceChildren(...result.map((value) => element("span", "rv-result-chip", String(value))));
+  }
+
+  function renderLog() {
+    logList.replaceChildren(...log.map((entry) => element("li", "", `${entry.n}. ${entry.text}`)));
+  }
+
+  function renderControls() {
+    const nextValue = queue[0] ? nodes.get(queue[0]).value : null;
+    nextButton.disabled = finished || !queue.length;
+    nextButton.textContent = finished
+      ? t("ครบแล้ว", "Done")
+      : t(`ถัดไป: ${nextValue ?? "—"}`, `Next: ${nextValue ?? "—"}`);
+    autoButton.disabled = finished;
+    autoButton.classList.toggle("is-active", Boolean(autoTimer));
+    autoButton.textContent = autoTimer ? t("หยุดเล่น", "Stop autoplay") : t("เล่นอัตโนมัติ", "Autoplay");
+  }
+
+  function step() {
+    if (finished || !queue.length) return;
+    const id = queue.shift();
+    const node = nodes.get(id);
+    processed.add(id);
+    processedPerLevel[node.level] += 1;
+
+    const children = [node.left, node.right].filter(Boolean);
+    for (const child of children) queue.push(child.id);
+
+    const isLast = processedPerLevel[node.level] === levelSizes[node.level];
+    let text;
+    if (isLast) {
+      visibleValues.add(node.value);
+      result.push(node.value);
+      text = t(
+        `ระดับ ${node.level + 1}: ${node.value} เป็นโหนดขวาสุด → บันทึกผลลัพธ์`,
+        `Level ${node.level + 1}: ${node.value} is the rightmost node → recorded.`,
+      );
+    } else {
+      text = t(`ระดับ ${node.level + 1}: ประมวลผล ${node.value}`, `Level ${node.level + 1}: processed ${node.value}.`);
+    }
+    if (children.length) {
+      text += t(
+        ` · ใส่ลูก ${children.map((child) => child.value).join(", ")} ลงคิว`,
+        ` · enqueued children ${children.map((child) => child.value).join(", ")}.`,
+      );
+    } else {
+      text += t(" · ไม่มีลูก", " · no children.");
+    }
+
+    log.unshift({ n: (stepCount += 1), text });
+    if (log.length > 5) log.pop();
+
+    if (queue.length === 0) {
+      finished = true;
+      stopAuto();
+      setStatus(
+        shell,
+        t(
+          `เดินครบทุกโหนดแล้ว · มุมมองขวาคือ ${result.join(" → ")}`,
+          `Finished all nodes · right side view is ${result.join(" → ")}`,
+        ),
+        "success",
+      );
+      showFeedback(shell, "success", result.join(" → "));
+    } else {
+      setStatus(shell, text);
+    }
+    render();
+  }
+
+  function toggleAuto() {
+    if (autoTimer) stopAuto();
+    else startAuto();
+  }
+
+  function startAuto() {
+    if (finished || !queue.length) return;
+    stopAuto();
+    autoTimer = setInterval(() => {
+      if (finished || !queue.length) {
+        stopAuto();
+        return;
+      }
+      step();
+    }, speed);
+    renderControls();
+  }
+
+  function stopAuto() {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = null;
+    renderControls();
+  }
+
+  function applySettings() {
+    const nextDepth = Number(depthField.input.value);
+    const valid = Number.isInteger(nextDepth) && nextDepth >= MIN_DEPTH && nextDepth <= MAX_DEPTH;
+    depthField.input.setCustomValidity(
+      valid
+        ? ""
+        : t(`ใส่จำนวนระดับจาก ${MIN_DEPTH} ถึง ${MAX_DEPTH}`, `Enter a depth from ${MIN_DEPTH} to ${MAX_DEPTH}.`),
+    );
+    if (!depthField.input.reportValidity()) return;
+    depth = nextDepth;
+    valueMode = modeField.input.value;
+    buildTree();
+    reset();
+  }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      fitTree();
+      drawConnections();
+    }, 120);
+  });
+
+  buildTree();
+  reset();
 }
 function mountInvert(root){
   const shell=createGameShell(root,{title:t("กลับด้านต้นไม้","Invert Binary Tree"),description:t("สลับลูกซ้ายและขวาของทุกโหนด","Swap the left and right child of every node.")});let inverted=false;const tree=element("div","tree-view");shell.board.append(tree);shell.actions.append(actionButton(t("กลับด้านต้นไม้","Invert tree"),invert,"button-primary"),actionButton(t("เริ่มต้นใหม่","Reset"),()=>{inverted=false;render();},"button-secondary"));sidePanel(shell.sidebar,t("การสลับลูก","Swap children"),t("ทำซ้ำทุกระดับ","Repeat at every level"),t("โหนดทุกตัวแลกตำแหน่งลูกซ้ายและลูกขวาพร้อมกัน","Every node swaps its left and right children."));
