@@ -1085,6 +1085,29 @@
   font-weight: 500;
 }
 
+.stat-chip.is-current {
+  border-color: #c87848;
+  background: #fff1dc;
+  color: #683a22;
+  font-weight: 700;
+}
+
+.stat-chip.is-answer {
+  border-color: #3e6946;
+  background: #e4efe2;
+  color: #2f5539;
+  font-weight: 700;
+}
+
+.answer-chip {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 .guess-range,
 .guess-stats {
   display: flex;
@@ -3155,6 +3178,14 @@ button.cell-button:disabled {
 .min-stack-log-kind.is-top,
 .min-stack-log-kind.is-min {
   color: #35586c;
+}
+
+.min-stack-log-kind.is-transfer {
+  color: #6b5b9a;
+}
+
+.min-stack-log-kind.is-adjust {
+  color: #0f766e;
 }
 
 .min-stack-log-empty {
