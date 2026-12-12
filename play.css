@@ -6004,3 +6004,223 @@ button.cell-button:disabled {
     max-height: 220px;
   }
 }
+
+/* Lowest Common Ancestor of a BST (step walkthrough) */
+.lca-step-card {
+  padding: 16px 18px;
+  border: 1px solid #d9ddd2;
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.lca-kicker {
+  margin: 0 0 6px;
+  color: #a2673c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lca-step-card h3 {
+  margin: 0 0 8px;
+  color: #343a32;
+  font-size: 1.05rem;
+}
+
+.lca-body {
+  margin: 0;
+  color: #454a40;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.lca-math {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed #d9ddd2;
+  color: #34483a;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.lca-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  color: #5c6157;
+  font-size: 12px;
+}
+
+.lca-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lca-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #9baa91;
+  border-radius: 50%;
+  background: #eef4ea;
+  font-style: normal;
+}
+
+.lca-dot-p {
+  border-color: #b96f3c;
+  background: #ffe3c2;
+}
+
+.lca-dot-q {
+  border-color: #4a6fa5;
+  background: #dbe7f6;
+}
+
+.lca-dot-path {
+  border-color: #c9a77c;
+  background: #f6ecdd;
+}
+
+.lca-dot-current {
+  border-color: #2f6b4f;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(47, 107, 79, 0.18);
+}
+
+.lca-dot-answer {
+  border-color: #2f6b4f;
+  background: #dce8d5;
+}
+
+.lca-tree .tree-node {
+  position: relative;
+  cursor: default;
+  font: inherit;
+}
+
+.lca-tree .tree-node.is-visited {
+  border-color: #c9a77c;
+  background: #f6ecdd;
+}
+
+.lca-tree .tree-node.is-p {
+  border-color: #b96f3c;
+  background: #ffe3c2;
+  color: #683a22;
+}
+
+.lca-tree .tree-node.is-q {
+  border-color: #4a6fa5;
+  background: #dbe7f6;
+  color: #2b4160;
+}
+
+.lca-tree .tree-node.is-current {
+  border-color: #2f6b4f;
+  box-shadow: 0 0 0 4px rgba(47, 107, 79, 0.18);
+}
+
+.lca-tree .tree-node.is-answer {
+  border-color: #2f6b4f;
+  background: #dce8d5;
+  box-shadow: 0 0 0 4px rgba(47, 107, 79, 0.16);
+}
+
+.lca-badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lca-badge-p {
+  top: -7px;
+  right: -7px;
+  background: #b96f3c;
+  color: #fff;
+}
+
+.lca-badge-q {
+  top: -7px;
+  left: -7px;
+  background: #4a6fa5;
+  color: #fff;
+}
+
+.lca-badge-answer {
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2f6b4f;
+  color: #fff;
+  font-size: 10px;
+}
+
+.lca-tree .tree-connections line.is-branch {
+  stroke: #4a6fa5;
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+}
+
+.lca-tree .tree-connections {
+  inset: auto auto auto 0;
+  width: auto;
+  height: auto;
+}
+
+.lca-step-details {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #e2e3d9;
+  border-radius: 12px;
+  background: #fbfaf5;
+}
+
+.lca-step-details summary {
+  cursor: pointer;
+  color: #3d5a42;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lca-step-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lca-step-jump {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+  text-align: left;
+}
+
+.lca-step-jump.is-current {
+  border-color: #2f6b4f;
+  background: #dce8d5;
+  color: #26402b;
+}
+
+@media (max-width: 760px) {
+  .lca-step-card {
+    padding: 14px;
+  }
+
+  .lca-step-list {
+    grid-template-columns: 1fr;
+  }
+}

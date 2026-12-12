@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 48 problems with IDs from 1 to 198. 
+Work in progress: The problems I've check is 63 problems with IDs from 1 to 235.
 
 ## Run locally
 
@@ -126,7 +126,7 @@ Examples:
 | #257 Binary Tree Paths | Easy | Record all root-to-leaf paths |
 | #133 Clone Graph | Medium | Explore nodes and build a clone of their connections |
 | #173 Binary Search Tree Iterator | Medium | Return values one at a time in inorder order |
-| #235 Lowest Common Ancestor of a Binary Search Tree | Medium | Select the lowest shared ancestor using BST ordering |
+| #235 Lowest Common Ancestor of a Binary Search Tree | Medium | Walk from the root one step at a time, comparing p and q until they split |
 | #297 Serialize and Deserialize Binary Tree | Hard | Convert a tree to level-order data and reconstruct it |
 | #310 Minimum Height Trees | Medium | Remove leaves in rounds to find the tree centers |
 | #399 Evaluate Division | Medium | Multiply ratios along a graph path |

@@ -611,9 +611,641 @@ function mountIterator(root){
 
   newTree();
 }
-function mountLca(root){
-  const shell=createGameShell(root,{title:t("บรรพบุรุษร่วมใกล้สุดใน BST","Lowest Common Ancestor of a Binary Search Tree"),description:t("เลือกโหนดที่เป็นบรรพบุรุษร่วมที่อยู่ลึกที่สุดของโหนดสองตัว","Choose the deepest node that is an ancestor of both selected nodes.")});const values=[1,2,3,4,5,6,7];const p=randomInteger(1,3),q=randomInteger(5,7);const answer=p<4&&q>4?4:p>4&&q<4?4:Math.min(p,q)<=4&&Math.max(p,q)>=4?4:p<4?2:6;let selected=null;const tree=element("div","tree-view");const prompt=element("p","target-label",t(`หา LCA ของ ${p} และ ${q}`,`Find the LCA of ${p} and ${q}`));shell.board.append(prompt,tree);shell.actions.append(actionButton(t("ตรวจโหนด","Check node"),check,"button-primary"));sidePanel(shell.sidebar,t("ใช้คุณสมบัติ BST","Use the BST property"),t("ไปซ้ายหรือขวาตามค่า","Go left or right by value"),t("เมื่อค่าเป้าหมายอยู่คนละฝั่ง โหนดปัจจุบันคือบรรพบุรุษร่วม","When the target values split across sides, the current node is their common ancestor."));
-  function render(){tree.replaceChildren(...[[4],[2,6],[1,3,5,7]].map(row=>{const line=element("div","tree-level");row.forEach(v=>line.append(actionButton(String(v),()=>{selected=v;render();},`tree-node${selected===v?" is-selected":""}`)));return line;}));}
-  function check(){if(selected===answer){setStatus(shell,t("พบ LCA ถูกต้อง!","Correct LCA!"),"success");showFeedback(shell,"success",t(`บรรพบุรุษร่วมคือ ${answer}`,`The lowest common ancestor is ${answer}.`));}else setStatus(shell,t(`โหนด ${selected??"?"} ไม่ใช่คำตอบ`,`${selected??"?"} is not the answer.`),"error");}
-  render();
+function mountLca(root) {
+  const shell = createGameShell(root, {
+    title: t("บรรพบุรุษร่วมใกล้สุดใน BST", "Lowest Common Ancestor of a Binary Search Tree"),
+    description: t(
+      "เริ่มจากรากแล้วเดินลงไปทีละขั้น เทียบค่า p กับ q กับค่าปัจจุบัน จนพบจุดที่ทั้งสองอยู่คนละฝั่ง",
+      "Start at the root and walk down one step at a time, comparing p and q with the current node until they split across different sides.",
+    ),
+  });
+
+  const AUTO_DELAY = 1600;
+
+  let nodeCount = 8;
+  let minValue = 5;
+  let maxValue = 46;
+  let maxDepth = 4;
+
+  let rootNode = null;
+  let pValue = 0;
+  let qValue = 0;
+  let steps = [];
+  let stepIndex = 0;
+  let entries = [];
+  let autoTimer = null;
+  let lastRenderedWidth = 0;
+
+  const tree = element("div", "tree-view traversal-tree lca-tree");
+  const stepCard = element("section", "lca-step-card");
+  const stepKicker = element("p", "lca-kicker");
+  const stepTitle = element("h3", "");
+  const stepBody = element("p", "lca-body");
+  const stepMath = element("p", "lca-math");
+  stepCard.append(stepKicker, stepTitle, stepBody, stepMath);
+
+  const legend = element("div", "lca-legend");
+  legend.append(
+    legendItem("lca-dot-p", t("p (เป้าหมาย 1)", "p (target 1)")),
+    legendItem("lca-dot-q", t("q (เป้าหมาย 2)", "q (target 2)")),
+    legendItem("lca-dot-path", t("เส้นทางที่เดิน", "Path walked")),
+    legendItem("lca-dot-current", t("โหนดปัจจุบัน", "Current node")),
+    legendItem("lca-dot-answer", t("LCA", "LCA")),
+  );
+
+  const stepDetails = element("details", "lca-step-details");
+  const stepSummary = element("summary");
+  stepSummary.textContent = t("ดูทุกขั้น — คลิกเพื่อกระโดด", "See all steps — click to jump");
+  const stepList = element("div", "lca-step-list");
+  stepDetails.append(stepSummary, stepList);
+
+  shell.board.append(tree, stepCard, legend, stepDetails);
+
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Play auto"), toggleAuto, "button-secondary");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
+  const newButton = actionButton(t("ตัวอย่างใหม่", "New example"), newTree, "button-secondary");
+  shell.actions.append(nextButton, autoButton, restartButton, newButton);
+  shell.main.insertBefore(shell.actions, shell.board);
+
+  sidePanel(
+    shell.sidebar,
+    t("หลักการ", "The idea"),
+    t("ใช้คุณสมบัติของ BST", "Use the BST property"),
+    t(
+      "ใน BST ค่าที่อยู่ทางซ้ายของโหนดเล็กกว่า และค่าทางขวาใหญ่กว่า ถ้า p และ q อยู่คนละฝั่งของโหนดปัจจุบัน โหนดนั้นคือบรรพบุรุษร่วมที่ลึกที่สุด",
+      "In a BST, values to the left are smaller and values to the right are larger. If p and q lie on different sides of the current node, that node is the lowest common ancestor.",
+    ),
+  );
+
+  sidePanel(
+    shell.sidebar,
+    t("ข้อควรระวัง", "Watch out"),
+    t("LCA ไม่ใช่ค่ากลาง", "LCA is not the middle value"),
+    t(
+      "p อาจเป็นบรรพบุรุษของ q ได้เช่นกัน คำตอบคือโหนดที่ลึกที่สุดที่ยังเป็นบรรพบุรุษของทั้งสอง ไม่ใช่ค่าที่อยู่ตรงกลางระหว่าง p และ q",
+      "p can be an ancestor of q. The answer is the deepest node that is still an ancestor of both, not the value halfway between p and q.",
+    ),
+  );
+
+  const settings = settingsPanel(
+    shell.sidebar,
+    t("ตั้งค่าการสุ่ม", "Randomization"),
+    t("ปรับพารามิเตอร์ของต้นไม้", "Tune the tree parameters"),
+  );
+  const countField = labelledInput(t("จำนวนโหนด (5–10)", "Node count (5–10)"), {
+    type: "number",
+    value: String(nodeCount),
+    min: 5,
+    max: 10,
+    step: 1,
+  });
+  const minField = labelledInput(t("ค่าต่ำสุด (0–99)", "Minimum value (0–99)"), {
+    type: "number",
+    value: String(minValue),
+    min: 0,
+    max: 99,
+    step: 1,
+  });
+  const maxField = labelledInput(t("ค่าสูงสุด (0–99)", "Maximum value (0–99)"), {
+    type: "number",
+    value: String(maxValue),
+    min: 0,
+    max: 99,
+    step: 1,
+  });
+  const depthField = labelledInput(t("ความลึกสูงสุด (3–5)", "Maximum depth (3–5)"), {
+    type: "number",
+    value: String(maxDepth),
+    min: 3,
+    max: 5,
+    step: 1,
+  });
+  const settingsFields = [countField, minField, maxField, depthField];
+  settingsFields.forEach((field) => {
+    field.input.addEventListener("input", () => field.input.setCustomValidity(""));
+  });
+
+  const applyButton = actionButton(t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"), applySettings, "button-outline");
+  const randomizeButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomizeParameters, "button-secondary");
+  settings.append(
+    countField.label,
+    minField.label,
+    maxField.label,
+    depthField.label,
+    element(
+      "p",
+      "setting-range",
+      t(
+        "ค่าทุกโหนดไม่ซ้ำกัน · ช่วงค่าต้องมีตัวเลขต่างกันอย่างน้อยเท่าจำนวนโหนด",
+        "Values are unique · the range needs at least as many distinct values as nodes.",
+      ),
+    ),
+    applyButton,
+    randomizeButton,
+  );
+
+  function applySettings() {
+    const count = countField.input.valueAsNumber;
+    const min = minField.input.valueAsNumber;
+    const max = maxField.input.valueAsNumber;
+    const depth = depthField.input.valueAsNumber;
+    let valid = true;
+    const invalidate = (field, message) => {
+      field.input.setCustomValidity(message);
+      valid = false;
+    };
+    if (!Number.isInteger(count) || count < 5 || count > 10) {
+      invalidate(countField, t("ใส่จำนวนเต็ม 5 ถึง 10", "Enter a whole number from 5 to 10."));
+    }
+    if (!Number.isInteger(min) || min < 0 || min > 99) {
+      invalidate(minField, t("ใส่จำนวนเต็ม 0 ถึง 99", "Enter a whole number from 0 to 99."));
+    }
+    if (!Number.isInteger(max) || max < 0 || max > 99) {
+      invalidate(maxField, t("ใส่จำนวนเต็ม 0 ถึง 99", "Enter a whole number from 0 to 99."));
+    }
+    if (!Number.isInteger(depth) || depth < 3 || depth > 5) {
+      invalidate(depthField, t("ใส่จำนวนเต็ม 3 ถึง 5", "Enter a whole number from 3 to 5."));
+    }
+    if (valid && max - min + 1 < count) {
+      invalidate(maxField, t(`ช่วงค่าต้องมีตัวเลขต่างกันอย่างน้อย ${count} ค่า`, `The range needs at least ${count} distinct values.`));
+    }
+    const reportsValid = settingsFields.every((field) => field.input.reportValidity());
+    if (!valid || !reportsValid) return;
+    nodeCount = count;
+    minValue = min;
+    maxValue = max;
+    maxDepth = depth;
+    newTree();
+  }
+
+  function randomizeParameters() {
+    nodeCount = randomInteger(5, 10);
+    maxDepth = randomInteger(3, 5);
+    minValue = randomInteger(0, 40);
+    maxValue = Math.min(99, minValue + nodeCount + randomInteger(4, 30));
+    if (maxValue - minValue + 1 < nodeCount) maxValue = Math.min(99, minValue + nodeCount + 4);
+    countField.input.value = String(nodeCount);
+    minField.input.value = String(minValue);
+    maxField.input.value = String(maxValue);
+    depthField.input.value = String(maxDepth);
+    settingsFields.forEach((field) => field.input.setCustomValidity(""));
+    newTree();
+  }
+
+  function legendItem(className, text) {
+    const item = element("span", "lca-legend-item");
+    item.append(element("i", `lca-dot ${className}`), element("span", "", text));
+    return item;
+  }
+
+  function shuffled(values) {
+    const copy = values.slice();
+    for (let index = copy.length - 1; index > 0; index -= 1) {
+      const swapWith = randomInteger(0, index);
+      [copy[index], copy[swapWith]] = [copy[swapWith], copy[index]];
+    }
+    return copy;
+  }
+
+  function buildBst(values) {
+    const root = { value: values[0], left: null, right: null };
+    for (let index = 1; index < values.length; index += 1) {
+      let node = root;
+      while (true) {
+        if (values[index] < node.value) {
+          if (!node.left) {
+            node.left = { value: values[index], left: null, right: null };
+            break;
+          }
+          node = node.left;
+        } else if (!node.right) {
+          node.right = { value: values[index], left: null, right: null };
+          break;
+        } else {
+          node = node.right;
+        }
+      }
+    }
+    return root;
+  }
+
+  function collectLayout(node) {
+    const result = [];
+    let column = 0;
+    let maxDepth = 0;
+    let nextId = 1;
+    (function walk(current, depth, parent) {
+      if (!current) return;
+      walk(current.left, depth + 1, current);
+      result.push({ id: nextId++, node: current, depth, column: column++, parent });
+      maxDepth = Math.max(maxDepth, depth);
+      walk(current.right, depth + 1, current);
+    })(node, 0, null);
+    return { entries: result, maxDepth, columns: result.length };
+  }
+
+  function pathTo(node, target) {
+    const path = [];
+    while (node) {
+      path.push(node);
+      if (node.value === target) return path;
+      node = target < node.value ? node.left : node.right;
+    }
+    return path;
+  }
+
+  function buildSteps(root, p, q) {
+    const steps = [];
+    let current = root;
+    const path = [];
+
+    steps.push({
+      kind: "intro",
+      currentNode: null,
+      rootNode: root,
+      path: [],
+      title: t("เริ่มจากราก", "Start at the root"),
+      body: t(
+        `มีโหนดเป้าหมายสองตัว คือ p = ${p} และ q = ${q} ทั้งสองอยู่ในต้นไม้ เริ่มจากรากแล้วเทียบค่าทุกครั้ง: ถ้าค่าทั้งสองเล็กกว่าค่าปัจจุบัน ให้ไปทางซ้าย ถ้าทั้งสองใหญ่กว่า ให้ไปทางขวา ถ้าไม่เป็นเช่นนั้น แปลว่ามันอยู่คนละฝั่ง และโหนดปัจจุบันคือคำตอบ`,
+        `There are two target nodes, p = ${p} and q = ${q}, both in this tree. Start at the root and compare at every step: if both are smaller than the current node, go left; if both are larger, go right; otherwise they split across different sides, and the current node is the answer.`,
+      ),
+      math: `root = ${root.value} · p = ${p} · q = ${q}`,
+    });
+
+    while (current) {
+      path.push(current);
+      const atP = current.value === p;
+      const atQ = current.value === q;
+      let kind;
+      let action;
+      let title;
+      let body;
+      let math;
+
+      if (atP || atQ) {
+        kind = "answer";
+        action = "answer";
+        title = t("พบอีกตัวหนึ่งอยู่ใต้โหนดนี้", "One target is this node");
+        body = t(
+          `ปัจจุบันคือ ${current.value} ซึ่งเป็น ${atP ? "p" : "q"} และอีกตัวหนึ่งอยู่ในต้นไม้ย่อยของมัน ดังนั้นโหนดนี้เป็นบรรพบุรุษของอีกตัวหนึ่ง และโหนดล่างลงของมันไม่สามารถเป็นบรรพบุรุษของมันเองได้ จึงเป็น LCA ที่ลึกที่สุด`,
+          `The current node ${current.value} is ${atP ? "p" : "q"}, and the other target is inside its subtree. It is therefore an ancestor of the other target, and no descendant of it can be an ancestor of itself, making it the lowest common ancestor.`,
+        );
+        math = `${current.value} เป็น ${atP ? "p" : "q"} และอีกตัวอยู่ใน subtree → LCA = ${current.value}`;
+      } else if (p < current.value && q < current.value) {
+        kind = "move";
+        action = "left";
+        title = t("ทั้งสองอยู่ทางซ้าย", "Both go left");
+        body = t(
+          `p = ${p} < ${current.value} และ q = ${q} < ${current.value} ดังนั้นทั้งสองต้องอยู่ในต้นไม้ย่อยทางซ้าย จึงไปต่อที่ลูกซ้าย`,
+          `p = ${p} < ${current.value} and q = ${q} < ${current.value}, so both targets are in the left subtree. Move to the left child.`,
+        );
+        math = `${p} < ${current.value} และ ${q} < ${current.value} → ไปทางซ้าย`;
+      } else if (p > current.value && q > current.value) {
+        kind = "move";
+        action = "right";
+        title = t("ทั้งสองอยู่ทางขวา", "Both go right");
+        body = t(
+          `p = ${p} > ${current.value} และ q = ${q} > ${current.value} ดังนั้นทั้งสองต้องอยู่ในต้นไม้ย่อยทางขวา จึงไปต่อที่ลูกขวา`,
+          `p = ${p} > ${current.value} and q = ${q} > ${current.value}, so both targets are in the right subtree. Move to the right child.`,
+        );
+        math = `${p} > ${current.value} และ ${q} > ${current.value} → ไปทางขวา`;
+      } else {
+        kind = "answer";
+        action = "answer";
+        title = t("พบจุดที่แยกฝั่ง", "The targets split");
+        const pSide = p < current.value ? "ซ้าย" : "ขวา";
+        const qSide = q < current.value ? "ซ้าย" : "ขวา";
+        const pSideEn = p < current.value ? "left" : "right";
+        const qSideEn = q < current.value ? "left" : "right";
+        const lostByLeft = q < current.value ? "q" : "p";
+        const lostByRight = q < current.value ? "p" : "q";
+        body = t(
+          `ปัจจุบันคือ ${current.value} โดย p = ${p} อยู่ทาง${pSide}และ q = ${q} อยู่ทาง${qSide} ถ้าลงไปซ้าย ${lostByLeft} จะหายไป ถ้าลงไปขวา ${lostByRight} จะหายไป ดังนั้นไม่มีโหนดล่างลงของ ${current.value} ที่เป็นบรรพบุรุษของทั้งสองได้ ${current.value} จึงเป็น LCA`,
+          `The current node is ${current.value}, with p = ${p} to the ${pSideEn} and q = ${q} to the ${qSideEn}. Going left would lose ${lostByLeft} and going right would lose ${lostByRight}, so no descendant of ${current.value} can be an ancestor of both. ${current.value} is the LCA.`,
+        );
+        math = `p และ q อยู่คนละฝั่งของ ${current.value} → LCA = ${current.value}`;
+      }
+
+      steps.push({ kind, action, currentNode: current, path: [...path], title, body, math, lca: kind === "answer" ? current.value : null });
+      if (action === "answer") break;
+      current = action === "left" ? current.left : current.right;
+    }
+
+    const lca = steps[steps.length - 1].currentNode;
+    steps.push({
+      kind: "verify",
+      currentNode: lca,
+      path: [...path],
+      lca: lca.value,
+      title: t("สรุป: เส้นทางจาก LCA ไปทั้งสองตัว", "Summary: paths from the LCA"),
+      body: t(
+        `จาก LCA ${lca.value} ไป p คือ ${pathTo(root, p).map((node) => node.value).join(" → ")} และไป q คือ ${pathTo(root, q).map((node) => node.value).join(" → ")} ทุกโหนดที่อยู่ล่างลงของ ${lca.value} จะอยู่ฝ่ายเดียวของ p หรือ q เท่านั้น จึงไม่มีโหนดล่างลงใดเป็นบรรพบุรุษร่วมได้อีก`,
+        `From the LCA ${lca.value}, the path to p is ${pathTo(root, p).map((node) => node.value).join(" → ")} and the path to q is ${pathTo(root, q).map((node) => node.value).join(" → ")}. Every descendant of ${lca.value} lies on one side of p or q, so no lower node can be a common ancestor.`,
+      ),
+      math: `LCA = ${lca.value} · p = ${p} · q = ${q}`,
+      pathToP: pathTo(root, p),
+      pathToQ: pathTo(root, q),
+    });
+
+    return steps;
+  }
+
+  function poolValues() {
+    return Array.from({ length: maxValue - minValue + 1 }, (_, index) => minValue + index);
+  }
+
+  function buildBalanced(sortedValues) {
+    if (!sortedValues.length) return null;
+    const mid = Math.floor(sortedValues.length / 2);
+    return {
+      value: sortedValues[mid],
+      left: buildBalanced(sortedValues.slice(0, mid)),
+      right: buildBalanced(sortedValues.slice(mid + 1)),
+    };
+  }
+
+  function pickExample(root, relaxed = false) {
+    const { entries } = collectLayout(root);
+    const pairs = [];
+    for (let i = 0; i < entries.length; i += 1) {
+      for (let j = i + 1; j < entries.length; j += 1) {
+        pairs.push(
+          randomInteger(0, 1) === 0
+            ? [entries[i].node, entries[j].node]
+            : [entries[j].node, entries[i].node],
+        );
+      }
+    }
+
+    const splits = [];
+    const ancestors = [];
+    for (const [a, b] of shuffled(pairs)) {
+      const candidateSteps = buildSteps(root, a.value, b.value);
+      const moves = candidateSteps.filter((step) => step.kind === "move").length;
+      if (!relaxed && moves > 4) continue;
+      const answer = candidateSteps.find((step) => step.kind === "answer");
+      const item = { a, b, steps: candidateSteps };
+      const isAncestor = answer.currentNode.value === a.value || answer.currentNode.value === b.value;
+      if (isAncestor) {
+        if (relaxed || (moves >= 2 && moves <= 4)) ancestors.push(item);
+      } else if (relaxed || (moves >= 1 && moves <= 4)) {
+        splits.push(item);
+      }
+    }
+
+    const candidatePool = splits.length && randomInteger(0, 99) < 90 ? splits : ancestors;
+    if (!candidatePool.length) return null;
+    const chosen = candidatePool[randomInteger(0, candidatePool.length - 1)];
+    return { pValue: chosen.a.value, qValue: chosen.b.value, steps: chosen.steps };
+  }
+
+  function createInstance() {
+    for (let attempt = 0; attempt < 300; attempt += 1) {
+      const values = shuffled(poolValues()).slice(0, nodeCount);
+      const root = buildBst(values);
+      const { entries } = collectLayout(root);
+      if (Math.max(...entries.map((entry) => entry.depth)) > maxDepth) continue;
+      const chosen = pickExample(root);
+      if (chosen) return { root, ...chosen };
+    }
+
+    const values = poolValues().slice(0, nodeCount).sort((a, b) => a - b);
+    const fallbackRoot = buildBalanced(values);
+    const chosen = pickExample(fallbackRoot, true);
+    if (chosen) return { root: fallbackRoot, ...chosen };
+    return {
+      root: fallbackRoot,
+      pValue: values[0],
+      qValue: values[values.length - 1],
+      steps: buildSteps(fallbackRoot, values[0], values[values.length - 1]),
+    };
+  }
+
+  function shortTitle(step) {
+    if (step.kind === "intro") return t("เริ่มจากราก", "Start at root");
+    if (step.kind === "verify") return t("สรุป", "Summary");
+    if (step.kind === "answer") return t("พบ LCA", "Found LCA");
+    return step.action === "left" ? t("ไปซ้าย", "Go left") : t("ไปขวา", "Go right");
+  }
+
+  function buildStepList() {
+    stepList.replaceChildren();
+    steps.forEach((step, index) => {
+      const button = actionButton(
+        `${index + 1} · ${shortTitle(step)}`,
+        () => {
+          stopAuto();
+          stepIndex = index;
+          paint();
+          if (index === steps.length - 1) finish();
+          else setStatus(shell, t(`อยู่ที่ขั้น ${index + 1}`, `At step ${index + 1}.`), "");
+        },
+        "button-outline lca-step-jump",
+      );
+      stepList.append(button);
+    });
+  }
+
+  function renderTree() {
+    const layout = collectLayout(rootNode);
+    entries = layout.entries;
+    lastRenderedWidth = tree.clientWidth;
+    const available = Math.max(220, tree.clientWidth - 28);
+    const gap = 8;
+    const nodeSize = Math.max(26, Math.min(54, (available - (layout.columns - 1) * gap) / layout.columns));
+    tree.style.setProperty("--node-size", `${nodeSize}px`);
+    tree.style.setProperty("--tree-columns", String(layout.columns));
+
+    const rowsByDepth = Array.from({ length: layout.maxDepth + 1 }, () => new Map());
+    for (const entry of entries) rowsByDepth[entry.depth].set(entry.column, entry);
+
+    const rows = [];
+    for (let depth = 0; depth <= layout.maxDepth; depth += 1) {
+      const row = element("div", "tree-level lca-row");
+      for (let column = 0; column < layout.columns; column += 1) {
+        const entry = rowsByDepth[depth].get(column);
+        if (!entry) {
+          row.append(element("span", "tree-node tree-placeholder", "·"));
+          continue;
+        }
+        const node = element("span", "tree-node lca-node", String(entry.node.value));
+        node.dataset.treeNode = String(entry.id);
+        entry.element = node;
+        row.append(node);
+      }
+      rows.push(row);
+    }
+    tree.replaceChildren(...rows);
+    drawConnections();
+  }
+
+  function drawConnections() {
+    let svg = tree.querySelector(".tree-connections");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "tree-connections lca-connections");
+      svg.setAttribute("aria-hidden", "true");
+      tree.prepend(svg);
+    }
+    svg.replaceChildren();
+
+    const step = steps[stepIndex];
+    const pathNodes = new Set(step.path.map((node) => node));
+    const branchNodes = new Set();
+    if (step.kind === "verify") {
+      const pIndex = step.pathToP.indexOf(step.currentNode);
+      const qIndex = step.pathToQ.indexOf(step.currentNode);
+      for (const node of step.pathToP.slice(pIndex + 1)) branchNodes.add(node);
+      for (const node of step.pathToQ.slice(qIndex + 1)) branchNodes.add(node);
+    }
+
+    const bounds = tree.getBoundingClientRect();
+    const width = Math.max(tree.scrollWidth, bounds.width);
+    const height = Math.max(tree.scrollHeight, bounds.height);
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("width", String(width));
+    svg.setAttribute("height", String(height));
+
+    for (const entry of entries) {
+      if (!entry.parent) continue;
+      const parent = entries.find((candidate) => candidate.node === entry.parent);
+      if (!parent) continue;
+      const a = parent.element.getBoundingClientRect();
+      const b = entry.element.getBoundingClientRect();
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", String(a.left + a.width / 2 - bounds.left + tree.scrollLeft));
+      line.setAttribute("y1", String(a.bottom - bounds.top + tree.scrollTop));
+      line.setAttribute("x2", String(b.left + b.width / 2 - bounds.left + tree.scrollLeft));
+      line.setAttribute("y2", String(b.top - bounds.top + tree.scrollTop));
+      if (pathNodes.has(entry.node)) line.classList.add("is-path");
+      if (branchNodes.has(entry.node)) line.classList.add("is-branch");
+      svg.append(line);
+    }
+  }
+
+  function paint() {
+    const step = steps[stepIndex];
+    stepKicker.textContent =
+      step.kind === "verify"
+        ? t("สรุป", "Summary")
+        : t(`ขั้น ${stepIndex + 1}/${steps.length}`, `Step ${stepIndex + 1} of ${steps.length}`);
+    stepTitle.textContent = step.title;
+    stepBody.textContent = step.body;
+    stepMath.textContent = step.math;
+
+    stepList.querySelectorAll(".lca-step-jump").forEach((button, index) => {
+      const active = index === stepIndex;
+      button.classList.toggle("is-current", active);
+      if (active) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+
+    for (const entry of entries) {
+      const classes = ["tree-node", "lca-node"];
+      if (step.path.includes(entry.node)) classes.push("is-visited");
+      if ((step.kind === "intro" && entry.node === step.rootNode) || (step.kind === "move" && entry.node === step.currentNode)) {
+        classes.push("is-current");
+      }
+      if ((step.kind === "answer" || step.kind === "verify") && entry.node.value === step.lca) classes.push("is-answer");
+      if (entry.node.value === pValue) classes.push("is-p");
+      if (entry.node.value === qValue) classes.push("is-q");
+      entry.element.className = classes.join(" ");
+      entry.element.replaceChildren(String(entry.node.value));
+      if (entry.node.value === pValue) entry.element.append(element("span", "lca-badge lca-badge-p", "p"));
+      if (entry.node.value === qValue) entry.element.append(element("span", "lca-badge lca-badge-q", "q"));
+      if ((step.kind === "answer" || step.kind === "verify") && entry.node.value === step.lca) {
+        entry.element.append(element("span", "lca-badge lca-badge-answer", "LCA"));
+      }
+    }
+    drawConnections();
+  }
+
+  function finish() {
+    setStatus(shell, t("ถึงขั้นสรุปแล้ว", "Reached the summary."), "success");
+    showFeedback(shell, "success", t(`LCA คือ ${steps[stepIndex].lca}`, `The LCA is ${steps[stepIndex].lca}.`));
+  }
+
+  function nextStep() {
+    if (stepIndex >= steps.length - 1) return;
+    if (autoTimer) stopAuto();
+    stepIndex += 1;
+    paint();
+    if (stepIndex === steps.length - 1) finish();
+  }
+
+  function toggleAuto() {
+    if (autoTimer) {
+      stopAuto();
+      return;
+    }
+    if (stepIndex === steps.length - 1) stepIndex = 0;
+    autoButton.textContent = t("หยุดเล่น", "Stop auto");
+    autoTimer = setInterval(() => {
+      if (stepIndex >= steps.length - 1) {
+        stopAuto();
+        return;
+      }
+      stepIndex += 1;
+      paint();
+      if (stepIndex === steps.length - 1) {
+        stopAuto();
+        finish();
+      }
+    }, AUTO_DELAY);
+  }
+
+  function stopAuto() {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = null;
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Play auto");
+  }
+
+  function restart() {
+    stopAuto();
+    stepIndex = 0;
+    clearFeedback(shell);
+    paint();
+    setStatus(shell, t("เริ่มใหม่จากราก", "Restart from the root."), "");
+  }
+
+  function newTree() {
+    stopAuto();
+    const instance = createInstance();
+    rootNode = instance.root;
+    pValue = instance.pValue;
+    qValue = instance.qValue;
+    steps = instance.steps;
+    stepIndex = 0;
+    clearFeedback(shell);
+    buildStepList();
+    renderTree();
+    paint();
+    setStatus(
+      shell,
+      t(
+        `ตัวอย่างใหม่: ${nodeCount} โหนด · ${steps.length} ขั้น · p = ${pValue} · q = ${qValue}`,
+        `New example: ${nodeCount} nodes · ${steps.length} steps · p = ${pValue} · q = ${qValue}`,
+      ),
+      "",
+    );
+  }
+
+  newTree();
+  requestAnimationFrame(() => {
+    renderTree();
+    paint();
+  });
+
+  let resizeTimer = null;
+  const scheduleLayout = () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (tree.clientWidth === lastRenderedWidth) return;
+      renderTree();
+      paint();
+    }, 120);
+  };
+  window.addEventListener("resize", scheduleLayout);
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleLayout).observe(tree);
 }
