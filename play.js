@@ -208,7 +208,7 @@ const gameLoaders = new Map([
   [1696, () => import("./games/advanced-dp-next.js")],
   [1871, () => import("./games/advanced-dp-next.js")],
   [2770, () => import("./games/advanced-dp-next.js")],
-  [337, () => import("./games/advanced-dp-next.js")],
+  [337, () => import("./games/house-robber-iii.js?v=337")],
   [473, () => import("./games/advanced-dp-next.js")],
   [474, () => import("./games/advanced-dp-next.js")],
   [698, () => import("./games/advanced-dp-next.js")],
