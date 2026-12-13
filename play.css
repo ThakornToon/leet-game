@@ -6992,3 +6992,271 @@ button.cell-button:disabled {
     max-height: 240px;
   }
 }
+
+/* First Bad Version — version strip and binary-search walkthrough */
+.fbv-step-card {
+  padding: 16px 18px;
+  border: 1px solid #d9ddd2;
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.fbv-kicker {
+  margin: 0 0 6px;
+  color: #a2673c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fbv-step-card h3 {
+  margin: 0 0 8px;
+  color: #343a32;
+  font-size: 1.05rem;
+}
+
+.fbv-body {
+  margin: 0;
+  color: #454a40;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.fbv-math {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed #d9ddd2;
+  color: #34483a;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.fbv-strip-card {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #e2e3d9;
+  border-radius: 14px;
+  background: #fbfaf5;
+}
+
+.fbv-strip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fbv-strip-title {
+  margin: 0;
+  color: #343a32;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fbv-strip-meta {
+  color: #686b60;
+  font: 12px var(--mono);
+}
+
+.fbv-versions {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px 2px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9baa91 #edf0e8;
+}
+
+.fbv-version {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid #d9ddd2;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #5e6459;
+  font: 600 11px/1 var(--mono);
+  transition: background-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.fbv-version.is-in-range {
+  background: #e7f0df;
+}
+
+.fbv-version.is-out-of-range {
+  background: #f0efeb;
+  color: #92948b;
+  opacity: 0.55;
+}
+
+.fbv-version.is-low-bound {
+  background: #dceafa;
+  box-shadow: inset 0 0 0 2px #4d7db7;
+}
+
+.fbv-version.is-high-bound {
+  background: #fae7d4;
+  box-shadow: inset 0 0 0 2px #c87936;
+}
+
+.fbv-version.is-tested {
+  background: #efe7f6;
+  box-shadow: inset 0 0 0 2px #7b5ea7;
+  color: #4b3557;
+}
+
+.fbv-version.is-good {
+  background: #e4efe2;
+  color: #2f5539;
+  border-color: #9baa91;
+}
+
+.fbv-version.is-bad {
+  background: #f6d7d1;
+  color: #7d2319;
+  border-color: #d97768;
+}
+
+.fbv-version.is-answer {
+  background: #34483a;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #25352a;
+}
+
+.fbv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fbv-legend-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e7f0df;
+  color: #2f5539;
+  font-size: 11px;
+}
+
+.fbv-legend-chip.is-tested {
+  background: #efe7f6;
+  color: #4b3557;
+}
+
+.fbv-legend-chip.is-answer {
+  background: #34483a;
+  color: #fff;
+}
+
+.fbv-log {
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.fbv-log-item {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid #e8e7df;
+  border-radius: 8px;
+  background: #fcfbf7;
+  font-size: 12px;
+}
+
+.fbv-log-item.is-current {
+  border-color: #c87848;
+  background: #fff1dc;
+}
+
+.fbv-log-index {
+  flex: 0 0 auto;
+  color: #8b8f84;
+  font: 700 11px var(--mono);
+}
+
+.fbv-log-item.is-current .fbv-log-index {
+  color: #8a4a22;
+}
+
+.fbv-log-text {
+  font-weight: 600;
+  color: #343a32;
+}
+
+.fbv-log-detail {
+  margin-left: auto;
+  color: #686b60;
+  font: 12px var(--mono);
+  text-align: right;
+}
+
+.fbv-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fbv-actions > .button {
+  width: 100%;
+  flex: none;
+}
+
+@media (min-width: 760px) {
+  .fbv-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 300px) {
+  .fbv-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .fbv-step-card {
+    padding: 14px;
+  }
+
+  .fbv-strip-card {
+    padding: 12px 14px;
+  }
+
+  .fbv-strip-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .fbv-version {
+    min-width: 26px;
+    height: 28px;
+    font-size: 10px;
+  }
+
+  .fbv-log-item {
+    flex-wrap: wrap;
+    gap: 4px 9px;
+  }
+
+  .fbv-log-detail {
+    width: 100%;
+    margin-left: 22px;
+    text-align: left;
+  }
+}

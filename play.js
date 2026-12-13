@@ -254,7 +254,7 @@ const gameLoaders = new Map([
   [73, () => import("./games/set-matrix-zeroes.js")],
   [79, () => import("./games/word-search.js")],
   [146, () => import("./games/lru-cache.js")],
-  [278, () => import("./games/first-bad-version.js")],
+  [278, () => import("./games/first-bad-version.js?v=276")],
   [529, () => import("./games/minesweeper.js")],
   [695, () => import("./games/max-area-of-island.js")],
   [733, () => import("./games/flood-fill.js")],
