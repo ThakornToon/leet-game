@@ -209,7 +209,7 @@ Examples:
 | #232 Implement Queue using Stacks | Medium | Perform queue operations using two stacks |
 | #239 Sliding Window Maximum | Medium | Slide a window with a monotonic deque and step through each push/pop and window maximum |
 | #295 Find Median from Data Stream | Medium | Insert numbers one at a time and display the running median |
-| #322 Coin Change | Medium | Make the target amount using the fewest coins |
+| #322 Coin Change | Medium | Build minimum-coin DP one amount at a time and trace the chosen coins |
 | #394 Decode String | Medium | Decode nested strings one layer at a time using a stack |
 | #641 Design Circular Deque | Medium | Add and remove values at either end of a circular deque |
 | #703 Kth Largest Element in a Stream | Medium | Add values to a stream and track the kth largest |
