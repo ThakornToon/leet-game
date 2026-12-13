@@ -160,7 +160,7 @@ const gameLoaders = new Map([
   [198, () => import("./games/house-robber.js?v=226")],
   [213, () => import("./games/house-robber-ii.js?v=226")],
   [279, () => import("./games/dp-next.js")],
-  [300, () => import("./games/dp-next.js")],
+  [300, () => import("./games/longest-increasing-subsequence.js?v=300")],
   [343, () => import("./games/dp-next.js")],
   [377, () => import("./games/dp-next.js")],
   [416, () => import("./games/dp-next.js")],
