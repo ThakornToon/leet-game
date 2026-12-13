@@ -96,7 +96,7 @@ Examples:
 | #807 Max Increase to Keep City Skyline | Medium | Find each building's maximum increase within its row and column skyline limits, then sum the increases |
 | #840 Magic Squares In Grid | Medium | Count subgrids with unique digits and matching line sums |
 | #931 Minimum Falling Path Sum | Medium | Choose adjacent downward cells to minimize path cost |
-| #329 Longest Increasing Path in a Matrix | Hard | Walk through adjacent cells with strictly increasing values |
+| #329 Longest Increasing Path in a Matrix | Hard | Fill each cell's longest-path DP and trace the best increasing route |
 | #934 Shortest Bridge | Medium | Select the fewest water cells to connect two islands |
 | #959 Regions Cut By Slashes | Medium | Toggle slashes and count connected regions |
 | #1030 Matrix Cells in Distance Order | Easy | Select cells in increasing Manhattan distance |

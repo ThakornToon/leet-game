@@ -39,7 +39,7 @@ const gameLoaders = new Map([
   [807, () => import("./games/grid-advanced.js")],
   [840, () => import("./games/grid-advanced.js")],
   [931, () => import("./games/minimum-falling-path.js")],
-  [329, () => import("./games/matrix-graph.js")],
+  [329, () => import("./games/longest-increasing-path.js?v=329")],
   [934, () => import("./games/matrix-graph.js")],
   [959, () => import("./games/matrix-graph.js")],
   [1030, () => import("./games/matrix-graph.js")],
