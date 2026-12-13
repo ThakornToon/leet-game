@@ -244,7 +244,7 @@ Examples:
 | #122 Best Time to Buy and Sell Stock II | Medium | Walk valley-to-peak trades and see each profit step by step |
 | #123 Best Time to Buy and Sell Stock III | Medium | Walk the left/right passes, pick the best split, and trace two non-overlapping trades on the chart |
 | #188 Best Time to Buy and Sell Stock IV | Medium | Set the maximum number of transactions, k |
-| #309 Best Time to Buy and Sell Stock with Cooldown | Medium | Wait before buying again after a sale |
+| #309 Best Time to Buy and Sell Stock with Cooldown | Medium | Walk hold/sold/rest states day by day and trace the best trades |
 | #714 Best Time to Buy and Sell Stock with Transaction Fee | Medium | Pay a fee for each transaction |
 | #198 House Robber | Medium | Choose non-adjacent houses to maximize the amount stolen |
 | #213 House Robber II | Medium | Plan a robbery across houses arranged in a circle |

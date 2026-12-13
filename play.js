@@ -155,7 +155,7 @@ const gameLoaders = new Map([
   [122, () => import("./games/stock-ii.js?v=226")],
   [123, () => import("./games/stock-iii.js?v=226")],
   [188, () => import("./games/stock-iv.js?v=226")],
-  [309, () => import("./games/dp-next.js")],
+  [309, () => import("./games/stock-cooldown.js?v=309")],
   [714, () => import("./games/dp-next.js")],
   [198, () => import("./games/house-robber.js?v=226")],
   [213, () => import("./games/house-robber-ii.js?v=226")],
