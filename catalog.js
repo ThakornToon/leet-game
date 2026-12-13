@@ -570,7 +570,7 @@ export const problemCatalog = [
     topics: ["Depth-First Search", "Breadth-First Search", "Graph", "Topological Sort"],
     description: "ตัดใบไม้พร้อมกันทีละรอบ แล้วใช้โหนดศูนย์กลางเป็นรากที่ให้ความสูงต่ำสุด",
     gameConcept: "ตัดใบไม้ออกจากกราฟเป็นรอบจนเหลือศูนย์กลาง",
-    descriptionEn: "Find the root labels that produce minimum-height trees.",
+    descriptionEn: "Peel the leaves round by round; the remaining center nodes are minimum-height roots.",
     gameConceptEn: "Remove graph leaves in rounds until the center nodes remain.",
     status: "ready",
     href: "./play.html?problem=310",
