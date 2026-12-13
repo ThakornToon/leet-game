@@ -88,7 +88,7 @@ Examples:
 | #36 Valid Sudoku | Medium | Inspect a 9×9 board for duplicate digits |
 | #37 Sudoku Solver | Hard | Fill the empty cells of a 9×9 Sudoku board |
 | #85 Maximal Rectangle | Hard | Find the largest all-one rectangle in a binary matrix |
-| #240 Search a 2D Matrix II | Medium | Search from the top-right corner of a sorted matrix |
+| #240 Search a 2D Matrix II | Medium | Walk the top-right staircase one step at a time, with randomized or custom sorted matrices |
 | #378 Kth Smallest Element in a Sorted Matrix | Medium | Select a value and check its sorted rank |
 | #498 Diagonal Traverse | Medium | Select cells in alternating diagonal order |
 | #566 Reshape the Matrix | Easy | Move values into a new matrix shape without reordering |
@@ -123,7 +123,7 @@ Examples:
 | #199 Binary Tree Right Side View | Medium | Select the rightmost node on each level |
 | #226 Invert Binary Tree | Easy | Swap left and right children at every node |
 | #230 Kth Smallest Element in a BST | Medium | Select the kth value from an inorder traversal |
-| #257 Binary Tree Paths | Easy | Record all root-to-leaf paths |
+| #257 Binary Tree Paths | Easy | Walk a DFS one step at a time, recording all root-to-leaf paths with randomized or custom trees |
 | #133 Clone Graph | Medium | Explore nodes and build a clone of their connections |
 | #173 Binary Search Tree Iterator | Medium | Return values one at a time in inorder order |
 | #235 Lowest Common Ancestor of a Binary Search Tree | Medium | Walk from the root one step at a time, comparing p and q until they split |
@@ -207,7 +207,7 @@ Examples:
 | #208 Implement Trie (Prefix Tree) | Medium | Build a word trie and search for words by prefix |
 | #225 Implement Stack using Queues | Medium | Perform stack operations using queues and inspect data transfers |
 | #232 Implement Queue using Stacks | Medium | Perform queue operations using two stacks |
-| #239 Sliding Window Maximum | Medium | Slide a window across the numbers and select the maximum in each range |
+| #239 Sliding Window Maximum | Medium | Slide a window with a monotonic deque and step through each push/pop and window maximum |
 | #295 Find Median from Data Stream | Medium | Insert numbers one at a time and display the running median |
 | #322 Coin Change | Medium | Make the target amount using the fewest coins |
 | #394 Decode String | Medium | Decode nested strings one layer at a time using a stack |

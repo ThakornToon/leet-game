@@ -176,7 +176,7 @@ export function createGameShell(root, { title, description }) {
 
 function observeTreeViews(board) {
   const redraw = (tree) => {
-    if (tree.classList.contains("traversal-tree") || tree.classList.contains("path-sum-tree") || tree.classList.contains("rv-tree")) return;
+    if (tree.classList.contains("traversal-tree") || tree.classList.contains("path-sum-tree") || tree.classList.contains("rv-tree") || tree.classList.contains("btp-tree")) return;
     requestAnimationFrame(() => {
       if (!tree.isConnected || !tree.querySelector(".tree-level")) return;
       tree.querySelector(".tree-connections")?.remove();
