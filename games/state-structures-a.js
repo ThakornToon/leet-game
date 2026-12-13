@@ -1,4 +1,4 @@
-import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, labelledInput, randomInteger, randomSizeLimitControl, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, labelledInput, randomInteger, randomSizeLimitControl, setStatus, settingsPanel, showFeedback, sidePanel, t } from "./shared.js";
 const problem=Number(new URLSearchParams(location.search).get("problem"));
 export function mount(root){if(problem===211)return mountWordDictionary(root);if(problem===303)return mountRangeSum(root);if(problem===304)return mountRangeSum2D(root);return mountIntervals(root);}
 function mountWordDictionary(root){

@@ -142,7 +142,7 @@ Several games generate a new board, list, or sequence and expose a numeric limit
 | #701 Insert into a Binary Search Tree | Medium | Place a new value at the correct BST leaf |
 | #211 Design Add and Search Words Data Structure | Medium | Add words and search with single-character wildcards |
 | #303 Range Sum Query - Immutable | Easy | Select a range and calculate its sum using prefixes |
-| #304 Range Sum Query 2D - Immutable | Medium | Select a rectangle and calculate its sum |
+| #304 Range Sum Query 2D - Immutable | Medium | Build 2D prefixes cell by cell, then query a rectangle |
 | #352 Data Stream as Disjoint Intervals | Hard | Add stream values and merge adjacent intervals |
 | #355 Design Twitter | Medium | Post, follow, and read a user-specific feed |
 | #384 Shuffle an Array | Medium | Shuffle values and restore the original order |
