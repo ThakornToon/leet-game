@@ -494,10 +494,194 @@ function mountRangeSum2D(root){
   initializePrefix();
 }
 function mountIntervals(root){
-  const shell=createGameShell(root,{title:t("รวมเลขเป็นช่วงต่อเนื่อง","Data Stream as Disjoint Intervals"),description:t("รับตัวเลขทีละตัวและสรุปค่าที่เห็นเป็นช่วงไม่ทับกัน","Receive values one at a time and summarize them as disjoint intervals.")});let stream=[1,3,7,2,6,9,8];let cursor=0;let values=new Set();const output=element("div","number-tiles");shell.board.append(output);shell.actions.append(actionButton(t("เพิ่มเลขถัดไป","Add next value"),next,"button-primary"),actionButton(t("เพิ่มค่ากำหนดเอง","Add custom value"),custom,"button-outline"),actionButton(t("เริ่มใหม่","Restart"),reset,"button-secondary"));const field=labelledInput(t("เลขที่เพิ่ม","Value to add"),{type:"number",value:5});shell.sidebar.append(field.label);sidePanel(shell.sidebar,t("จัดช่วง","Build intervals"),t("รวมค่าที่ติดกัน","Merge consecutive values"),t("เมื่อเพิ่มค่าแล้ว ให้รวมกับช่วงก่อนหน้าหรือถัดไปถ้าติดกัน","When a value arrives, merge it with adjacent intervals if they touch."));
-  function intervals(){const sorted=[...values].sort((a,b)=>a-b);const result=[];for(const value of sorted){const last=result.at(-1);if(last&&value===last[1]+1)last[1]=value;else result.push([value,value]);}return result;}
-  function render(){const ranges=intervals();output.replaceChildren(...ranges.map(([a,b])=>element("span","stat-chip",a===b?String(a):`${a}–${b}`)));setStatus(shell,t(`รับแล้ว ${cursor}/${stream.length} ค่า`,`${cursor}/${stream.length} values received`));}
-  function next(){if(cursor<stream.length)values.add(stream[cursor++]);render();if(cursor===stream.length)setStatus(shell,t("รับครบทุกค่าแล้ว","All stream values received."),"success");}
-  function custom(){const value=Number(field.input.value);if(Number.isInteger(value)){values.add(value);render();}}
-  function reset(){cursor=0;values=new Set();render();}render();
+  const MIN_STREAM_LENGTH=3;
+  const MAX_STREAM_LENGTH=20;
+  const MAX_VALUE_MAGNITUDE=30;
+  const shell=createGameShell(root,{
+    title:t("รวมเลขเป็นช่วงต่อเนื่อง","Data Stream as Disjoint Intervals"),
+    description:t("รับตัวเลขทีละตัว แล้วดูว่าค่าใหม่สร้าง ขยาย หรือเชื่อมช่วงที่ติดกันอย่างไร","Add one number at a time and see whether it creates, extends, or joins adjacent intervals."),
+  });
+  let stream=[1,3,7,2,6,4,5,3];
+  let cursor=0;
+  let values=new Set();
+  let lastAction=null;
+  let maxStreamLength=12;
+  let valueLimit=12;
+  const streamView=element("div","dsi-stream");
+  const progress=element("p","dsi-progress");
+  const intervalsView=element("div","dsi-intervals");
+  intervalsView.setAttribute("role","list");
+  intervalsView.setAttribute("aria-label",t("ช่วงตัวเลขที่ไม่ทับกัน","Disjoint number intervals"));
+  const stepPanel=element("section","dsi-step-panel");
+  const streamHeading=element("h3","",t("ลำดับข้อมูล","Incoming stream"));
+  const intervalsHeading=element("h3","",t("ช่วงที่สรุปได้","Summary intervals"));
+  shell.board.append(streamHeading,streamView,progress,intervalsHeading,intervalsView,stepPanel);
+  const field=labelledInput(t(`เพิ่มค่าเอง (${ -MAX_VALUE_MAGNITUDE} ถึง ${MAX_VALUE_MAGNITUDE})`,`Add custom value (${ -MAX_VALUE_MAGNITUDE} to ${MAX_VALUE_MAGNITUDE})`),{
+    type:"number",value:5,min:-MAX_VALUE_MAGNITUDE,max:MAX_VALUE_MAGNITUDE,step:1,
+  });
+  shell.board.append(field.label);
+  const nextButton=actionButton(t("เพิ่มค่าถัดไป","Add next value"),next,"button-primary");
+  shell.actions.append(
+    nextButton,
+    actionButton(t("เพิ่มค่าที่กรอก","Add custom value"),custom,"button-outline"),
+    actionButton(t("เริ่มใหม่","Restart"),reset,"button-secondary"),
+  );
+  sidePanel(
+    shell.sidebar,
+    t("ทำไมช่วงถึงรวมกัน","Why intervals merge"),
+    t("เช็กเพื่อนบ้านก่อนและหลัง","Check the neighbors"),
+    t("ถ้าค่า x มี x−1 หรือ x+1 อยู่แล้ว จะขยายหรือเชื่อมช่วงเดิม ถ้ามีอยู่แล้วจะไม่เปลี่ยนช่วง","If x−1 or x+1 is already present, extend or join an interval. Adding a duplicate leaves the intervals unchanged."),
+  );
+  const settings=settingsPanel(shell.sidebar,t("ตั้งค่าการสุ่ม","Randomization"),t("สุ่มลำดับข้อมูล","Random stream"));
+  const countField=labelledInput(t(`จำนวนค่าสูงสุด (${MIN_STREAM_LENGTH}–${MAX_STREAM_LENGTH})`,`Maximum stream length (${MIN_STREAM_LENGTH}–${MAX_STREAM_LENGTH})`),{
+    type:"number",value:maxStreamLength,min:MIN_STREAM_LENGTH,max:MAX_STREAM_LENGTH,step:1,
+  });
+  const limitField=labelledInput(t(`ค่าสุ่มอยู่ระหว่าง −x ถึง x (1–${MAX_VALUE_MAGNITUDE})`,`Random values range from −x to x (1–${MAX_VALUE_MAGNITUDE})`),{
+    type:"number",value:valueLimit,min:1,max:MAX_VALUE_MAGNITUDE,step:1,
+  });
+  const settingHint=element("p","module-side-description setting-range",t("สุ่มจำนวนข้อมูลไม่เกินเพดาน และสุ่มค่าติดลบหรือบวกในช่วงที่เลือก","Randomizes up to the selected number of values within the chosen positive and negative range."));
+  const randomButton=actionButton(t("ใช้ค่าและสุ่มใหม่","Apply and randomize"),randomize,"button-outline");
+  settings.append(countField.label,limitField.label,settingHint,randomButton);
+  countField.input.addEventListener("input",()=>countField.input.setCustomValidity(""));
+  limitField.input.addEventListener("input",()=>limitField.input.setCustomValidity(""));
+  render();
+
+  function getIntervals(){
+    const sorted=[...values].sort((a,b)=>a-b);
+    const result=[];
+    for(const value of sorted){
+      const last=result.at(-1);
+      if(last&&value===last[1]+1)last[1]=value;
+      else result.push([value,value]);
+    }
+    return result;
+  }
+
+  function render(){
+    streamView.replaceChildren(...stream.map((value,index)=>{
+      const state=index<cursor?"is-processed":index===cursor?"is-next":"";
+      const token=element("span",`dsi-token ${state}`,String(value));
+      token.setAttribute("aria-label",t(
+        `${value}${index<cursor?" เพิ่มแล้ว":index===cursor?" ค่าถัดไป":" รออยู่"}`,
+        `${value}${index<cursor?" added":index===cursor?" next":" waiting"}`,
+      ));
+      return token;
+    }));
+    progress.textContent=t(
+      `เพิ่มจากสตรีมแล้ว ${cursor}/${stream.length} ค่า · มีค่าที่ไม่ซ้ำ ${values.size} ค่า`,
+      `${cursor}/${stream.length} stream values added · ${values.size} distinct values`,
+    );
+    const ranges=getIntervals();
+    intervalsView.replaceChildren();
+    if(!ranges.length){
+      const empty=element("p","dsi-empty",t("ยังไม่มีช่วง — เพิ่มค่าตัวแรกเพื่อเริ่ม","No intervals yet — add the first value to begin."));
+      empty.setAttribute("role","listitem");
+      intervalsView.append(empty);
+    }
+    for(const [start,end] of ranges){
+      const interval=element("div",`dsi-interval${lastAction&&lastAction.value>=start&&lastAction.value<=end?" is-current":""}`);
+      interval.setAttribute("role","listitem");
+      interval.setAttribute("aria-label",t(
+        start===end?`ช่วง ${start}`:`ช่วง ${start} ถึง ${end}`,
+        start===end?`Interval ${start}`:`Interval ${start} through ${end}`,
+      ));
+      interval.append(element("span","dsi-bracket","["),element("span","dsi-endpoint",String(start)));
+      if(start!==end){
+        interval.append(element("span","dsi-range-line",""));
+        interval.append(element("span","dsi-endpoint",String(end)));
+      }
+      interval.append(element("span","dsi-bracket","]"));
+      intervalsView.append(interval);
+    }
+    stepPanel.replaceChildren(
+      element("p","dsi-step-kicker",lastAction?t("ผลจากการเพิ่มค่าล่าสุด","Latest insertion"):t("เริ่มต้น","Start")),
+      element("h3","",lastAction?lastAction.message:t("เซตว่างพร้อมรับค่า","The set is empty and ready for values")),
+      element("p","dsi-step-note",lastAction
+        ?t(`เพิ่ม ${lastAction.value}${lastAction.source==="custom"?" (ค่าที่กรอก)":" จากสตรีม"} แล้วแสดงช่วงใหม่ด้านบน`,`Added ${lastAction.value}${lastAction.source==="custom"?" (custom value)":" from the stream"}; the updated intervals are shown above.`)
+        :t("กดเพิ่มค่าถัดไปเพื่อดูทีละขั้นว่าช่วงเปลี่ยนอย่างไร","Press Add next value to watch the intervals change one step at a time.")),
+    );
+    nextButton.disabled=cursor===stream.length;
+  }
+
+  function insert(value,source){
+    const before=getIntervals();
+    const duplicate=values.has(value);
+    if(!duplicate)values.add(value);
+    const after=getIntervals();
+    let message;
+    if(duplicate){
+      message=t(`${value} มีอยู่แล้ว — ช่วงไม่เปลี่ยน`,`${value} is already present — intervals stay the same`);
+    }else{
+      const leftRange=before.find(([,end])=>end===value-1);
+      const rightRange=before.find(([start])=>start===value+1);
+      if(leftRange&&rightRange){
+        const merged=after.find(([start,end])=>start===leftRange[0]&&end===rightRange[1]);
+        message=t(
+          `${value} เชื่อม [${leftRange[0]}, ${leftRange[1]}] กับ [${rightRange[0]}, ${rightRange[1]}] เป็น [${merged[0]}, ${merged[1]}]`,
+          `${value} bridges [${leftRange[0]}, ${leftRange[1]}] and [${rightRange[0]}, ${rightRange[1]}] into [${merged[0]}, ${merged[1]}]`,
+        );
+      }else if(leftRange){
+        message=t(
+          `${value} ต่อช่วง [${leftRange[0]}, ${leftRange[1]}] เป็น [${leftRange[0]}, ${value}]`,
+          `${value} extends [${leftRange[0]}, ${leftRange[1]}] to [${leftRange[0]}, ${value}]`,
+        );
+      }else if(rightRange){
+        message=t(
+          `${value} ต่อช่วง [${rightRange[0]}, ${rightRange[1]}] เป็น [${value}, ${rightRange[1]}]`,
+          `${value} extends [${rightRange[0]}, ${rightRange[1]}] to [${value}, ${rightRange[1]}]`,
+        );
+      }else{
+        message=t(`${value} เริ่มช่วงใหม่ [${value}, ${value}]`,`${value} starts a new interval [${value}, ${value}]`);
+      }
+    }
+    lastAction={value,source,message};
+    render();
+    setStatus(shell,message,duplicate?"":"success");
+  }
+
+  function next(){
+    if(cursor>=stream.length)return;
+    insert(stream[cursor++],"stream");
+    if(cursor===stream.length)setStatus(shell,t("เพิ่มค่าจากสตรีมครบแล้ว","All stream values have been added."),"success");
+  }
+
+  function custom(){
+    const value=field.input.valueAsNumber;
+    const valid=Number.isInteger(value)&&value>=-MAX_VALUE_MAGNITUDE&&value<=MAX_VALUE_MAGNITUDE;
+    field.input.setCustomValidity(valid?"":t(
+      `ใส่จำนวนเต็มตั้งแต่ ${-MAX_VALUE_MAGNITUDE} ถึง ${MAX_VALUE_MAGNITUDE}`,
+      `Enter an integer from ${-MAX_VALUE_MAGNITUDE} to ${MAX_VALUE_MAGNITUDE}.`,
+    ));
+    if(!field.input.reportValidity())return;
+    insert(value,"custom");
+  }
+
+  function reset(){
+    cursor=0;
+    values=new Set();
+    lastAction=null;
+    clearFeedback(shell);
+    render();
+    setStatus(shell,t("เริ่มใหม่แล้ว เพิ่มค่าถัดไปเพื่อดูการรวมช่วง","Restarted. Add the next value to watch the intervals merge."));
+  }
+
+  function randomize(){
+    const count=countField.input.valueAsNumber;
+    const limit=limitField.input.valueAsNumber;
+    const validCount=Number.isInteger(count)&&count>=MIN_STREAM_LENGTH&&count<=MAX_STREAM_LENGTH;
+    const validLimit=Number.isInteger(limit)&&limit>=1&&limit<=MAX_VALUE_MAGNITUDE;
+    countField.input.setCustomValidity(validCount?"":t(
+      `ใส่จำนวนเต็มตั้งแต่ ${MIN_STREAM_LENGTH} ถึง ${MAX_STREAM_LENGTH}`,
+      `Enter an integer from ${MIN_STREAM_LENGTH} to ${MAX_STREAM_LENGTH}.`,
+    ));
+    limitField.input.setCustomValidity(validLimit?"":t(
+      `ใส่จำนวนเต็มตั้งแต่ 1 ถึง ${MAX_VALUE_MAGNITUDE}`,
+      `Enter an integer from 1 to ${MAX_VALUE_MAGNITUDE}.`,
+    ));
+    if(!countField.input.reportValidity()||!limitField.input.reportValidity())return;
+    maxStreamLength=count;
+    valueLimit=limit;
+    stream=Array.from({length:randomInteger(MIN_STREAM_LENGTH,maxStreamLength)},()=>randomInteger(-valueLimit,valueLimit));
+    reset();
+  }
 }
