@@ -568,7 +568,7 @@ export const problemCatalog = [
     title: "Minimum Height Trees",
     difficulty: "Medium",
     topics: ["Depth-First Search", "Breadth-First Search", "Graph", "Topological Sort"],
-    description: "หารากของต้นไม้ที่ทำให้ความสูงต่ำที่สุด",
+    description: "ตัดใบไม้พร้อมกันทีละรอบ แล้วใช้โหนดศูนย์กลางเป็นรากที่ให้ความสูงต่ำสุด",
     gameConcept: "ตัดใบไม้ออกจากกราฟเป็นรอบจนเหลือศูนย์กลาง",
     descriptionEn: "Find the root labels that produce minimum-height trees.",
     gameConceptEn: "Remove graph leaves in rounds until the center nodes remain.",

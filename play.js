@@ -71,7 +71,7 @@ const gameLoaders = new Map([
   [173, () => import("./games/tree-games.js")],
   [235, () => import("./games/tree-games.js")],
   [297, () => import("./games/serialize-tree.js")],
-  [310, () => import("./games/min-height-trees.js")],
+  [310, () => import("./games/min-height-trees.js?v=310")],
   [399, () => import("./games/evaluate-division.js")],
   [404, () => import("./games/tree-more.js")],
   [429, () => import("./games/tree-more.js")],

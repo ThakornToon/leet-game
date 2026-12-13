@@ -128,7 +128,7 @@ Examples:
 | #173 Binary Search Tree Iterator | Medium | Return values one at a time in inorder order |
 | #235 Lowest Common Ancestor of a Binary Search Tree | Medium | Walk from the root one step at a time, comparing p and q until they split |
 | #297 Serialize and Deserialize Binary Tree | Hard | Convert a tree to level-order data and reconstruct it |
-| #310 Minimum Height Trees | Medium | Remove leaves in rounds to find the tree centers |
+| #310 Minimum Height Trees | Medium | Remove all current leaves per round and trace the tree centers |
 | #399 Evaluate Division | Medium | Multiply ratios along a graph path |
 | #404 Sum of Left Leaves | Easy | Add values from left child leaves only |
 | #429 N-ary Tree Level Order Traversal | Medium | Select nodes breadth-first across all child branches |
