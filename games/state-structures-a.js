@@ -8,10 +8,227 @@ function mountWordDictionary(root){
   render();
 }
 function mountRangeSum(root){
-  const shell=createGameShell(root,{title:t("ผลรวมช่วงตัวเลข","Range Sum Query - Immutable"),description:t("เลือกจุดเริ่มและจุดจบ แล้วหาผลรวมของสมาชิกในช่วงนั้น","Choose a start and end, then find the sum of values in that range.")});let maxLength=100,values=Array.from({length:12},()=>randomInteger(-5,12));let selected=[];const cards=element("div","number-tiles");const info=element("p","target-label");shell.board.append(cards,info);shell.actions.append(actionButton(t("ตรวจผลรวมช่วง","Check range sum"),check,"button-primary"),actionButton(t("สุ่มแถวใหม่","New array"),reset,"button-secondary"));sidePanel(shell.sidebar,t("Prefix sums","Prefix sums"),t("ผลรวมช่วง = prefix[end+1] − prefix[start]","Range sum = prefix[end+1] − prefix[start]"),t("สร้าง prefix sum เพื่อคำนวณช่วงใดก็ได้อย่างรวดเร็ว","Build prefix sums to answer any range quickly."));randomSizeLimitControl(shell.sidebar,{label:t("ความยาวอาร์เรย์สูงสุด","Maximum array length"),min:1,max:100,onApply:value=>{maxLength=value;reset();}});
-  function render(){cards.replaceChildren(...values.map((v,i)=>actionButton(String(v),()=>{selected=selected.length<2?[...selected,i]:[selected[1],i];selected.sort((a,b)=>a-b);render();},`choice-tile${selected.includes(i)?" is-selected":""}`)));info.textContent=t(selected.length===2?`ช่วง ${selected[0]}–${selected[1]}`:"เลือกตำแหน่งสองจุด",selected.length===2?`Range ${selected[0]}–${selected[1]}`:"Select two positions");}
-  function check(){if(selected.length!==2){setStatus(shell,t("เลือกขอบเขตสองตำแหน่งก่อน","Select two endpoints first."),"error");return;}const [l,r]=selected;const prefix=[0];values.forEach(v=>prefix.push(prefix.at(-1)+v));const sum=prefix[r+1]-prefix[l];setStatus(shell,t(`ผลรวมช่วงคือ ${sum}`,`Range sum is ${sum}.`),"success");showFeedback(shell,"success",values.slice(l,r+1).join(" + ")+" = "+sum);}
-  function reset(){values=Array.from({length:randomInteger(Math.max(1,Math.ceil(maxLength/2)),maxLength)},()=>randomInteger(-10000,10000));selected=[];clearFeedback(shell);render();}render();
+  const shell=createGameShell(root,{
+    title:t("ผลรวมช่วงตัวเลข","Range Sum Query - Immutable"),
+    description:t(
+      "สร้าง prefix sum ทีละขั้น แล้วเลือกช่วงเพื่อหาผลรวมด้วยการลบเพียงครั้งเดียว",
+      "Build prefix sums one step at a time, then answer a range query with one subtraction."
+    ),
+  });
+  const defaultValues=[-2,0,3,-5,2,-1];
+  let maxLength=8;
+  let valueLimit=12;
+  let values=[...defaultValues];
+  let prefix=[0];
+  let builtThrough=0;
+  let left=null;
+  let right=null;
+  let queryResult=null;
+  let lastStepMessage=t("เริ่มด้วย prefix[0] = 0 ซึ่งเป็นผลรวมก่อนสมาชิกตัวแรก","Start with prefix[0] = 0, the sum before the first value.");
+
+  const arrayHeading=element("h3","rs-section-heading",t("อาร์เรย์ต้นฉบับ","Original array"));
+  const arrayView=element("div","rs-array");
+  const prefixHeading=element("h3","rs-section-heading",t("ตาราง Prefix Sum","Prefix Sum table"));
+  const prefixNote=element("p","rs-note",t(
+    "prefix[k] คือผลรวมของตำแหน่ง 0 ถึง k−1 · prefix[0] เป็นค่าเริ่มต้น 0",
+    "prefix[k] sums indices 0 through k−1 · prefix[0] is the starting value 0."
+  ));
+  const prefixView=element("div","rs-prefix");
+  const stepPanel=element("section","rs-step-panel");
+  const progress=element("p","rs-progress");
+  const stepMessage=element("p","rs-step-message");
+  stepPanel.append(progress,stepMessage);
+  const queryPanel=element("section","rs-query-panel");
+  const queryHeading=element("h3","",t("ถามผลรวมช่วง","Range query"));
+  const queryInfo=element("p","rs-query-info");
+  const formula=element("p","rs-formula");
+  queryPanel.append(queryHeading,queryInfo,formula);
+  shell.board.append(arrayHeading,arrayView,prefixHeading,prefixNote,prefixView,stepPanel,queryPanel);
+
+  sidePanel(
+    shell.sidebar,
+    t("ไอเดียหลัก","Key idea"),
+    t("ผลรวมช่วงด้วย prefix","Range sum from prefixes"),
+    t(
+      "เก็บผลรวมสะสมไว้ก่อน: prefix[k] = nums[0] + … + nums[k−1] เมื่อเลือกช่วง [left, right] ใช้ prefix[right+1] − prefix[left] โดยไม่ต้องบวกทุกช่องซ้ำ",
+      "Store running totals: prefix[k] = nums[0] + … + nums[k−1]. For [left, right], subtract prefix[left] from prefix[right+1] instead of adding the range again."
+    )
+  );
+  const settings=settingsPanel(shell.sidebar,t("ตั้งค่าการสุ่ม","Randomization"),t("สุ่มอาร์เรย์","Random array"));
+  const lengthLimit=labelledInput(t("ความยาวสูงสุด (3–12)","Maximum length (3–12)"),{
+    type:"number",value:String(maxLength),min:3,max:12,step:1,
+  });
+  const valueLimitField=labelledInput(t("ค่าสัมบูรณ์สูงสุด (1–50)","Maximum absolute value (1–50)"),{
+    type:"number",value:String(valueLimit),min:1,max:50,step:1,
+  });
+  const randomHint=element("p","module-side-description setting-range",t(
+    "สุ่มความยาวตั้งแต่ 3 ถึงเพดานที่ตั้งไว้ และสุ่มค่าตั้งแต่ −เพดานถึง +เพดาน",
+    "Randomizes length from 3 through the selected limit and values from −limit to +limit."
+  ));
+  const randomButton=actionButton(t("สุ่มอาร์เรย์ใหม่","Randomize array"),randomize,"button-outline");
+  settings.append(lengthLimit.label,valueLimitField.label,randomHint,randomButton);
+
+  const nextButton=actionButton(t("สร้าง Prefix ถัดไป","Build next prefix"),buildNextPrefix,"button-primary");
+  const queryButton=actionButton(t("คำนวณผลรวมช่วง","Calculate range sum"),calculateRange,"button-outline");
+  const restartButton=actionButton(t("เริ่ม Prefix ใหม่","Restart prefixes"),restart,"button-outline");
+  shell.actions.append(nextButton,queryButton,restartButton);
+
+  function resetWalkthrough(){
+    prefix=[0];
+    builtThrough=0;
+    left=null;
+    right=null;
+    queryResult=null;
+    lastStepMessage=t("เริ่มด้วย prefix[0] = 0 ซึ่งเป็นผลรวมก่อนสมาชิกตัวแรก","Start with prefix[0] = 0, the sum before the first value.");
+    clearFeedback(shell);
+    setStatus(shell,lastStepMessage);
+    render();
+  }
+
+  function buildNextPrefix(){
+    if(builtThrough>=values.length)return;
+    const index=builtThrough;
+    const previousSum=prefix[index];
+    const nextSum=previousSum+values[index];
+    prefix.push(nextSum);
+    builtThrough+=1;
+    queryResult=null;
+    lastStepMessage=t(
+      `prefix[${index+1}] = prefix[${index}] + nums[${index}] = ${previousSum} + (${values[index]}) = ${nextSum}`,
+      `prefix[${index+1}] = prefix[${index}] + nums[${index}] = ${previousSum} + (${values[index]}) = ${nextSum}`
+    );
+    if(builtThrough===values.length){
+      lastStepMessage+=t(" · สร้างครบแล้ว เลือกตำแหน่งสองจุดเพื่อถามผลรวม"," · Prefixes are ready. Select two endpoints to query a range.");
+    }
+    setStatus(shell,lastStepMessage,builtThrough===values.length?"success":"");
+    render();
+  }
+
+  function selectEndpoint(index){
+    if(builtThrough<values.length)return;
+    if(left===null||right!==null){
+      left=index;
+      right=null;
+      queryResult=null;
+      clearFeedback(shell);
+      lastStepMessage=t(`เลือกจุดเริ่ม ${index} แล้ว เลือกจุดจบ`,`Start index ${index} selected. Choose an end point.`);
+    }else{
+      right=index;
+      if(left>right)[left,right]=[right,left];
+      queryResult=null;
+      clearFeedback(shell);
+      lastStepMessage=t(`เลือกช่วง [${left}, ${right}] แล้ว กดคำนวณผลรวมช่วง`,`Range [${left}, ${right}] selected. Calculate its sum.`);
+    }
+    setStatus(shell,lastStepMessage);
+    render();
+  }
+
+  function calculateRange(){
+    if(left===null||right===null||builtThrough!==values.length)return;
+    const startPrefix=prefix[left];
+    const endPrefix=prefix[right+1];
+    const sum=endPrefix-startPrefix;
+    queryResult={left,right,startPrefix,endPrefix,sum};
+    lastStepMessage=t(
+      `หาผลรวมด้วย prefix[${right+1}] ลบ prefix[${left}]`,
+      `Subtract prefix[${left}] from prefix[${right+1}] to get the range sum.`
+    );
+    setStatus(shell,lastStepMessage,"success");
+    showFeedback(shell,"success",lastStepMessage);
+    render();
+  }
+
+  function randomize(){
+    const parsedLength=lengthLimit.input.valueAsNumber;
+    const parsedLimit=valueLimitField.input.valueAsNumber;
+    if(!Number.isInteger(parsedLength)||parsedLength<3||parsedLength>12){
+      lengthLimit.input.setCustomValidity(t("เลือกจำนวนเต็มตั้งแต่ 3 ถึง 12","Choose a whole number from 3 to 12."));
+      lengthLimit.input.reportValidity();
+      return;
+    }
+    if(!Number.isInteger(parsedLimit)||parsedLimit<1||parsedLimit>50){
+      valueLimitField.input.setCustomValidity(t("เลือกจำนวนเต็มตั้งแต่ 1 ถึง 50","Choose a whole number from 1 to 50."));
+      valueLimitField.input.reportValidity();
+      return;
+    }
+    lengthLimit.input.setCustomValidity("");
+    valueLimitField.input.setCustomValidity("");
+    maxLength=parsedLength;
+    valueLimit=parsedLimit;
+    values=Array.from({length:randomInteger(3,maxLength)},()=>randomInteger(-valueLimit,valueLimit));
+    resetWalkthrough();
+  }
+
+  function restart(){resetWalkthrough();}
+
+  function renderArray(){
+    arrayView.replaceChildren();
+    values.forEach((value,index)=>{
+      const classes=["rs-array-cell"];
+      if(index<builtThrough)classes.push("is-prefixed");
+      if(index===builtThrough&&builtThrough<values.length)classes.push("is-next");
+      if(left!==null&&right!==null&&index>=left&&index<=right)classes.push("is-in-range");
+      if(index===left)classes.push("is-left");
+      if(index===right)classes.push("is-right");
+      const cell=actionButton("",()=>selectEndpoint(index),"button-outline");
+      cell.classList.add(...classes);
+      cell.disabled=builtThrough<values.length;
+      cell.setAttribute("aria-label",t(
+        `ตำแหน่ง ${index} ค่า ${value}${index===left?" จุดเริ่ม":""}${index===right?" จุดจบ":""}`,
+        `Index ${index}, value ${value}${index===left?", start":""}${index===right?", end":""}`
+      ));
+      cell.append(element("span","rs-index",`i=${index}`),element("strong","rs-value",String(value)));
+      arrayView.append(cell);
+    });
+  }
+
+  function renderPrefix(){
+    prefixView.replaceChildren();
+    for(let index=0;index<=values.length;index++){
+      const classes=["rs-prefix-cell"];
+      if(index<prefix.length)classes.push("is-built");
+      if(index===prefix.length&&builtThrough<values.length)classes.push("is-next");
+      if(queryResult&&index===left)classes.push("is-range-start");
+      if(queryResult&&index===right+1)classes.push("is-range-end");
+      const cell=element("div",classes.join(" "));
+      cell.append(
+        element("span","rs-index",`prefix[${index}]`),
+        element("strong","rs-value",index<prefix.length?String(prefix[index]):"—")
+      );
+      prefixView.append(cell);
+    }
+  }
+
+  function render(){
+    renderArray();
+    renderPrefix();
+    progress.textContent=t(
+      `สร้างแล้ว ${builtThrough} จาก ${values.length} ค่า`,
+      `Built ${builtThrough} of ${values.length} prefix values`
+    );
+    stepMessage.textContent=lastStepMessage;
+    nextButton.disabled=builtThrough===values.length;
+    queryButton.disabled=builtThrough!==values.length||left===null||right===null||queryResult!==null;
+
+    if(builtThrough<values.length){
+      queryInfo.textContent=t("สร้าง Prefix Sum ให้ครบก่อน แล้วค่อยเลือกช่วง","Build all prefix sums before selecting a range.");
+    }else if(left===null){
+      queryInfo.textContent=t("คลิกตัวเลขสองตำแหน่งเพื่อเลือกช่วงรวม","Click two values to select an inclusive range.");
+    }else if(right===null){
+      queryInfo.textContent=t(`เลือกจุดเริ่ม ${left} แล้ว เลือกจุดจบ`,`Start ${left} selected. Choose an end point.`);
+    }else{
+      queryInfo.textContent=t(`ช่วงที่เลือก: [${left}, ${right}]`,`Selected range: [${left}, ${right}]`);
+    }
+
+    formula.hidden=!queryResult;
+    if(queryResult){
+      formula.textContent=`prefix[${queryResult.right+1}] − prefix[${queryResult.left}] = ${queryResult.endPrefix} − (${queryResult.startPrefix}) = ${queryResult.sum}`;
+    }
+  }
+
+  lengthLimit.input.addEventListener("input",()=>lengthLimit.input.setCustomValidity(""));
+  valueLimitField.input.addEventListener("input",()=>valueLimitField.input.setCustomValidity(""));
+  resetWalkthrough();
 }
 function mountRangeSum2D(root){
   const shell=createGameShell(root,{title:t("ผลรวมกรอบในเมทริกซ์","Range Sum Query 2D - Immutable"),description:t("เลือกมุมตรงข้ามสองมุม แล้วหาผลรวมค่าภายในกรอบ","Choose opposite corners and find the sum inside the rectangle.")});let rows=5,cols=5,grid;function makeGrid(){grid=Array.from({length:rows},()=>Array.from({length:cols},()=>randomInteger(-4,9)));}makeGrid();let corners=[];const board=element("div","path-count-grid");const info=element("p","target-label");shell.board.append(board,info);shell.actions.append(actionButton(t("ตรวจผลรวม","Check sum"),check,"button-primary"),actionButton(t("สุ่มเมทริกซ์ใหม่","New matrix"),reset,"button-secondary"));sidePanel(shell.sidebar,t("Prefix sum 2D","2D prefix sum"),t("ใช้ผลรวมสะสมของแถวและคอลัมน์","Use accumulated row and column sums"),t("เลือกกรอบสี่เหลี่ยมเพื่อคำนวณผลรวมโดยไม่บวกทุกช่องใหม่","Select a rectangle and compute its sum without re-adding every cell."));gridDimensionsControl(shell.sidebar,{rows,cols,maxRows:20,maxCols:20,onApply:(r,c)=>{rows=r;cols=c;reset();}});
