@@ -94,7 +94,7 @@ const gameLoaders = new Map([
   [701, () => import("./games/tree-operations.js")],
   [211, () => import("./games/design-search-words.js")],
   [303, () => import("./games/state-structures-a.js?v=303")],
-  [304, () => import("./games/state-structures-a.js")],
+  [304, () => import("./games/state-structures-a.js?v=304")],
   [352, () => import("./games/state-structures-a.js")],
   [355, () => import("./games/state-structures-b.js")],
   [384, () => import("./games/state-structures-b.js")],

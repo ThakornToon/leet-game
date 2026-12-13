@@ -231,10 +231,267 @@ function mountRangeSum(root){
   resetWalkthrough();
 }
 function mountRangeSum2D(root){
-  const shell=createGameShell(root,{title:t("ผลรวมกรอบในเมทริกซ์","Range Sum Query 2D - Immutable"),description:t("เลือกมุมตรงข้ามสองมุม แล้วหาผลรวมค่าภายในกรอบ","Choose opposite corners and find the sum inside the rectangle.")});let rows=5,cols=5,grid;function makeGrid(){grid=Array.from({length:rows},()=>Array.from({length:cols},()=>randomInteger(-4,9)));}makeGrid();let corners=[];const board=element("div","path-count-grid");const info=element("p","target-label");shell.board.append(board,info);shell.actions.append(actionButton(t("ตรวจผลรวม","Check sum"),check,"button-primary"),actionButton(t("สุ่มเมทริกซ์ใหม่","New matrix"),reset,"button-secondary"));sidePanel(shell.sidebar,t("Prefix sum 2D","2D prefix sum"),t("ใช้ผลรวมสะสมของแถวและคอลัมน์","Use accumulated row and column sums"),t("เลือกกรอบสี่เหลี่ยมเพื่อคำนวณผลรวมโดยไม่บวกทุกช่องใหม่","Select a rectangle and compute its sum without re-adding every cell."));gridDimensionsControl(shell.sidebar,{rows,cols,maxRows:20,maxCols:20,onApply:(r,c)=>{rows=r;cols=c;reset();}});
-  function render(){board.style.setProperty("--path-cols",cols);board.replaceChildren(...grid.flatMap((row,r)=>row.map((v,c)=>actionButton(String(v),()=>{corners=corners.length<2?[...corners,[r,c]]:[[...corners[1]],[r,c]];render();},`matrix-cell${corners.some(([rr,cc])=>rr===r&&cc===c)?" is-selected":""}`))));info.textContent=t(corners.length===2?`กรอบ [${corners[0]}] ถึง [${corners[1]}]`:"เลือกมุมสองจุด",corners.length===2?`Rectangle [${corners[0]}] to [${corners[1]}]`:"Select two corners");}
-  function check(){if(corners.length!==2)return;const r1=Math.min(corners[0][0],corners[1][0]),r2=Math.max(corners[0][0],corners[1][0]),c1=Math.min(corners[0][1],corners[1][1]),c2=Math.max(corners[0][1],corners[1][1]);let sum=0;for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)sum+=grid[r][c];setStatus(shell,t(`ผลรวมกรอบคือ ${sum}`,`Rectangle sum is ${sum}.`),"success");showFeedback(shell,"success",t(`${(r2-r1+1)*(c2-c1+1)} ช่อง`,` ${(r2-r1+1)*(c2-c1+1)} cells`));}
-  function reset(){makeGrid();corners=[];clearFeedback(shell);render();}reset();
+  const shell=createGameShell(root,{
+    title:t("ผลรวมกรอบในเมทริกซ์","Range Sum Query 2D - Immutable"),
+    description:t(
+      "สร้างตาราง prefix sum ทีละช่อง แล้วใช้ผลรวมสะสมสี่มุมตอบคำถามกรอบ",
+      "Build the 2D prefix table one cell at a time, then answer a rectangle query from its four corners."
+    ),
+  });
+  let rows=5;
+  let cols=5;
+  let valueLimit=9;
+  let grid=[
+    [3,0,1,4,2],
+    [5,6,3,2,1],
+    [1,2,0,1,5],
+    [4,1,0,1,7],
+    [1,0,3,0,5],
+  ];
+  let prefix=[];
+  let builtCount=0;
+  let firstCorner=null;
+  let secondCorner=null;
+  let queryResult=null;
+  let lastStepMessage="";
+
+  const matrixHeading=element("h3","rs2-heading",t("เมทริกซ์ต้นฉบับ","Original matrix"));
+  const matrixView=element("div","rs2-matrix");
+  const prefixHeading=element("h3","rs2-heading",t("ตาราง 2D Prefix Sum","2D Prefix Sum table"));
+  const prefixNote=element("p","rs2-note",t(
+    "prefix[r][c] คือผลรวมของเมทริกซ์ตั้งแต่ (0,0) ถึง (r−1,c−1) · แถวแรกและคอลัมน์แรกเป็น 0",
+    "prefix[r][c] sums the matrix from (0,0) through (r−1,c−1) · the first row and column are 0."
+  ));
+  const prefixScroll=element("div","rs2-prefix-scroll");
+  const prefixView=element("div","rs2-prefix-grid");
+  prefixScroll.append(prefixView);
+  const stepPanel=element("section","rs2-step-panel");
+  const progress=element("p","rs2-progress");
+  const stepMessage=element("p","rs2-step-message");
+  stepPanel.append(progress,stepMessage);
+  const queryPanel=element("section","rs2-query-panel");
+  const queryHeading=element("h3","",t("ถามผลรวมกรอบ","Rectangle query"));
+  const queryInfo=element("p","rs2-query-info");
+  const formula=element("p","rs2-formula");
+  queryPanel.append(queryHeading,queryInfo,formula);
+  shell.board.append(matrixHeading,matrixView,prefixHeading,prefixNote,prefixScroll,stepPanel,queryPanel);
+
+  sidePanel(
+    shell.sidebar,
+    t("แนวคิดหลัก","Key idea"),
+    t("ผลรวมจาก prefix สี่มุม","Four-corner prefix sum"),
+    t(
+      "สำหรับกรอบ [r1,c1] ถึง [r2,c2] ใช้ prefix[r2+1][c2+1] − prefix[r1][c2+1] − prefix[r2+1][c1] + prefix[r1][c1] เพื่อหักส่วนเกินที่ซ้ำออก",
+      "For [r1,c1] through [r2,c2], use prefix[r2+1][c2+1] − prefix[r1][c2+1] − prefix[r2+1][c1] + prefix[r1][c1] to remove the extra areas."
+    )
+  );
+  gridDimensionsControl(shell.sidebar,{
+    rows,
+    cols,
+    minRows:2,
+    maxRows:8,
+    minCols:2,
+    maxCols:8,
+    onApply:(nextRows,nextCols)=>{
+      rows=nextRows;
+      cols=nextCols;
+      randomizeMatrix();
+    },
+  });
+  randomSizeLimitControl(shell.sidebar,{
+    label:t("ค่าสัมบูรณ์สูงสุดของเซลล์","Maximum absolute cell value"),
+    min:1,
+    max:50,
+    initial:valueLimit,
+    onApply:(limit)=>{
+      valueLimit=limit;
+      randomizeMatrix();
+    },
+  });
+
+  const nextButton=actionButton(t("สร้าง Prefix ช่องถัดไป","Build next prefix cell"),buildNextPrefix,"button-primary");
+  const queryButton=actionButton(t("คำนวณผลรวมกรอบ","Calculate rectangle sum"),calculateRectangle,"button-outline");
+  const restartButton=actionButton(t("เริ่ม Prefix ใหม่","Restart prefixes"),restart,"button-outline");
+  const randomButton=actionButton(t("สุ่มเมทริกซ์ใหม่","Random matrix"),randomizeMatrix,"button-secondary");
+  shell.actions.append(nextButton,queryButton,restartButton,randomButton);
+
+  function initializePrefix(){
+    prefix=Array.from({length:rows+1},(_,row)=>Array.from({length:cols+1},(_,col)=>row===0||col===0?0:null));
+    builtCount=0;
+    firstCorner=null;
+    secondCorner=null;
+    queryResult=null;
+    lastStepMessage=t(
+      "เริ่มจากแถวและคอลัมน์ศูนย์ ซึ่งมีค่าเป็น 0 เพื่อให้สูตรคำนวณขอบเมทริกซ์ได้ง่าย",
+      "Start with the zero row and column. They make the prefix formula work at the matrix edges."
+    );
+    clearFeedback(shell);
+    setStatus(shell,lastStepMessage);
+    render();
+  }
+
+  function randomizeMatrix(){
+    grid=Array.from({length:rows},()=>Array.from({length:cols},()=>randomInteger(-valueLimit,valueLimit)));
+    initializePrefix();
+  }
+
+  function restart(){initializePrefix();}
+
+  function buildNextPrefix(){
+    if(builtCount>=rows*cols)return;
+    const row=Math.floor(builtCount/cols);
+    const col=builtCount%cols;
+    const top=prefix[row][col+1];
+    const left=prefix[row+1][col];
+    const overlap=prefix[row][col];
+    const value=grid[row][col];
+    const total=value+top+left-overlap;
+    prefix[row+1][col+1]=total;
+    builtCount+=1;
+    queryResult=null;
+    lastStepMessage=t(
+      `prefix[${row+1}][${col+1}] = nums[${row}][${col}] + prefix[${row}][${col+1}] + prefix[${row+1}][${col}] − prefix[${row}][${col}] = ${value} + (${top}) + (${left}) − (${overlap}) = ${total}`,
+      `prefix[${row+1}][${col+1}] = nums[${row}][${col}] + prefix[${row}][${col+1}] + prefix[${row+1}][${col}] − prefix[${row}][${col}] = ${value} + (${top}) + (${left}) − (${overlap}) = ${total}`
+    );
+    if(builtCount===rows*cols){
+      lastStepMessage+=t(" · สร้างครบแล้ว เลือกมุมตรงข้ามสองมุมเพื่อถามผลรวม"," · Prefixes are ready. Select two opposite corners to query a rectangle.");
+    }
+    setStatus(shell,lastStepMessage,builtCount===rows*cols?"success":"");
+    render();
+  }
+
+  function selectCorner(row,col){
+    if(builtCount<rows*cols)return;
+    if(!firstCorner||secondCorner){
+      firstCorner={row,col};
+      secondCorner=null;
+      queryResult=null;
+      clearFeedback(shell);
+      lastStepMessage=t(`เลือกมุม (${row}, ${col}) แล้ว เลือกมุมตรงข้าม`,`Corner (${row}, ${col}) selected. Choose the opposite corner.`);
+    }else{
+      secondCorner={row,col};
+      queryResult=null;
+      clearFeedback(shell);
+      lastStepMessage=t(
+        `เลือกมุม (${row}, ${col}) แล้ว กดคำนวณผลรวมกรอบ`,
+        `Corner (${row}, ${col}) selected. Calculate the rectangle sum.`
+      );
+    }
+    setStatus(shell,lastStepMessage);
+    render();
+  }
+
+  function normalizedRectangle(){
+    if(!firstCorner||!secondCorner)return null;
+    return {
+      top:Math.min(firstCorner.row,secondCorner.row),
+      left:Math.min(firstCorner.col,secondCorner.col),
+      bottom:Math.max(firstCorner.row,secondCorner.row),
+      right:Math.max(firstCorner.col,secondCorner.col),
+    };
+  }
+
+  function calculateRectangle(){
+    if(builtCount!==rows*cols)return;
+    const rectangle=normalizedRectangle();
+    if(!rectangle)return;
+    const {top,left,bottom,right}=rectangle;
+    const bottomRight=prefix[bottom+1][right+1];
+    const above=prefix[top][right+1];
+    const leftArea=prefix[bottom+1][left];
+    const overlap=prefix[top][left];
+    const sum=bottomRight-above-leftArea+overlap;
+    queryResult={...rectangle,bottomRight,above,leftArea,overlap,sum};
+    lastStepMessage=t("ใช้ prefix สี่มุม บวกพื้นที่ทับซ้อนกลับหนึ่งครั้ง","Combine the four prefix corners, adding the overlap back once.");
+    setStatus(shell,lastStepMessage,"success");
+    showFeedback(shell,"success",t(
+      `ผลรวมกรอบคือ ${sum}`,
+      `Rectangle sum is ${sum}.`
+    ));
+    render();
+  }
+
+  function renderMatrix(){
+    matrixView.style.setProperty("--rs2-cols",String(cols));
+    matrixView.replaceChildren();
+    const rectangle=normalizedRectangle();
+    for(let row=0;row<rows;row++){
+      for(let col=0;col<cols;col++){
+        const classes=["rs2-cell"];
+        if(builtCount>row*cols+col)classes.push("is-built");
+        if(builtCount<rows*cols&&builtCount===row*cols+col)classes.push("is-next");
+        if(rectangle&&row>=rectangle.top&&row<=rectangle.bottom&&col>=rectangle.left&&col<=rectangle.right)classes.push("is-in-range");
+        if(firstCorner?.row===row&&firstCorner?.col===col)classes.push("is-first-corner");
+        if(secondCorner?.row===row&&secondCorner?.col===col)classes.push("is-second-corner");
+        const cell=actionButton("",()=>selectCorner(row,col),"button-outline");
+        cell.classList.add(...classes);
+        cell.disabled=builtCount<rows*cols;
+        cell.setAttribute("aria-label",t(
+          `แถว ${row} คอลัมน์ ${col} ค่า ${grid[row][col]}`,
+          `Row ${row}, column ${col}, value ${grid[row][col]}`
+        ));
+        cell.append(element("span","rs2-index",`[${row},${col}]`),element("strong","rs2-value",String(grid[row][col])));
+        matrixView.append(cell);
+      }
+    }
+  }
+
+  function renderPrefix(){
+    prefixView.style.setProperty("--rs2-prefix-cols",String(cols+1));
+    prefixView.replaceChildren();
+    for(let row=0;row<=rows;row++){
+      for(let col=0;col<=cols;col++){
+        const classes=["rs2-prefix-cell"];
+        const value=prefix[row][col];
+        if(value!==null)classes.push("is-built");
+        if(queryResult){
+          if(row===queryResult.bottom+1&&col===queryResult.right+1)classes.push("is-bottom-right");
+          if(row===queryResult.top&&col===queryResult.right+1)classes.push("is-above");
+          if(row===queryResult.bottom+1&&col===queryResult.left)classes.push("is-left-area");
+          if(row===queryResult.top&&col===queryResult.left)classes.push("is-overlap");
+        }
+        const cell=element("div",classes.join(" "));
+        cell.append(
+          element("span","rs2-index",`p[${row}][${col}]`),
+          element("strong","rs2-value",value===null?"—":String(value))
+        );
+        prefixView.append(cell);
+      }
+    }
+  }
+
+  function render(){
+    renderMatrix();
+    renderPrefix();
+    progress.textContent=t(
+      `สร้างแล้ว ${builtCount} จาก ${rows*cols} ช่อง`,
+      `Built ${builtCount} of ${rows*cols} prefix cells`
+    );
+    stepMessage.textContent=lastStepMessage;
+    nextButton.disabled=builtCount===rows*cols;
+    queryButton.disabled=builtCount!==rows*cols||!secondCorner||queryResult!==null;
+
+    if(builtCount<rows*cols){
+      queryInfo.textContent=t("สร้างตาราง Prefix ให้ครบก่อน แล้วค่อยเลือกมุมกรอบ","Build the prefix table before selecting rectangle corners.");
+    }else if(!firstCorner){
+      queryInfo.textContent=t("เลือกมุมตรงข้ามสองมุมในเมทริกซ์","Select two opposite corners in the matrix.");
+    }else if(!secondCorner){
+      queryInfo.textContent=t(`เลือกมุมแรก (${firstCorner.row}, ${firstCorner.col}) แล้ว เลือกมุมที่สอง`,`First corner (${firstCorner.row}, ${firstCorner.col}) selected. Choose the second corner.`);
+    }else{
+      const rectangle=normalizedRectangle();
+      queryInfo.textContent=t(
+        `กรอบที่เลือก: [${rectangle.top}, ${rectangle.left}] ถึง [${rectangle.bottom}, ${rectangle.right}]`,
+        `Selected rectangle: [${rectangle.top}, ${rectangle.left}] through [${rectangle.bottom}, ${rectangle.right}]`
+      );
+    }
+
+    formula.hidden=!queryResult;
+    if(queryResult){
+      formula.textContent=`prefix[${queryResult.bottom+1}][${queryResult.right+1}] − prefix[${queryResult.top}][${queryResult.right+1}] − prefix[${queryResult.bottom+1}][${queryResult.left}] + prefix[${queryResult.top}][${queryResult.left}] = ${queryResult.bottomRight} − (${queryResult.above}) − (${queryResult.leftArea}) + (${queryResult.overlap}) = ${queryResult.sum}`;
+    }
+  }
+
+  initializePrefix();
 }
 function mountIntervals(root){
   const shell=createGameShell(root,{title:t("รวมเลขเป็นช่วงต่อเนื่อง","Data Stream as Disjoint Intervals"),description:t("รับตัวเลขทีละตัวและสรุปค่าที่เห็นเป็นช่วงไม่ทับกัน","Receive values one at a time and summarize them as disjoint intervals.")});let stream=[1,3,7,2,6,9,8];let cursor=0;let values=new Set();const output=element("div","number-tiles");shell.board.append(output);shell.actions.append(actionButton(t("เพิ่มเลขถัดไป","Add next value"),next,"button-primary"),actionButton(t("เพิ่มค่ากำหนดเอง","Add custom value"),custom,"button-outline"),actionButton(t("เริ่มใหม่","Restart"),reset,"button-secondary"));const field=labelledInput(t("เลขที่เพิ่ม","Value to add"),{type:"number",value:5});shell.sidebar.append(field.label);sidePanel(shell.sidebar,t("จัดช่วง","Build intervals"),t("รวมค่าที่ติดกัน","Merge consecutive values"),t("เมื่อเพิ่มค่าแล้ว ให้รวมกับช่วงก่อนหน้าหรือถัดไปถ้าติดกัน","When a value arrives, merge it with adjacent intervals if they touch."));
