@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 90 problems with IDs from 1 to 399.
+Work in progress: The problems I've check is 105 problems with IDs from 1 to 464.
 
 ## Run locally
 
@@ -26,18 +26,15 @@ use the shared runner. For example:
 <http://localhost:8000/play.html?problem=20>.
 
 
-
 If you use VS Code, you can also install the Live Server extension, then
 right-click `index.html` and select **Open with Live Server**.
 
 ## Tests
 
-The pure Frog Jump step generator has a built-in Node test suite, including a
-100-board randomized comparison against an independent DFS:
-
-```sh
-node --test tests/frog-jump.test.mjs
-```
+The pure Frog Jump, Pacific Atlantic, N-ary tree, genetic mutation,
+non-overlapping interval, BST serialization, BST deletion, balloon-arrow,
+Island Perimeter, Can I Win, and LRU/LFU cache walkthroughs have built-in Node test suites,
+including randomized comparisons against independent reference implementations:
 
 ## Language
 
@@ -100,7 +97,7 @@ Several games generate a new board, list, or sequence and expose a numeric limit
 | #123 Best Time to Buy and Sell Stock III | Medium | Walk the left/right passes, pick the best split, and trace two non-overlapping trades on the chart |
 | #130 Surrounded Regions | Medium | Preserve regions connected to the board edge |
 | #133 Clone Graph | Medium | Explore nodes and build a clone of their connections |
-| #146 LRU Cache | Medium | Simulate accesses and least-recently-used eviction |
+| #146 LRU Cache | Medium | Step through GET/PUT, track LRU-to-MRU order, and watch full-cache PUTs evict the LRU |
 | #155 Min Stack | Medium | Push and pop values while tracking the minimum |
 | #173 Binary Search Tree Iterator | Medium | Return values one at a time in inorder order |
 | #174 Dungeon Game | Medium | Find a route through the dungeon while keeping the hero alive |
@@ -153,15 +150,15 @@ Several games generate a new board, list, or sequence and expose a numeric limit
 | #415 Add Strings | Easy | Add decimal strings without integer conversion |
 | #416 Partition Equal Subset Sum | Medium | Divide the items into two teams with equal sums |
 | #417 Pacific Atlantic Water Flow | Medium | Trace water across an elevation map toward both oceans |
-| #429 N-ary Tree Level Order Traversal | Medium | Select nodes breadth-first across all child branches |
-| #433 Minimum Genetic Mutation | Medium | Change one gene at a time to reach the target in the fewest steps |
-| #435 Non-overlapping Intervals | Medium | Keep intervals while removing as few overlaps as possible |
-| #449 Serialize and Deserialize BST | Medium | Save preorder values and reconstruct the BST |
-| #450 Delete Node in a BST | Medium | Remove a value while keeping the BST ordered |
-| #452 Minimum Number of Arrows to Burst Balloons | Medium | Aim arrows to burst all balloons with as few shots as possible |
-| #460 LFU Cache | Hard | Track key frequencies and evict the least used |
-| #463 Island Perimeter | Easy | Count exposed land edges to measure the coastline |
-| #464 Can I Win | Medium | Choose unused numbers to reach the target sum before your opponent |
+| #429 N-ary Tree Level Order Traversal | Medium | Follow the FIFO queue one node at a time, collect each level’s values, and randomize tree size and branching |
+| #433 Minimum Genetic Mutation | Medium | Follow BFS through one-position mutations, inspect the queue and path, and randomize bank size and mutation distance |
+| #435 Non-overlapping Intervals | Medium | Follow earliest-finish greedy step by step, with randomized interval counts and timelines |
+| #449 Serialize and Deserialize BST | Medium | Follow preorder serialization and BST-bound reconstruction step by step, with randomized node counts and value ranges |
+| #450 Delete Node in a BST | Medium | Trace the search path, inorder-successor replacement, and child reconnection with randomized tree sizes |
+| #452 Minimum Number of Arrows to Burst Balloons | Medium | Watch arrows fire at earliest endpoints and burst overlapping balloons, with randomized balloon counts and timelines |
+| #460 LFU Cache | Hard | Step through GET/PUT, frequency buckets, and LRU tie-breaking with randomized capacity and operations |
+| #463 Island Perimeter | Easy | Count +4 per land cell and subtract 2 per shared edge, with a randomized grid and step-by-step coastline |
+| #464 Can I Win | Medium | Test each starting number, show every reply and your winning response, and randomize number and target limits |
 | #473 Matchsticks to Square | Medium | Arrange the matchsticks into four equal sides |
 | #474 Ones and Zeroes | Medium | Choose strings within the available zero and one budgets |
 | #486 Predict the Winner | Medium | Take numbers from either end and predict whether the first player wins |
