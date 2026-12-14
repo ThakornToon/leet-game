@@ -1,4 +1,4 @@
-import { problemCatalog } from "./catalog.js";
+import { problemCatalog } from "./catalog.js?v=328";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
 
 const gameLoaders = new Map([
@@ -20,7 +20,7 @@ const gameLoaders = new Map([
   [64, () => import("./games/grid-paths.js")],
   [74, () => import("./games/grid-measure.js")],
   [221, () => import("./games/grid-measure.js")],
-  [463, () => import("./games/grid-measure.js")],
+  [463, () => import("./games/island-perimeter.js?v=327")],
   [94, () => import("./games/tree-intro.js")],
   [102, () => import("./games/tree-intro.js")],
   [103, () => import("./games/tree-intro.js")],
@@ -75,8 +75,8 @@ const gameLoaders = new Map([
   [399, () => import("./games/evaluate-division.js")],
   [404, () => import("./games/sum-left-leaves.js?v=295")],
   [429, () => import("./games/tree-more.js")],
-  [450, () => import("./games/tree-more.js")],
-  [449, () => import("./games/serialize-bst.js")],
+  [450, () => import("./games/delete-node-bst.js?v=317")],
+  [449, () => import("./games/serialize-bst.js?v=316")],
   [513, () => import("./games/tree-analytics.js")],
   [515, () => import("./games/tree-analytics.js")],
   [530, () => import("./games/tree-analytics.js")],
@@ -98,7 +98,7 @@ const gameLoaders = new Map([
   [352, () => import("./games/state-structures-a.js")],
   [355, () => import("./games/state-structures-b.js")],
   [384, () => import("./games/state-structures-b.js")],
-  [460, () => import("./games/state-structures-b.js")],
+  [460, () => import("./games/lfu-cache.js?v=319")],
   [676, () => import("./games/state-structures-b.js")],
   [677, () => import("./games/state-structures-b.js")],
   [705, () => import("./games/state-structures-c.js")],
@@ -186,10 +186,10 @@ const gameLoaders = new Map([
   [1700, () => import("./games/simulation-next.js")],
   [2075, () => import("./games/simulation-next.js")],
   [212, () => import("./games/word-search-ii.js?v=226")],
-  [417, () => import("./games/graph-next.js")],
-  [433, () => import("./games/graph-next.js")],
-  [435, () => import("./games/graph-next.js")],
-  [452, () => import("./games/graph-next.js")],
+  [417, () => import("./games/pacific-atlantic-water-flow.js")],
+  [433, () => import("./games/minimum-genetic-mutation.js")],
+  [435, () => import("./games/non-overlapping-intervals.js")],
+  [452, () => import("./games/minimum-arrows.js?v=318")],
   [542, () => import("./games/graph-next.js")],
   [547, () => import("./games/graph-next.js")],
   [621, () => import("./games/graph-next.js")],
@@ -198,7 +198,7 @@ const gameLoaders = new Map([
   [2596, () => import("./games/graph-next.js")],
   [1237, () => import("./games/graph-next.js")],
   [292, () => import("./games/nim-game.js")],
-  [464, () => import("./games/advanced-dp-next.js?v=280")],
+  [464, () => import("./games/can-i-win.js?v=476")],
   [403, () => import("./games/frog-jump.js?v=287")],
   [1140, () => import("./games/advanced-dp-next.js?v=280")],
   [1406, () => import("./games/advanced-dp-next.js?v=280")],
@@ -253,7 +253,7 @@ const gameLoaders = new Map([
   [179, () => import("./games/largest-number.js?v=226")],
   [73, () => import("./games/set-matrix-zeroes.js")],
   [79, () => import("./games/word-search.js")],
-  [146, () => import("./games/lru-cache.js")],
+  [146, () => import("./games/lru-cache.js?v=325")],
   [278, () => import("./games/first-bad-version.js?v=276")],
   [529, () => import("./games/minesweeper.js")],
   [695, () => import("./games/max-area-of-island.js")],
@@ -286,7 +286,9 @@ if (!problem || !loadGame) {
 } else {
   document.title = `${problem.title} — LeetCode #${problem.number}`;
   document.querySelector("#problem-number").textContent = `#${problem.number}`;
-  document.querySelector("#page-title").textContent = problem.title;
+  const pageTitle = document.querySelector("#page-title");
+  pageTitle.classList.toggle("sdb-page-title", problem.number === 449);
+  pageTitle.textContent = problem.title;
   document.querySelector("#problem-description").textContent =
     language === "en" ? problem.descriptionEn : problem.description;
   const difficulty = document.querySelector("#problem-difficulty");
