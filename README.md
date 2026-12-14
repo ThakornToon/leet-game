@@ -30,6 +30,15 @@ use the shared runner. For example:
 If you use VS Code, you can also install the Live Server extension, then
 right-click `index.html` and select **Open with Live Server**.
 
+## Tests
+
+The pure Frog Jump step generator has a built-in Node test suite, including a
+100-board randomized comparison against an independent DFS:
+
+```sh
+node --test tests/frog-jump.test.mjs
+```
+
 ## Language
 
 Use the language selector in the top bar to switch between Thai and English.
@@ -138,9 +147,9 @@ Several games generate a new board, list, or sequence and expose a numeric limit
 | #384 Shuffle an Array | Medium | Watch Fisher–Yates swaps one step at a time with a randomized array |
 | #394 Decode String | Medium | Decode nested strings character by character with a visible stack and randomized inputs |
 | #399 Evaluate Division | Medium | Trace BFS one edge at a time, showing visited variables, queue ratios, and randomized graphs and queries |
-| #403 Frog Jump | Medium | Choose jump lengths according to the rules to cross the river |
-| #404 Sum of Left Leaves | Easy | Add values from left child leaves only |
-| #412 Fizz Buzz | Easy | Apply divisibility rules to the number sequence |
+| #403 Frog Jump | Medium | Watch BFS explore (stone, last-jump) states one candidate jump at a time, with a stone × k state table, randomized boards, and a guaranteed success path or failure |
+| #404 Sum of Left Leaves | Easy | Step-by-step DFS that marks the current node, path, left/right leaves, and running sum, with a randomized tree and adjustable node/value parameters |
+| #412 Fizz Buzz | Easy | Step through Fizz/Buzz/FizzBuzz divisibility checks with a random 5–40 range |
 | #415 Add Strings | Easy | Add decimal strings without integer conversion |
 | #416 Partition Equal Subset Sum | Medium | Divide the items into two teams with equal sums |
 | #417 Pacific Atlantic Water Flow | Medium | Trace water across an elevation map toward both oceans |
