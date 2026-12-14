@@ -1,6 +1,6 @@
 import { actionButton, clearFeedback, createGameShell, element, labelledInput, randomInteger, setStatus, settingsPanel, showFeedback, sidePanel, t } from "./shared.js";
 const problem=Number(new URLSearchParams(location.search).get("problem"));
-export function mount(root){if(problem===355)return mountTwitter(root);if(problem===384)return mountShuffle(root);if(problem===460)return mountLfu(root);if(problem===676)return mountMagic(root);return mountMapSum(root);}
+export function mount(root){if(problem===355)return mountTwitter(root);if(problem===384)return mountShuffle(root);if(problem===676)return mountMagic(root);return mountMapSum(root);}
 function mountTwitter(root){
   const MIN_USERS=2;
   const MAX_USERS=6;
@@ -509,13 +509,6 @@ function mountShuffle(root){
     render();
     setStatus(shell,t(`สุ่มอาร์เรย์ใหม่ ${length} ค่าแล้ว`,`Randomized a new array with ${length} values.`));
   }
-}
-function mountLfu(root){
-  const shell=createGameShell(root,{title:t("LFU Cache","LFU Cache"),description:t("เพิ่มค่าและเข้าถึง key เมื่อเต็มแล้วจะนำ key ที่มีความถี่ใช้น้อยที่สุดออก","Add values and access keys. When full, evict the least frequently used key.")});const capacity=3;let cache=new Map(),clock=0;const key=labelledInput(t("Key","Key"),{value:"a"});const value=labelledInput(t("Value","Value"),{value:"1"});const view=element("div","number-tiles");shell.board.append(key.label,value.label,view);shell.actions.append(actionButton(t("Put","Put"),put,"button-primary"),actionButton(t("Get","Get"),get,"button-outline"),actionButton(t("เริ่มใหม่","Reset"),()=>{cache=new Map();clock=0;render();},"button-secondary"));sidePanel(shell.sidebar,t("Frequency","Frequency"),t("ความถี่ต่ำสุดถูกนำออก","Lowest frequency is evicted"),t("ถ้าความถี่เท่ากัน ให้นำ key ที่ไม่ถูกใช้มานานที่สุดออก","When frequencies tie, evict the least recently used key."));
-  function render(){view.replaceChildren(...[...cache].map(([k,item])=>element("span","stat-chip",`${k}:${item.value} · f${item.freq}`)));}
-  function put(){const k=key.input.value.trim(),v=value.input.value;if(!k)return;if(cache.has(k)){const item=cache.get(k);item.value=v;item.freq++;item.time=clock++;}else{if(cache.size===capacity){const victim=[...cache].sort((a,b)=>a[1].freq-b[1].freq||a[1].time-b[1].time)[0][0];cache.delete(victim);setStatus(shell,t(`นำ ${victim} ออกจาก cache`,`Evicted ${victim}.`));}cache.set(k,{value:v,freq:1,time:clock++});}render();}
-  function get(){const k=key.input.value.trim();if(!cache.has(k)){setStatus(shell,t("ไม่พบ key นี้","Key not found."),"error");return;}const item=cache.get(k);item.freq++;item.time=clock++;setStatus(shell,t(`ค่า ${k} คือ ${item.value}`,`Value for ${k} is ${item.value}.`),"success");render();}
-  render();
 }
 function mountMagic(root){
   const shell=createGameShell(root,{title:t("Magic Dictionary","Implement Magic Dictionary"),description:t("ค้นหาคำที่ต่างจากคำในพจนานุกรมเพียงหนึ่งตัวอักษร","Search for a word differing from a dictionary word by exactly one character.")});const words=new Set(["hello","hallo","leetcode"]);const add=labelledInput(t("คำที่จะเพิ่ม","Word to add"));const query=labelledInput(t("คำค้น","Search word"));const list=element("div","number-tiles");shell.board.append(add.label,query.label,list);shell.actions.append(actionButton(t("เพิ่มคำ","Add word"),()=>{if(add.input.value.trim())words.add(add.input.value.trim());render();},"button-outline"),actionButton(t("ค้นหาแบบเปลี่ยนหนึ่งตัว","Search with one changed letter"),search,"button-primary"));sidePanel(shell.sidebar,t("ต่างหนึ่งตำแหน่ง","One position different"),t("ความยาวต้องเท่ากัน","Length must match"),t("นับจำนวนตำแหน่งที่ต่างกัน และต้องเท่ากับหนึ่งพอดี","Count differing positions; the total must be exactly one."));
