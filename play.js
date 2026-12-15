@@ -1,5 +1,6 @@
 import { problemCatalog } from "./catalog.js?v=354";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
+import { applyStickyActionBar } from "./games/sticky-actions.js?v=3";
 
 const gameLoaders = new Map([
   [2, () => import("./games/add-two-numbers.js")],
@@ -295,7 +296,11 @@ if (!problem || !loadGame) {
   difficulty.className = `difficulty-pill difficulty-${problem.difficulty.toLowerCase()}`;
   difficulty.textContent = getDifficultyLabel(problem.difficulty);
   loadGame()
-    .then(({ mount }) => mount(document.querySelector("#game-host")))
+    .then(({ mount }) => {
+      const host = document.querySelector("#game-host");
+      mount(host);
+      applyStickyActionBar(host, requestedNumber);
+    })
     .catch((error) => {
       console.error(`Failed to load game #${requestedNumber}.`, error);
       playError.hidden = false;
