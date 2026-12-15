@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 105 problems with IDs from 1 to 464.
+Work in progress: The problems I've check is 121 problems with IDs from 1 to 566.
 
 ## Run locally
 
@@ -29,13 +29,6 @@ use the shared runner. For example:
 If you use VS Code, you can also install the Live Server extension, then
 right-click `index.html` and select **Open with Live Server**.
 
-## Tests
-
-The pure Frog Jump, Pacific Atlantic, N-ary tree, genetic mutation,
-non-overlapping interval, BST serialization, BST deletion, balloon-arrow,
-Island Perimeter, Can I Win, and LRU/LFU cache walkthroughs have built-in Node test suites,
-including randomized comparisons against independent reference implementations:
-
 ## Language
 
 Use the language selector in the top bar to switch between Thai and English.
@@ -45,10 +38,6 @@ Your choice is saved in this browser.
 
 The interface uses Sarabun for Thai and English, with Thonburi/Tahoma fallbacks.
 Fonts are not loaded from an external network.
-
-## Randomization settings
-
-Several games generate a new board, list, or sequence and expose a numeric limit in their settings panel. The panel states the accepted range and treats the entered value as the upper bound for the generated values. Grid controls show the row and column ranges, or the square side length when the board is square. A few games update their limit when the board size changes.
 
 ## Game catalog
 
@@ -159,22 +148,22 @@ Several games generate a new board, list, or sequence and expose a numeric limit
 | #460 LFU Cache | Hard | Step through GET/PUT, frequency buckets, and LRU tie-breaking with randomized capacity and operations |
 | #463 Island Perimeter | Easy | Count +4 per land cell and subtract 2 per shared edge, with a randomized grid and step-by-step coastline |
 | #464 Can I Win | Medium | Test each starting number, show every reply and your winning response, and randomize number and target limits |
-| #473 Matchsticks to Square | Medium | Arrange the matchsticks into four equal sides |
-| #474 Ones and Zeroes | Medium | Choose strings within the available zero and one budgets |
-| #486 Predict the Winner | Medium | Take numbers from either end and predict whether the first player wins |
-| #494 Target Sum | Medium | Assign plus or minus signs to reach the target score |
-| #495 Teemo Attacking | Medium | Place poison intervals on a timeline and count their duration |
-| #498 Diagonal Traverse | Medium | Select cells in alternating diagonal order |
-| #513 Find Bottom Left Tree Value | Medium | Select the leftmost node on the deepest level |
-| #515 Find Largest Value in Each Tree Row | Medium | Select the maximum value on each level |
-| #518 Coin Change II | Medium | Choose coins to make the amount and count the combinations |
+| #473 Matchsticks to Square | Medium | Divide the total by four, then walk the backtracking placement step by step with a live recursion stack, with randomized stick counts, side lengths, and solvable/unsolvable modes |
+| #474 Ones and Zeroes | Medium | Pick the maximum number of binary strings within zero/one budgets, with a step-by-step 2D DP table and randomized ceilings |
+| #486 Predict the Winner | Medium | Two players take numbers from either end with optimal play; show the interval DP over i..j, the winning difference/scores, and randomized ceilings |
+| #494 Target Sum | Medium | Assign + or − to every number and count the ways to reach the target, with a step-by-step subset-sum counting DP and randomized ceilings |
+| #495 Teemo Attacking | Medium | Place poison intervals on a timeline and count the covered time, merging overlaps, with randomized parameters |
+| #498 Diagonal Traverse | Medium | Traverse matrix cells in alternating diagonal order, up and down, with randomized size and values |
+| #513 Find Bottom Left Tree Value | Medium | Walk BFS level by level with a queue, track the first node of the deepest level as the candidate, and randomize the tree size and value range |
+| #515 Find Largest Value in Each Tree Row | Medium | BFS walks each level, scans left to right, and records the row maximum; randomize tree size and value range |
+| #518 Coin Change II | Medium | Fill a 2D DP table row by row (unlimited coins), show the recurrence and answer; randomize coin count, amount, and max coin value |
 | #529 Minesweeper | Medium | Reveal cells and use neighboring mine counts |
-| #530 Minimum Absolute Difference in BST | Easy | Compare adjacent inorder values to find the minimum gap |
-| #538 Convert BST to Greater Tree | Medium | Accumulate values in descending order to update each node |
-| #542 01 Matrix | Medium | Calculate each cell's distance to the nearest zero |
-| #543 Diameter of Binary Tree | Easy | Find the longest node-to-node path in edges |
-| #547 Number of Provinces | Medium | Connect cities and count the reachable city groups |
-| #566 Reshape the Matrix | Easy | Move values into a new matrix shape without reordering |
+| #530 Minimum Absolute Difference in BST | Easy | Walk inorder step by step, compare adjacent values, and highlight the minimum pair; randomize node count and max value |
+| #538 Convert BST to Greater Tree | Medium | Walk reverse inorder, keep a running sum, update each node, and check the new root value (root plus greater values; final sum is all originals); randomize node count and max value |
+| #542 01 Matrix | Medium | BFS from every zero at once, expand layers, highlight frontier/new cells, and check the maximum distance; randomize rows/columns and zero count |
+| #543 Diameter of Binary Tree | Easy | Post-order DFS: height = 1 + max(child heights), candidate = L + R + 2, diameter = max candidate; highlight the current/path and best path; randomize 4–12 nodes and 30–99 max value; answer is edges |
+| #547 Number of Provinces | Medium | Explore cities with BFS step by step or use Auto, then count the connected groups (provinces); Auto submits the answer |
+| #566 Reshape the Matrix | Easy | Reshape row-major step by step or randomize the source/target sizes; mismatched cell counts return the original |
 | #572 Subtree of Another Tree | Easy | Compare candidate and main tree structures |
 | #576 Out of Boundary Paths | Medium | Move a piece on the grid within a limited number of steps |
 | #589 N-ary Tree Preorder Traversal | Easy | Select each parent before its child branches |
