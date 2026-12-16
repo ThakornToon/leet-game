@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 121 problems with IDs from 1 to 566.
+Work in progress: The problems I've check is 140 problems with IDs from 1 to 682.
 
 ## Run locally
 
@@ -164,7 +164,7 @@ Fonts are not loaded from an external network.
 | #543 Diameter of Binary Tree | Easy | Post-order DFS: height = 1 + max(child heights), candidate = L + R + 2, diameter = max candidate; highlight the current/path and best path; randomize 4–12 nodes and 30–99 max value; answer is edges |
 | #547 Number of Provinces | Medium | Explore cities with BFS step by step or use Auto, then count the connected groups (provinces); Auto submits the answer |
 | #566 Reshape the Matrix | Easy | Reshape row-major step by step or randomize the source/target sizes; mismatched cell counts return the original |
-| #572 Subtree of Another Tree | Easy | Compare candidate and main tree structures |
+| #572 Subtree of Another Tree | Easy | Step-by-step isSame at each main node, with randomized trees and match/near-miss/separate cases |
 | #576 Out of Boundary Paths | Medium | Move a piece on the grid within a limited number of steps |
 | #589 N-ary Tree Preorder Traversal | Easy | Select each parent before its child branches |
 | #590 N-ary Tree Postorder Traversal | Easy | Select child branches before their parent |
