@@ -85,20 +85,20 @@ export function mount(root) {
   shell.board.append(board);
 
   shell.actions.classList.add("matrix-actions");
-  const nextButton = actionButton(t("ถัดไป", "Next"), nextStep, "button-primary");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
   nextButton.title = t("ไปสู่ขั้นถัดไป", "Go to the next step");
-  const autoButton = actionButton(t("อัตโนมัติ", "Auto"), toggleAuto, "button-outline");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   autoButton.title = t("เล่นทีละขั้นอัตโนมัติ", "Play step by step automatically");
-  const randomButton = actionButton(t("สุ่ม", "Random"), newRound, "button-outline");
+  const randomButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), newRound, "button-outline");
   randomButton.title = t(
     "สุ่มแถว/คอลัมน์/จำนวน 0 แล้วสร้าง Matrix ใหม่",
     "Create a new matrix with random rows, columns, and zero count",
   );
-  const resultButton = actionButton(t("ผลลัพธ์", "Result"), showResult, "button-outline");
+  const resultButton = actionButton(t("ไปที่ผลลัพธ์", "Jump to result"), showResult, "button-outline");
   resultButton.title = t("กระโดดไปยังสถานะสรุป", "Jump to the finished matrix");
-  const restartButton = actionButton(t("ใหม่", "Restart"), restart, "button-outline");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   restartButton.title = t("เริ่มใหม่บน Matrix เดิม", "Restart the same matrix");
-  shell.actions.append(nextButton, autoButton, randomButton, resultButton, restartButton);
+  shell.actions.append(nextButton, autoButton, resultButton, restartButton, randomButton);
 
   const guide = sidePanel(
     shell.sidebar,
@@ -313,7 +313,7 @@ export function mount(root) {
       autoTimer = null;
     }
     auto = false;
-    autoButton.textContent = t("อัตโนมัติ", "Auto");
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function renderGrid(step) {
@@ -449,7 +449,7 @@ export function mount(root) {
       answer.message.textContent = "";
       delete answer.message.dataset.kind;
     }
-    autoButton.textContent = auto ? t("หยุดอัตโนมัติ", "Stop auto") : t("อัตโนมัติ", "Auto");
+    autoButton.textContent = auto ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
     setStatus(
       shell,
       done

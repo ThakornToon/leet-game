@@ -89,16 +89,16 @@ export function mount(root) {
 
   shell.board.append(layout, stepCard);
 
-  const prevButton = actionButton(t("ก่อนหน้า", "Previous"), () => go(-1), "button-outline");
-  const nextButton = actionButton(t("ถัดไป", "Next"), () => go(1), "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-outline");
+  const prevButton = actionButton(t("ขั้นก่อนหน้า", "Previous step"), () => go(-1), "button-outline");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), () => go(1), "button-primary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   const regenerateButton = actionButton(
-    t("สุ่มดันเจียนใหม่", "New random dungeon"),
+    t("สุ่มพารามิเตอร์", "Randomize parameters"),
     () => applyParameters(dungeon.length, dungeon[0].length, minValue, maxValue),
     "button-outline",
   );
-  const resetButton = actionButton(t("เริ่มใหม่", "Reset"), resetGame, "button-outline");
-  shell.actions.append(prevButton, nextButton, autoButton, regenerateButton, resetButton);
+  const resetButton = actionButton(t("เริ่มใหม่", "Restart"), resetGame, "button-outline");
+  shell.actions.append(prevButton, nextButton, autoButton, resetButton, regenerateButton);
 
   sidePanel(
     shell.sidebar,

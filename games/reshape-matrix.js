@@ -131,17 +131,16 @@ export function mount(root) {
   );
   settings.append(actionButton(t("ใช้ค่าและสร้างใหม่", "Apply and create new"), applySettings, "button-outline"));
 
-  nextButton = actionButton(t("ถัดไป", "Next step"), nextStep, "button-primary");
-  resetButton = actionButton(t("เริ่มใหม่", "Reset"), resetProgress, "button-secondary");
-  checkButton = actionButton(t("ตรวจคำตอบ", "Check answer"), checkAnswer, "button-outline");
+  nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
+  resetButton = actionButton(t("เริ่มใหม่", "Restart"), resetProgress, "button-outline");
+  checkButton = actionButton(t("ตรวจคำตอบ", "Check answer"), checkAnswer, "button-secondary");
   const randomizeButton = actionButton(
     t("สุ่มพารามิเตอร์", "Randomize parameters"),
     randomizeParameters,
-    "button-secondary",
+    "button-outline",
   );
   shell.actions.classList.add("reshape-actions");
   shell.actions.append(nextButton, checkButton, resetButton, randomizeButton);
-  board.prepend(shell.actions);
 
   newPuzzle(3, 4, 2, 6);
 }

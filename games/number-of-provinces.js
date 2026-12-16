@@ -158,20 +158,20 @@ export function mount(root) {
   settings.append(cityField.label, densityField, settingHint, applyButton);
   cityField.input.addEventListener("input", () => cityField.input.setCustomValidity(""));
 
-  const autoButton = actionButton(t("อัตโนมัติ", "Auto"), toggleAuto, "button-secondary");
-  const nextButton = actionButton(t("ถัดไป", "Next step"), nextStep, "button-primary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
   const nextProvinceButton = actionButton(
     t("เริ่มจังหวัดถัดไป", "Start next province"),
     startNextProvince,
-    "button-secondary",
+    "button-outline",
   );
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), resetProgress, "button-outline");
   const randomButton = actionButton(
     t("สุ่มพารามิเตอร์", "Randomize parameters"),
     randomizeParameters,
-    "button-secondary",
+    "button-outline",
   );
-  shell.actions.append(autoButton, nextButton, nextProvinceButton, restartButton, randomButton);
+  shell.actions.append(nextButton, autoButton, nextProvinceButton, restartButton, randomButton);
 
   newPuzzle();
 
@@ -314,7 +314,7 @@ export function mount(root) {
       window.clearTimeout(autoTimer);
       autoTimer = null;
     }
-    autoButton.textContent = t("อัตโนมัติ", "Auto");
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function toggleAuto() {
@@ -374,7 +374,7 @@ export function mount(root) {
       window.clearTimeout(autoTimer);
       autoTimer = null;
     }
-    autoButton.textContent = t("อัตโนมัติ", "Auto");
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto play");
     answerField.input.value = String(totalProvinces);
     answerField.input.dispatchEvent(new Event("input", { bubbles: true }));
     checkAnswer();

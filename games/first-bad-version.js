@@ -61,14 +61,12 @@ export function mount(root) {
   const log = element("ol", "fbv-log");
   log.setAttribute("aria-label", t("ลำดับขั้น", "Step log"));
 
-  const nextButton = actionButton(t("ถัดไป", "Next step"), nextStep, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Play auto"), toggleAuto, "button-secondary");
-  const randomizeButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomizeParameters, "button-secondary");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
-  const actionsRow = element("div", "game-actions fbv-actions");
-  actionsRow.append(nextButton, autoButton, randomizeButton, restartButton);
-  shell.actions.remove();
-  shell.board.append(stepCard, actionsRow, stripCard, rangeHost, log);
+  const randomizeButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomizeParameters, "button-outline");
+  shell.actions.append(nextButton, autoButton, restartButton, randomizeButton);
+  shell.board.append(stepCard, stripCard, rangeHost, log);
 
   const idea = sidePanel(
     shell.sidebar,
@@ -166,8 +164,8 @@ export function mount(root) {
     nextButton.disabled = stepIndex === steps.length - 1;
     nextButton.textContent = stepIndex === steps.length - 1
       ? t("อยู่ที่ขั้นสุดท้าย", "At the last step")
-      : t("ถัดไป", "Next step");
-    autoButton.textContent = autoPlaying ? t("พัก", "Pause") : t("เล่นอัตโนมัติ", "Play auto");
+      : t("ขั้นถัดไป", "Next step");
+    autoButton.textContent = autoPlaying ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
 
     scrollToStep(step);
   }
