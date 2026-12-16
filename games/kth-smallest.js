@@ -98,11 +98,11 @@ export function mount(root) {
 
   shell.board.append(stepCard, treeCard, grid, log);
 
-  const nextButton = actionButton(t("ถัดไป", "Next step"), nextStep, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Play auto"), toggleAuto, "button-secondary");
-  const newParamsButton = actionButton(t("พารามิเตอร์ใหม่", "New parameters"), newRound, "button-secondary");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
+  const newParamsButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), newRound, "button-outline");
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
-  shell.actions.append(nextButton, autoButton, newParamsButton, restartButton);
+  shell.actions.append(nextButton, autoButton, restartButton, newParamsButton);
 
   const idea = sidePanel(
     shell.sidebar,

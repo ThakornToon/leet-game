@@ -126,24 +126,24 @@ export function mount(root) {
   shell.board.append(treeCaption, compare, stepCard, problemCard, pairCard, stats, legend, log);
   shell.main.insertBefore(shell.actions, shell.board);
 
-  const nextButton = actionButton(t("ถัดไป", "Next"), nextStep, "button-primary");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
   nextButton.title = t("ไปสู่ขั้นถัดไป", "Go to the next step");
-  const autoButton = actionButton(t("อัตโนมัติ", "Auto"), toggleAuto, "button-outline");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   autoButton.title = t("เล่นทีละขั้นอัตโนมัติ", "Play step by step automatically");
-  const randomizeButton = actionButton(t("สุ่ม", "Random"), randomizeParameters, "button-outline");
+  const randomizeButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomizeParameters, "button-outline");
   randomizeButton.title = t(
     "สุ่มจำนวนโหนด/ค่าสูงสุดแล้วสร้างต้นไม้ใหม่",
     "Build a new tree with random node count and max value",
   );
-  const resultButton = actionButton(t("ผลลัพธ์", "Result"), showResult, "button-outline");
+  const resultButton = actionButton(t("ไปที่ผลลัพธ์", "Jump to result"), showResult, "button-outline");
   resultButton.title = t(
     "กระโดดไปยังสถานะสรุปพร้อมต้นไม้ Greater Tree ฉบับเต็ม",
     "Jump to the finished Greater Tree",
   );
-  const restartButton = actionButton(t("ใหม่", "Restart"), restart, "button-outline");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   restartButton.title = t("เริ่มใหม่บนต้นไม้เดิม", "Restart the same tree");
   shell.actions.classList.add("conv-actions");
-  shell.actions.append(nextButton, autoButton, randomizeButton, resultButton, restartButton);
+  shell.actions.append(nextButton, autoButton, resultButton, restartButton, randomizeButton);
 
   const answer = answerPanel(shell, {
     title: t("ตรวจคำตอบ", "Check answer"),
@@ -389,7 +389,7 @@ export function mount(root) {
       clearInterval(autoTimer);
       autoTimer = null;
     }
-    autoButton.textContent = t("อัตโนมัติ", "Auto");
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function nodePositionText(node) {

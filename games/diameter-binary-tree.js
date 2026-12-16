@@ -139,20 +139,20 @@ export function mount(root) {
   shell.board.append(problemCard, treePanel, stepCard, orderPanel, legend);
   shell.main.insertBefore(shell.actions, shell.board);
   shell.actions.classList.add("dt-actions");
-  const nextButton = actionButton(t("ถัดไป", "Next"), nextStep, "button-primary");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
   nextButton.title = t("ไปสู่ขั้นถัดไป", "Go to the next step");
-  const autoButton = actionButton(t("อัตโนมัติ", "Auto"), toggleAuto, "button-outline");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   autoButton.title = t("เล่นทีละขั้นอัตโนมัติ", "Play step by step automatically");
-  const randomButton = actionButton(t("สุ่ม", "Random"), randomizeParameters, "button-outline");
+  const randomButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomizeParameters, "button-outline");
   randomButton.title = t(
     "สุ่มจำนวนโหนด/ค่าสูงสุดแล้วสร้างต้นไม้ใหม่",
     "Create a new tree with random node count and max value",
   );
-  const resultButton = actionButton(t("ผลลัพธ์", "Result"), showResult, "button-outline");
+  const resultButton = actionButton(t("ไปที่ผลลัพธ์", "Jump to result"), showResult, "button-outline");
   resultButton.title = t("กระโดดไปยังสถานะสรุป", "Jump to the finished tree");
-  const restartButton = actionButton(t("ใหม่", "Restart"), restart, "button-outline");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   restartButton.title = t("เริ่มใหม่บนต้นไม้เดิม", "Restart the same tree");
-  shell.actions.append(nextButton, autoButton, randomButton, resultButton, restartButton);
+  shell.actions.append(nextButton, autoButton, resultButton, restartButton, randomButton);
 
   const answer = answerPanel(shell, {
     title: t("ตรวจคำตอบ", "Check answer"),
@@ -345,7 +345,7 @@ export function mount(root) {
       autoTimer = null;
     }
     auto = false;
-    autoButton.textContent = t("อัตโนมัติ", "Auto");
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function buildTreeGeometry(view) {
@@ -664,7 +664,7 @@ export function mount(root) {
     nextButton.disabled = done;
     autoButton.disabled = done;
     resultButton.disabled = done;
-    autoButton.textContent = auto ? t("หยุดอัตโนมัติ", "Stop auto") : t("อัตโนมัติ", "Auto");
+    autoButton.textContent = auto ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function scheduleRender() {
