@@ -8,16 +8,23 @@ const TOP_STICKY = new Set([
 const BOTTOM_FIXED = new Set([295, 297, 300, 309, 322, 355, 378, 739]);
 
 export function applyStickyActionBar(host, problemNumber) {
-  if (!TOP_STICKY.has(problemNumber) && !BOTTOM_FIXED.has(problemNumber)) return;
-
   const main = host.querySelector(".game-panel");
   const board = host.querySelector(".module-board");
   const actions = host.querySelector(".game-actions");
-  if (!main || !board || !actions || actions.dataset.stickyApplied === "true") return;
+  if (
+    !main ||
+    !board ||
+    !actions ||
+    actions.children.length === 0 ||
+    actions.dataset.stickyApplied === "true"
+  ) {
+    return;
+  }
 
   actions.dataset.stickyApplied = "true";
 
-  if (BOTTOM_FIXED.has(problemNumber)) {
+  const hasBoardInput = Boolean(board.querySelector("input, textarea, select"));
+  if (BOTTOM_FIXED.has(problemNumber) || (!TOP_STICKY.has(problemNumber) && hasBoardInput)) {
     actions.classList.add("game-actions--sticky-bottom-fixed");
     main.classList.add("has-fixed-bottom-actions");
     const syncHeight = () => {
