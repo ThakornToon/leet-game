@@ -1,4 +1,5 @@
-import { actionButton, clearFeedback, createGameShell, element, labelledInput, randomInteger, setStatus, settingsPanel, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, comparePanel, createGameShell, element, labelledInput, randomInteger, setStatus, settingsPanel, showFeedback, sidePanel, t } from "./shared.js";
+import { MAX_OPERATIONS, MAX_VALUE, MIN_OPERATIONS, MIN_VALUE, buildMapWalkSteps, randomizeMapSum } from "./map-sum-pairs-core.js?v=387";
 const problem=Number(new URLSearchParams(location.search).get("problem"));
 export function mount(root){if(problem===355)return mountTwitter(root);if(problem===384)return mountShuffle(root);if(problem===676)return mountMagic(root);return mountMapSum(root);}
 function mountTwitter(root){
@@ -516,10 +517,908 @@ function mountMagic(root){
   function search(){const q=query.input.value.trim();const found=[...words].some(word=>word.length===q.length&&[...word].filter((ch,i)=>ch!==q[i]).length===1);setStatus(shell,found?t("พบคำที่ต่างหนึ่งตัว","Found a one-letter match."):t("ไม่พบคำที่ต่างเพียงหนึ่งตัว","No word differs by exactly one letter."),found?"success":"error");if(found)showFeedback(shell,"success",t("ต่างกันหนึ่งตำแหน่งพอดี","Exactly one position differs."));}
   render();
 }
-function mountMapSum(root){
-  const shell=createGameShell(root,{title:t("Map Sum Pairs","Map Sum Pairs"),description:t("เพิ่มหรือแทนค่าของคำ แล้วหาผลรวมค่าของคำที่มี prefix เดียวกัน","Insert or update word values, then sum values sharing a prefix.")});const map=new Map([["apple",3],["app",2]]);const word=labelledInput(t("Word","Word"),{value:"apple"});const value=labelledInput(t("Value","Value"),{type:"number",value:3});const prefix=labelledInput(t("Prefix to sum","Prefix to sum"),{value:"ap"});const list=element("div","number-tiles");shell.board.append(word.label,value.label,prefix.label,list);shell.actions.append(actionButton(t("บันทึกคำ","Insert word"),insert,"button-outline"),actionButton(t("รวม prefix","Sum prefix"),sum,"button-primary"));sidePanel(shell.sidebar,t("คำนำหน้า","Prefix"),t("รวมทุกคำที่ขึ้นต้นเหมือนกัน","Sum words with the same start"),t("การเพิ่มคำเดิมอีกครั้งจะแทนค่าก่อนหน้า ไม่ได้นำมาบวกเพิ่ม","Inserting the same word again replaces its previous value rather than adding to it."));
-  function render(){list.replaceChildren(...[...map].map(([k,v])=>element("span","stat-chip",`${k}: ${v}`)));}
-  function insert(){const k=word.input.value.trim(),v=Number(value.input.value);if(k&&Number.isFinite(v)){map.set(k,v);render();setStatus(shell,t("บันทึกค่าแล้ว","Value stored."));}}
-  function sum(){const p=prefix.input.value;const total=[...map].filter(([k])=>k.startsWith(p)).reduce((s,[,v])=>s+v,0);setStatus(shell,t(`ผลรวม ${p} = ${total}`,`Sum for ${p} = ${total}.`),"success");showFeedback(shell,"success",String(total));}
+function labelledSelect(labelText, options, value) {
+  const label = element("label", "module-field", labelText);
+  const select = document.createElement("select");
+  select.className = "module-select";
+  for (const [optionValue, optionText] of options) {
+    const option = document.createElement("option");
+    option.value = optionValue;
+    option.textContent = optionText;
+    select.append(option);
+  }
+  select.value = value;
+  label.append(select);
+  return { label, input: select };
+}
+
+function mountMapSum(root) {
+  const shell = createGameShell(root, {
+    title: t("Map Sum Pairs", "Map Sum Pairs"),
+    description: t(
+      "เพิ่มหรือแทนค่าของคำ แล้วรวมค่าของคำทั้งหมดที่ขึ้นต้นด้วย prefix ที่กำหนด — trie โตตามการ insert และ sum วิ่งบนต้นไม้ทีละตัวอักษร",
+      "Add or update word values, then sum the values of all words that start with a prefix. The trie grows on inserts and sum walks it character by character.",
+    ),
+  });
+  const sidebar = shell.sidebar;
+
+  let operationLimit = 7;
+  let valueLimit = 9;
+  let speed = 700;
+  let operations = randomizeMapSum({ operationLimit, valueLimit });
+  let steps = buildMapWalkSteps(operations);
+  let stepIndex = 0;
+  let hasStarted = false;
+  let autoTimer = null;
+
+  const stats = element("div", "map-sum-stats");
+  const stepNumberStat = makeStat(
+    stats,
+    t("ขั้นปัจจุบัน", "Current step"),
+    element("strong", "map-sum-stat-value", "1"),
+  );
+  const trieStat = makeStat(
+    stats,
+    t("โหนดใน trie", "Trie nodes"),
+    element("strong", "map-sum-stat-value", "1"),
+  );
+  const resultsStat = makeStat(
+    stats,
+    t("ผลรวมที่คำนวณ", "Sums computed"),
+    element("strong", "map-sum-stat-value", "0"),
+  );
+
+  const stepCard = element("article", "obp-step-card map-sum-step-card");
+  const stepKicker = element("p", "obp-step-kicker");
+  const stepTitle = element("h3", "");
+  const stepBody = element("p", "obp-step-body");
+  const stepMath = element("p", "obp-step-math");
+  stepCard.append(stepKicker, stepTitle, stepBody, stepMath);
+
+  const triePanel = element("section", "map-sum-panel map-sum-trie-panel");
+  const trieHeading = element("div", "map-sum-panel-heading");
+  const trieTitle = element("h3", "", t("โครงสร้าง trie", "Trie structure"));
+  const trieCount = element("span", "map-sum-count", "");
+  trieHeading.append(trieTitle, trieCount);
+  const trieHint = element(
+    "p",
+    "map-sum-panel-hint",
+    t(
+      "โครงสร้างเต็มของโจทย์ถูกแสดงไว้เลยนะ โหนดที่สร้างแล้วจะสว่างและแสดง prefix_sum ส่วนโหนดที่ยังไม่สร้างจะองุ่นและแสดง —",
+      "The full trie for this scenario is shown right away. Created nodes are lit and show their prefix_sum; nodes that do not exist yet stay dimmed and show —.",
+    ),
+  );
+  const trieHost = element("div", "map-sum-trie");
+  trieHost.setAttribute("role", "img");
+  trieHost.setAttribute(
+    "aria-label",
+    t("โครงสร้าง trie ที่สร้างแล้ว พร้อมโหนดที่ยังไม่สร้าง", "Trie with created and not-yet-created nodes"),
+  );
+  triePanel.append(trieHeading, trieHint, trieHost);
+
+  const valuesPanel = element("section", "map-sum-panel map-sum-values-panel");
+  const valuesHeading = element("div", "map-sum-panel-heading");
+  const valuesTitle = element("h3", "", t("ค่าใน Map (mp)", "Word values (mp)"));
+  const valuesCount = element("span", "map-sum-count", "");
+  valuesHeading.append(valuesTitle, valuesCount);
+  const valuesHint = element(
+    "p",
+    "map-sum-panel-hint",
+    t(
+      "ค่าปัจจุบันต่อ key ใช้คำนวณ delta เมื่อแทนค่าเดิม",
+      "Current value per key, used to calculate the insert delta.",
+    ),
+  );
+  const valuesList = element("div", "map-sum-values");
+  valuesList.setAttribute("role", "list");
+  valuesPanel.append(valuesHeading, valuesHint, valuesList);
+
+  const resultsPanel = element("section", "map-sum-panel");
+  const resultsHeading = element("div", "map-sum-panel-heading");
+  const resultsTitle = element("h3", "", t("ผลรวมที่คำนวณแล้ว", "Sums computed so far"));
+  const resultsCount = element("span", "map-sum-count", "");
+  resultsHeading.append(resultsTitle, resultsCount);
+  const resultsHint = element(
+    "p",
+    "map-sum-panel-hint",
+    t(
+      "เฉพาะคำสั่ง sum ที่จบแล้วจึงจะแสดง",
+      "Only completed sum operations appear here.",
+    ),
+  );
+  const resultsList = element("div", "map-sum-results");
+  resultsPanel.append(resultsHeading, resultsHint, resultsList);
+
+  const operationsPanel = element("section", "map-sum-operations-panel");
+  const operationsHeading = element("div", "map-sum-panel-heading");
+  const operationsTitle = element("h3", "", t("ลำดับคำสั่ง", "Operation sequence"));
+  operationsHeading.append(operationsTitle);
+  const operationsHint = element(
+    "p",
+    "map-sum-panel-hint",
+    t(
+      "กดคำสั่งเพื่อกระโดดไปยังจุดนั้น · กด 'เล่นอัตโนมัติ' เพื่อเริ่มเดินขั้น",
+      "Select an operation to jump to it. Press Auto play to run the steps.",
+    ),
+  );
+  const operationList = element("div", "map-sum-operation-list");
+
+  shell.board.append(triePanel, stats, stepCard, valuesPanel, resultsPanel, operationsPanel);
+  operationsPanel.append(operationsHeading, operationsHint, operationList);
+
+  const previousButton = actionButton(
+    t("ขั้นก่อนหน้า", "Previous step"),
+    () => {
+      stopAuto();
+      if (stepIndex > 0) {
+        stepIndex -= 1;
+        render();
+      }
+    },
+    "button-outline",
+  );
+  const nextButton = actionButton(
+    t("ขั้นถัดไป", "Next step"),
+    () => {
+      stopAuto();
+      if (stepIndex < steps.length - 1) {
+        stepIndex += 1;
+        render();
+      }
+    },
+    "button-primary",
+  );
+  const playButton = actionButton(
+    t("เล่นอัตโนมัติ", "Auto play"),
+    toggleAuto,
+    "button-secondary",
+  );
+  const restartButton = actionButton(
+    t("เริ่มใหม่", "Restart"),
+    () => {
+      stopAuto();
+      stepIndex = 0;
+      hasStarted = false;
+      render();
+    },
+    "button-outline",
+  );
+  const randomButton = actionButton(
+    t("สุ่มสถานการณ์ใหม่", "New scenario"),
+    () => {
+      stopAuto();
+      operations = randomizeMapSum({ operationLimit, valueLimit });
+      steps = buildMapWalkSteps(operations);
+      stepIndex = 0;
+      hasStarted = false;
+      render();
+    },
+    "button-outline",
+  );
+
+  shell.actions.append(previousButton, nextButton, playButton, restartButton, randomButton);
+
+  const operationsField = labelledInput(
+    t(`คำสั่งสูงสุด (${MIN_OPERATIONS}–${MAX_OPERATIONS})`, `Maximum commands (${MIN_OPERATIONS}–${MAX_OPERATIONS})`),
+    { type: "number", value: operationLimit, min: MIN_OPERATIONS, max: MAX_OPERATIONS, step: 1 },
+  );
+  const valueField = labelledInput(
+    t(`ค่าสูงสุดต่อคำ (${MIN_VALUE}–${MAX_VALUE})`, `Maximum value per word (${MIN_VALUE}–${MAX_VALUE})`),
+    { type: "number", value: valueLimit, min: MIN_VALUE, max: MAX_VALUE, step: 1 },
+  );
+  const speedField = labelledSelect(
+    t("ความเร็วการเล่น", "Playback speed"),
+    [
+      [1100, t("ช้า", "Slow")],
+      [700, t("ปกติ", "Normal")],
+      [400, t("เร็ว", "Fast")],
+    ],
+    String(speed),
+  );
+  const settingsHint = element(
+    "p",
+    "module-side-description setting-range",
+    t(
+      "ใส่ขอบเขตบนก่อนแล้วกดปุ่มใช้ค่า ค่าที่เลือกจะเป็นเพดานบนของจำนวนคำสั่งและค่าของคำ",
+      "Enter upper bounds, then apply. These are the maximum operation count and word value.",
+    ),
+  );
+  const applyButton = actionButton(
+    t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"),
+    () => {
+      const nextOperationLimit = operationsField.input.valueAsNumber;
+      const nextValueLimit = valueField.input.valueAsNumber;
+      const validOperations =
+        Number.isInteger(nextOperationLimit) &&
+        nextOperationLimit >= MIN_OPERATIONS &&
+        nextOperationLimit <= MAX_OPERATIONS;
+      const validValues =
+        Number.isInteger(nextValueLimit) &&
+        nextValueLimit >= MIN_VALUE &&
+        nextValueLimit <= MAX_VALUE;
+      operationsField.input.setCustomValidity(
+        validOperations
+          ? ""
+          : t(`ใส่จำนวนเต็มตั้งแต่ ${MIN_OPERATIONS} ถึง ${MAX_OPERATIONS}`, `Enter a whole number from ${MIN_OPERATIONS} to ${MAX_OPERATIONS}.`),
+      );
+      valueField.input.setCustomValidity(
+        validValues
+          ? ""
+          : t(`ใส่จำนวนเต็มตั้งแต่ ${MIN_VALUE} ถึง ${MAX_VALUE}`, `Enter a whole number from ${MIN_VALUE} to ${MAX_VALUE}.`),
+      );
+      if (!operationsField.input.reportValidity() || !valueField.input.reportValidity()) return;
+
+      stopAuto();
+      operationLimit = nextOperationLimit;
+      valueLimit = nextValueLimit;
+      speed = Number(speedField.input.value);
+      operations = randomizeMapSum({ operationLimit, valueLimit });
+      steps = buildMapWalkSteps(operations);
+      stepIndex = 0;
+      hasStarted = false;
+      render();
+      setStatus(
+        shell,
+        t("ใช้ขอบเขตใหม่และสร้างโจทย์","Applied the new bounds and generated a new problem."),
+      );
+    },
+    "button-outline",
+  );
+  operationsField.input.addEventListener("input", () => operationsField.input.setCustomValidity(""));
+  valueField.input.addEventListener("input", () => valueField.input.setCustomValidity(""));
+  speedField.input.addEventListener("change", () => {
+    speed = Number(speedField.input.value);
+    if (autoTimer !== null) {
+      stopAuto();
+      startAuto();
+    }
+  });
+
+  const settings = settingsPanel(
+    sidebar,
+    t("ตั้งค่าการสุ่ม", "Randomization"),
+    t("กำหนดรูปโจทย์", "Choose a problem setup"),
+  );
+  settings.append(operationsField.label, valueField.label, speedField.label, settingsHint, applyButton);
+
+  sidePanel(
+    sidebar,
+    t("วิธีเล่น", "How to play"),
+    t("Map Sum Pairs", "Map Sum Pairs"),
+    t(
+      "insert(word, value) สร้างหรืออัปเดตเส้นทางแล้วเพิ่ม delta ให้ prefix_sum ทุกโหนดบนเส้นทาง และ sum(prefix) เดินตาม prefix แล้วอ่าน prefix_sum ที่โหนดปลายทาง หน้านี้ให้กดเล่นเองและหยุดชั่วคราวด้วยปุ่มด้านล่าง",
+      "insert creates or updates the path and adds delta to prefix_sum on every node; sum walks the prefix and reads prefix_sum at the final node. You start the walkthrough with the play button and can pause it.",
+    ),
+  );
+  comparePanel(
+    sidebar,
+    t("วิธีทดแทน", "Alternative"),
+    t("ออกแบบด้วย trie", "Design with a trie"),
+    t(
+      "วิธีสแกน Map ง่ายแต่ sum ต้องสแกนทุกคำ ส่วน trie อ่านผลรวมจาก prefix_sum ที่อยู่ในโหนดได้ทันที",
+      "Scanning the Map is simple, but every sum scans all words; a trie reads the result from prefix_sum at the final node.",
+    ),
+    [
+      [
+        t("สแกน Map", "scan a Map"),
+        t("insert O(1) avg · sum O(N)", "insert O(1) avg · sum O(N)"),
+        t("ทุก sum สแกนทุกคำ", "Every sum scans all words."),
+      ],
+      [
+        t("trie", "trie"),
+        t("insert O(L) · sum O(L)", "insert O(L) · sum O(L)"),
+        t("อัปเดตทุกโหนดบนเส้นทางและใช้พื้นที่ตามตัวอักษร", "Updates every node on the path and uses space per character."),
+      ],
+    ],
+  );
+
+  function makeStat(host, labelText, valueElement) {
+    const card = element("div", "map-sum-stat");
+    const label = element("span", "map-sum-stat-label", labelText);
+    card.append(label, valueElement);
+    host.append(card);
+    return valueElement;
+  }
+
+  function fullTrie() {
+    return steps[steps.length - 1].trie;
+  }
+
+  function collectNodes(root) {
+    const nodes = [];
+    (function walk(node, depth, parent) {
+      node.depth = depth;
+      node.parent = parent;
+      nodes.push(node);
+      node.children.forEach((child) => walk(child, depth + 1, node));
+    })(root, 0, null);
+    return nodes;
+  }
+
+  function cloneTrie(node) {
+    return {
+      prefix: node.prefix,
+      prefixSum: node.prefixSum,
+      terminal: node.terminal,
+      word: node.word,
+      children: node.children.map(cloneTrie),
+    };
+  }
+
+  function assignLeaves(root) {
+    let leaf = 0;
+    (function assign(node) {
+      if (node.children.length === 0) {
+        node.leaf = leaf;
+        node.leafCount = 1;
+        leaf += 1;
+      } else {
+        node.children.forEach(assign);
+        node.leafCount = node.children.reduce((sum, child) => sum + child.leafCount, 0);
+        node.leaf = node.children[0].leaf;
+      }
+    })(root);
+    return leaf;
+  }
+
+  function renderTrie(host, step, fullRoot) {
+    const root = cloneTrie(fullRoot);
+    const nodes = collectNodes(root);
+    const leafCount = assignLeaves(root);
+
+    const currentByPrefix = new Map();
+    (function markCurrent(node) {
+      currentByPrefix.set(node.prefix, node);
+      node.children.forEach(markCurrent);
+    })(step.trie);
+
+    const pathPrefixes = new Set((step.path || []).map((node) => node.prefix));
+    const currentPrefix = step.prefixSoFar || "";
+    let phantom = null;
+    if (step.kind === "sum-done" && step.missingAt !== -1 && step.path.length > 0) {
+      const lastPrefix = step.path[step.path.length - 1].prefix;
+      const lastNode = nodes.find((node) => node.prefix === lastPrefix);
+      if (lastNode) {
+        phantom = {
+          prefix: `${lastPrefix}${step.prefix[step.missingAt]}`,
+          char: step.prefix[step.missingAt],
+          depth: lastNode.depth + 1,
+          parent: lastNode,
+          missing: true,
+        };
+      }
+    }
+
+    const layoutLeaves = leafCount + (phantom ? 1 : 0);
+    const width = Math.max(320, Math.floor(host.clientWidth) - 2);
+    const spacing = width / Math.max(1, layoutLeaves);
+    const nodeSize = Math.max(26, Math.min(44, spacing * 0.64));
+    const rootSize = nodeSize * 1.4;
+    const rowHeight = nodeSize + 26;
+    const maxDepth = nodes.reduce((max, node) => Math.max(max, node.depth), 0);
+    const viewHeight =
+      14 + (maxDepth + 1 + (phantom ? 1 : 0)) * rowHeight + 12;
+
+    host.style.height = `${viewHeight}px`;
+    host.replaceChildren();
+
+    const positions = new Map();
+    nodes.forEach((node) => {
+      const size = node.prefix === "" ? rootSize : nodeSize;
+      const centerLeaf = node.leaf + (node.leafCount - 1) / 2;
+      positions.set(node.prefix, {
+        px: (centerLeaf + 0.5) * spacing,
+        py: 14 + node.depth * rowHeight,
+        size,
+      });
+    });
+    if (phantom) {
+      positions.set(phantom.prefix, {
+        px: (leafCount + 0.5) * spacing,
+        py: 14 + phantom.depth * rowHeight,
+        size: nodeSize,
+      });
+    }
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "ms-trie-edges");
+    svg.setAttribute("viewBox", `0 0 ${width} ${viewHeight}`);
+    svg.setAttribute("width", String(width));
+    svg.setAttribute("height", String(viewHeight));
+    svg.style.width = `${width}px`;
+    svg.style.height = `${viewHeight}px`;
+
+    nodes.forEach((node) => {
+      if (!node.parent) return;
+      const start = positions.get(node.parent.prefix);
+      const end = positions.get(node.prefix);
+      if (!start || !end) return;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      const classes = ["ms-trie-edge"];
+      if (pathPrefixes.has(node.prefix) && pathPrefixes.has(node.parent.prefix)) {
+        classes.push("is-path-edge");
+      }
+      line.setAttribute("class", classes.join(" "));
+      line.setAttribute("x1", String(start.px));
+      line.setAttribute("y1", String(start.py + start.size / 2));
+      line.setAttribute("x2", String(end.px));
+      line.setAttribute("y2", String(end.py));
+      svg.append(line);
+    });
+
+    if (phantom) {
+      const start = positions.get(phantom.parent.prefix);
+      const end = positions.get(phantom.prefix);
+      if (start && end) {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("class", "ms-trie-edge is-missing-edge");
+        line.setAttribute("x1", String(start.px));
+        line.setAttribute("y1", String(start.py + start.size / 2));
+        line.setAttribute("x2", String(end.px));
+        line.setAttribute("y2", String(end.py));
+        svg.append(line);
+      }
+    }
+
+    host.append(svg);
+
+    nodes.forEach((node) => {
+      const pos = positions.get(node.prefix);
+      if (!pos) return;
+      const current = currentByPrefix.get(node.prefix) || null;
+      const isCreated = current !== null;
+      const isCurrent = currentPrefix !== "" && node.prefix === currentPrefix;
+      const isNew = step.kind === "insert-char" && step.created && node.prefix === step.prefixSoFar;
+      const isUpdated =
+        step.kind === "insert-char" &&
+        !step.created &&
+        step.before !== step.after &&
+        node.prefix === step.prefixSoFar;
+      const isResult = step.kind === "sum-done" && step.missingAt === -1 && node.prefix === step.prefix;
+
+      const chip = element("div", "ms-trie-node");
+      chip.style.width = `${pos.size}px`;
+      chip.style.height = `${node.prefix === "" ? pos.size * 0.78 : pos.size}px`;
+      chip.style.left = `${pos.px - pos.size / 2}px`;
+      chip.style.top = `${pos.py}px`;
+      chip.style.setProperty("--ms-node-size", `${pos.size}px`);
+
+      const classes = ["ms-trie-node"];
+      if (node.prefix === "") classes.push("is-root");
+      if (!isCreated) classes.push("is-future");
+      if (pathPrefixes.has(node.prefix)) classes.push("is-path");
+      if (isCurrent) classes.push("is-current");
+      if (isNew) classes.push("is-new");
+      if (isUpdated) classes.push("is-updated");
+      if (isResult) classes.push("is-result");
+      if (current && current.terminal) classes.push("is-end");
+      chip.className = classes.join(" ");
+
+      const char = element(
+        "span",
+        "ms-trie-char",
+        node.prefix === "" ? "root" : node.prefix.slice(-1),
+      );
+      const sum = element("span", "ms-trie-sum", isCreated ? String(current.prefixSum) : "—");
+      chip.append(char, sum);
+      if (current && current.terminal) chip.append(element("span", "ms-trie-check", "✓"));
+
+      const description = isCreated
+        ? t(
+            `โหนด "${node.prefix || "root"}" prefix_sum ${current.prefixSum}${current.terminal ? ` คำ "${current.word}"` : ""}`,
+            `Node "${node.prefix || "root"}" prefix_sum ${current.prefixSum}${current.terminal ? `, word "${current.word}"` : ""}`,
+          )
+        : t(
+            `โหนด "${node.prefix || "root"}" ยังไม่สร้าง (อยู่ในโครงสร้างเต็ม)`,
+            `Node "${node.prefix || "root"}": not created yet (shown in the full trie)`,
+          );
+      chip.setAttribute("role", "img");
+      chip.setAttribute("aria-label", description);
+      chip.title = description;
+      host.append(chip);
+    });
+
+    if (phantom) {
+      const pos = positions.get(phantom.prefix);
+      if (pos) {
+        const chip = element("div", "ms-trie-node is-missing");
+        chip.style.width = `${pos.size}px`;
+        chip.style.height = `${pos.size}px`;
+        chip.style.left = `${pos.px - pos.size / 2}px`;
+        chip.style.top = `${pos.py}px`;
+        chip.style.setProperty("--ms-node-size", `${pos.size}px`);
+        chip.append(
+          element("span", "ms-trie-char", phantom.char),
+          element("span", "ms-trie-sum", "—"),
+        );
+        chip.setAttribute("role", "img");
+        chip.setAttribute(
+          "aria-label",
+          t(
+            `ตัวอักษร '${phantom.char}' ที่ขาดหาย`,
+            `missing character '${phantom.char}'`,
+          ),
+        );
+        host.append(chip);
+      }
+    }
+  }
+
+  function renderValues(host, step) {
+    if (step.entries.length === 0) {
+      host.replaceChildren(
+        element("p", "map-sum-empty", t("Map ยังว่างเปล่า", "The Map is still empty.")),
+      );
+      return;
+    }
+
+    host.replaceChildren(
+      ...step.entries.map(([word, value]) => {
+        const entry = element("li", "map-sum-entry");
+        entry.setAttribute("role", "listitem");
+        entry.dataset.key = word;
+        entry.append(
+          element("span", "map-sum-word", word),
+          element("strong", "map-sum-value", String(value)),
+        );
+
+        let note = "";
+        if (
+          (step.kind === "insert-char" || step.kind === "insert-done") &&
+          word === step.key
+        ) {
+          entry.classList.add("is-current");
+          if (step.isUpdate) {
+            entry.classList.add("is-updated");
+            note = t(
+              `แทนค่าเดิม ${step.previousValue} ด้วย ${step.value}`,
+              `Replaced ${step.previousValue} with ${step.value}`,
+            );
+          } else {
+            note = t("คำใหม่", "New word");
+          }
+        } else if (step.kind === "sum-done") {
+          if (step.matches.some(([matched]) => matched === word)) {
+            entry.classList.add("is-matched");
+          }
+        }
+
+        if (note) entry.append(element("span", "map-sum-note", note));
+        return entry;
+      }),
+    );
+  }
+
+  function renderResults(host, step) {
+    if (step.results.length === 0) {
+      host.replaceChildren(
+        element("p", "map-sum-empty", t("ยังไม่มีผลรวม", "No sums yet.")),
+      );
+      return;
+    }
+
+    host.replaceChildren(
+      ...step.results.map((result, index) => {
+        const isLatest = index === step.results.length - 1;
+        const card = element(
+          "div",
+          `map-sum-result${isLatest ? " is-latest" : ""}${result.missingAt !== -1 ? " is-miss" : ""}`,
+        );
+        const label = element("span", "map-sum-result-prefix", result.prefix);
+        const total = element("strong", "map-sum-result-total", String(result.total));
+        const matches = element(
+          "span",
+          "map-sum-result-matches",
+          result.matches.length
+            ? result.matches.map(([word, value]) => `${word} = ${value}`).join(", ")
+            : t("ไม่มีคำที่ตรง", "No matching words"),
+        );
+        card.append(label, total, matches);
+        if (isLatest) {
+          card.append(element("span", "map-sum-result-badge", t("ล่าสุด", "latest")));
+        }
+        return card;
+      }),
+    );
+  }
+
+  function renderOperations(host, step) {
+    host.replaceChildren(
+      ...operations.map((operation, index) => {
+        const button = element("button", "map-sum-operation");
+        button.type = "button";
+        const state =
+          step.processed > index
+            ? "complete"
+            : step.operationIndex === index && step.processed <= index
+              ? "current"
+              : "";
+        if (state) button.classList.add(`is-${state}`);
+
+        const number = element("span", "map-sum-operation-number", String(index + 1));
+        const copy = element("span", "map-sum-operation-copy");
+        const kind = element(
+          "span",
+          "map-sum-operation-kind",
+          operation.type === "insert" ? t("insert", "insert") : t("sum", "sum"),
+        );
+        const payload = element(
+          "span",
+          "map-sum-operation-payload",
+          operation.type === "insert"
+            ? `${operation.key} = ${operation.value}`
+            : `"${operation.prefix}"`,
+        );
+        copy.append(kind, payload);
+        const status = element(
+          "span",
+          "map-sum-operation-state",
+          state === "current"
+            ? t("กำลังดำเนินการ", "In progress")
+            : state === "complete"
+              ? t("เสร็จสิ้น", "Complete")
+              : "",
+        );
+        button.append(number, copy, status);
+        button.addEventListener("click", () => {
+          stopAuto();
+          const target = steps.findIndex((candidate) => candidate.operationIndex === index);
+          if (target !== -1) {
+            stepIndex = target;
+            render();
+          }
+        });
+        return button;
+      }),
+    );
+  }
+
+  function stepTitleFor(step) {
+    if (step.kind === "intro") return t("สถานะเริ่มต้น", "Initial state");
+    if (step.kind === "insert-char") {
+      return t(
+        `insert "${step.key}" = ${step.value} · ตัวอักษร ${step.index + 1}/${step.key.length}`,
+        `insert "${step.key}" = ${step.value} · char ${step.index + 1}/${step.key.length}`,
+      );
+    }
+    if (step.kind === "insert-done") return t(`insert "${step.key}" เสร็จสิ้น`, `insert "${step.key}" complete`);
+    if (step.kind === "sum-char") {
+      return t(`sum "${step.prefix}" · ที่ "${step.prefixSoFar}"`, `sum "${step.prefix}" · at "${step.prefixSoFar}"`);
+    }
+    if (step.kind === "sum-done") {
+      return step.missingAt === -1
+        ? t(`sum "${step.prefix}" = ${step.total}`, `sum "${step.prefix}" = ${step.total}`)
+        : t(
+            `sum "${step.prefix}" = 0 · ไม่พบ "${step.prefix[step.missingAt]}"`,
+            `sum "${step.prefix}" = 0 · missing "${step.prefix[step.missingAt]}"`,
+          );
+    }
+    return t("เสร็จสิ้น", "Complete");
+  }
+
+  function stepBodyFor(step) {
+    if (step.kind === "intro") {
+      return t(
+        "สถานะจริงยังว่าง (root.prefix_sum = 0, Map ว่าง) แต่โครงสร้างเต็มของโจทย์ถูกแสดงไว้แล้ว; โหนดที่ยังไม่สร้างจะองุ่นและแสดง —",
+        "The real state is still empty (root.prefix_sum = 0, Map empty), but the full trie for this scenario is shown; nodes not created yet are dimmed and show —.",
+      );
+    }
+    if (step.kind === "insert-char") {
+      const action = step.delta === 0
+        ? t(
+            `ตัวอักษร '${step.char}' มีอยู่แล้ว แต่ค่าเดิมเท่ากัน จึงไม่มีการเปลี่ยน (${step.before} → ${step.after})`,
+            `character '${step.char}' exists with the same value, so prefix_sum stays ${step.before} → ${step.after}`,
+          )
+        : step.created
+          ? t(
+              `ตัวอักษร '${step.char}' ยังไม่มีใน trie จึงสร้างโหนดใหม่และเพิ่ม ${step.delta} ให้ prefix_sum (${step.before} → ${step.after})`,
+              `character '${step.char}' is missing, so a new node is created and prefix_sum increases by ${step.delta} (${step.before} → ${step.after})`,
+            )
+          : t(
+              `ตัวอักษร '${step.char}' มีอยู่แล้ว เพิ่ม ${step.delta} ให้ prefix_sum (${step.before} → ${step.after})`,
+              `character '${step.char}' already exists, so prefix_sum increases by ${step.delta} (${step.before} → ${step.after})`,
+            );
+      return t(`กำลังเดินใน "${step.key}" ตำราที่ ${step.index + 1}: ${action}`, `Walking "${step.key}", char ${step.index + 1}: ${action}`);
+    }
+    if (step.kind === "insert-done") {
+      if (step.isUpdate && step.delta === 0) {
+        return t(
+          `"${step.key}" ถูกใส่ค่าใหม่แต่เท่ากับค่าเดิม ${step.value} (delta 0) จึงยังไม่มีการเปลี่ยนแปลง แล้วตั้งเครื่องหมายสิ้นสุดคำ`,
+          `"${step.key}" was set to the same value ${step.value} (delta 0), so nothing changed, then marked as a word end.`,
+        );
+      }
+      return step.isUpdate
+        ? t(
+            `"${step.key}" มีค่าเดิม ${step.previousValue} ถูกแทนด้วย ${step.value} (delta ${step.delta}) แล้วตั้งเครื่องหมายสิ้นสุดคำ`,
+            `"${step.key}" had value ${step.previousValue}, replaced with ${step.value} (delta ${step.delta}), then marked as a word end.`,
+          )
+        : t(
+            `เพิ่มคำใหม่ "${step.key} = ${step.value}" แล้วตั้งเครื่องหมายสิ้นสุดคำ`,
+            `Added new word "${step.key} = ${step.value}" and marked it as a word end.`,
+          );
+    }
+    if (step.kind === "sum-char") {
+      return t(
+        `เดินถึง "${step.prefixSoFar}" แล้วอ่าน prefix_sum = ${step.nodePrefixSum}`,
+        `Reached "${step.prefixSoFar}" and read prefix_sum ${step.nodePrefixSum}.`,
+      );
+    }
+    if (step.kind === "sum-done") {
+      if (step.missingAt !== -1) {
+        return t(
+          `ไม่พบตัวอักษร '${step.prefix[step.missingAt]}' ที่ index ${step.missingAt} จึงหยุดและคืน 0 ทันที`,
+          `Missing character '${step.prefix[step.missingAt]}' at index ${step.missingAt}, so it stops and returns 0 immediately.`,
+        );
+      }
+      const listed = step.matches.length
+        ? step.matches.map(([word, value]) => `${word} = ${value}`).join(", ")
+        : t("ไม่มีคำที่ตรง", "no matching words");
+      return t(
+        `เดินถึง "${step.prefix}" แล้วอ่าน prefix_sum = ${step.total} (ตรงกับ ${listed})`,
+        `Reached "${step.prefix}" and read prefix_sum ${step.total} (matches: ${listed}).`,
+      );
+    }
+    const latest = step.results[step.results.length - 1];
+    return latest
+      ? t(`ดำเนินการครบทุกคำสั่ง — ผลรวมล่าสุด ${latest.prefix} = ${latest.total}`, `All operations ran — latest sum ${latest.prefix} = ${latest.total}`)
+      : t("ดำเนินการครบทุกคำสั่ง", "All operations are complete.");
+  }
+
+  function stepMathFor(step) {
+    if (step.kind === "intro") return "root.prefix_sum = 0; mp = {}";
+    if (step.kind === "insert-char") {
+      const previous = step.isUpdate ? step.previousValue : 0;
+      return `delta = ${step.value} − ${previous} = ${step.delta}; "${step.prefixSoFar}": ${step.before} → ${step.after}`;
+    }
+    if (step.kind === "insert-done") {
+      const previous = step.isUpdate ? step.previousValue : 0;
+      return `delta = ${step.value} − ${previous} = ${step.delta}; mp["${step.key}"] = ${step.value}`;
+    }
+    if (step.kind === "sum-char") return `"${step.prefixSoFar}" = ${step.nodePrefixSum}`;
+    if (step.kind === "sum-done") {
+      if (step.missingAt !== -1) {
+        return t(
+          `sum("${step.prefix}") = 0 (ขาด '${step.prefix[step.missingAt]}' ที่ index ${step.missingAt})`,
+          `sum("${step.prefix}") = 0 (missing '${step.prefix[step.missingAt]}' at index ${step.missingAt})`,
+        );
+      }
+      const visited = step.path.map((node) => `${node.prefix}:${node.prefixSum}`).join(" → ");
+      return `sum("${step.prefix}") = ${visited} → ${step.total}`;
+    }
+    const latest = step.results[step.results.length - 1];
+    return latest ? `${latest.prefix} = ${latest.total}` : "No sums";
+  }
+
+  function stepStatusFor(step) {
+    if (step.kind === "intro") {
+      return t(
+        "โครงสร้างเต็มถูกแสดงอยู่แล้ว · กด 'เล่นอัตโนมัติ' เพื่อเริ่ม",
+        "The full trie is shown. Press Auto play to start.",
+      );
+    }
+    if (step.kind === "insert-char") {
+      return t(
+        `insert "${step.key}": '${step.char}' ${step.created ? "สร้างใหม่" : "มีอยู่แล้ว"} · ${step.before} → ${step.after}`,
+        `insert "${step.key}": '${step.char}' ${step.created ? "created" : "exists"} · ${step.before} → ${step.after}`,
+      );
+    }
+    if (step.kind === "insert-done") {
+      return t(`insert "${step.key}" เสร็จสิ้น · ${step.entries.length} คำ`, `insert "${step.key}" complete · ${step.entries.length} words`);
+    }
+    if (step.kind === "sum-char") {
+      return t(`sum "${step.prefix}": ถึง "${step.prefixSoFar}" (${step.nodePrefixSum})`, `sum "${step.prefix}": at "${step.prefixSoFar}" (${step.nodePrefixSum})`);
+    }
+    if (step.kind === "sum-done") {
+      return step.missingAt !== -1
+        ? t(`sum "${step.prefix}" = 0 เพราะไม่พบ '${step.prefix[step.missingAt]}'`, `sum "${step.prefix}" = 0 because '${step.prefix[step.missingAt]}' is missing`)
+        : t(`sum "${step.prefix}" = ${step.total}`, `sum "${step.prefix}" = ${step.total}`);
+    }
+    return t("ดำเนินการครบทุกขั้นแล้ว","All steps are complete.");
+  }
+
+  function updatePlayButton() {
+    const done = stepIndex >= steps.length - 1;
+    playButton.textContent = autoTimer
+      ? t("หยุดชั่วคราว", "Pause")
+      : done
+        ? t("เล่นใหม่", "Replay")
+        : hasStarted
+          ? t("เล่นต่อ", "Resume")
+          : t("เล่นอัตโนมัติ", "Auto play");
+    playButton.setAttribute("aria-pressed", String(Boolean(autoTimer)));
+  }
+
+  function stopAuto() {
+    if (autoTimer !== null) {
+      window.clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    updatePlayButton();
+  }
+
+  function startAuto() {
+    if (autoTimer !== null) return;
+    hasStarted = true;
+    if (stepIndex >= steps.length - 1) {
+      stepIndex = 0;
+      render();
+    }
+    autoTimer = window.setInterval(() => {
+      if (stepIndex >= steps.length - 1) {
+        stopAuto();
+        render();
+        return;
+      }
+      stepIndex += 1;
+      render();
+    }, speed);
+    updatePlayButton();
+  }
+
+  function toggleAuto() {
+    if (autoTimer !== null) stopAuto();
+    else startAuto();
+  }
+
+  function render() {
+    const step = steps[stepIndex];
+    const lastStep = steps[steps.length - 1];
+    const totalNodes = lastStep.nodeCount;
+
+    clearFeedback(shell);
+    previousButton.disabled = stepIndex === 0;
+    nextButton.disabled = stepIndex === steps.length - 1;
+
+    stepNumberStat.textContent = `${stepIndex + 1} / ${steps.length}`;
+    trieStat.textContent = String(step.nodeCount);
+    resultsStat.textContent = String(step.results.length);
+    trieCount.textContent = `${step.nodeCount} / ${totalNodes} ${t("โหนด", "nodes")}`;
+
+    stepKicker.textContent =
+      step.kind === "intro"
+        ? t(
+            `ขั้น ${stepIndex + 1} / ${steps.length} · สถานะเริ่มต้น`,
+            `Step ${stepIndex + 1} / ${steps.length} · initial state`,
+          )
+        : t(
+            `ขั้น ${stepIndex + 1} / ${steps.length} · คำสั่ง ${Math.min(step.operationIndex + 1, operations.length)}/${operations.length}`,
+            `Step ${stepIndex + 1} / ${steps.length} · operation ${Math.min(step.operationIndex + 1, operations.length)}/${operations.length}`,
+          );
+    stepTitle.textContent = stepTitleFor(step);
+    stepBody.textContent = stepBodyFor(step);
+    stepMath.textContent = stepMathFor(step);
+    stepCard.dataset.kind = step.kind;
+
+    renderTrie(trieHost, step, fullTrie());
+    renderValues(valuesList, step);
+    valuesCount.textContent = `${step.entries.length} ${t("คำ", "words")}`;
+    renderResults(resultsList, step);
+    resultsCount.textContent = String(step.results.length);
+    renderOperations(operationList, step);
+
+    if (step.kind === "done") {
+      const latest = step.results[step.results.length - 1];
+      const summary = latest ? `${latest.prefix} = ${latest.total}` : t("ไม่มีผลรวม", "no sums");
+      showFeedback(
+        shell,
+        "success",
+        t(
+          `ทำครบทุกขั้นแล้ว — ผลรวมล่าสุด ${summary}`,
+          `Completed every step — latest sum ${summary}`,
+        ),
+      );
+      setStatus(
+        shell,
+        t("ทำครบทุกคำสั่งแล้ว นี่คือผลลัพธ์สุดท้าย","All steps are complete."),
+        "success",
+      );
+    } else {
+      setStatus(shell, stepStatusFor(step));
+    }
+
+    updatePlayButton();
+  }
+
   render();
 }
+

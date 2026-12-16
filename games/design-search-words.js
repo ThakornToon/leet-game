@@ -381,10 +381,10 @@ export function mount(container) {
 
   shell.board.append(topCard, dataCard, frontierCard, trieView, bottomCard);
 
-  const nextButton = actionButton(t("ถัดไป", "Next"), step, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Autoplay"), toggleAuto, "button-outline");
-  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), reset, "button-secondary");
-  const randomizeButton = actionButton(t("สุ่มสถานการณ์ใหม่", "New scenario"), newScenario, "button-outline");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), step, "button-primary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), reset, "button-outline");
+  const randomizeButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), newScenario, "button-outline");
   shell.actions.append(nextButton, autoButton, restartButton, randomizeButton);
   shell.main.insertBefore(shell.actions, shell.board);
 
@@ -895,10 +895,10 @@ export function mount(container) {
 
   function renderControls() {
     nextButton.disabled = phase === "done";
-    nextButton.textContent = phase === "done" ? t("ครบแล้ว", "Done") : t("ถัดไป", "Next");
+    nextButton.textContent = phase === "done" ? t("ครบแล้ว", "Done") : t("ขั้นถัดไป", "Next step");
     autoButton.disabled = phase === "done";
     autoButton.classList.toggle("is-active", Boolean(autoTimer));
-    autoButton.textContent = autoTimer ? t("หยุดเล่น", "Stop autoplay") : t("เล่นอัตโนมัติ", "Autoplay");
+    autoButton.textContent = autoTimer ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function render() {
