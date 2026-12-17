@@ -12,150 +12,176 @@ import {
   t,
 } from "./shared.js";
 
-const startCode = "0000";
+const START = "0000";
 
 export function mount(root) {
   const shell = createGameShell(root, {
-    title: t("เปิดรหัสล็อก", "Open the lock"),
+    title: t("เปิดรหัสล็อก", "Open the Lock"),
     description: t(
-      "หมุนวงล้อตัวเลขทีละหลักเพื่อไปให้ถึงรหัสเป้าหมาย โดยห้ามผ่านชุดรหัสต้องห้าม",
-      "Turn one digit at a time to reach the target code without entering a forbidden code.",
+      "หมุนวงล้อทีละหลักจาก 0000 ไปยังรหัสเป้าหมาย หลีกเลี่ยงรหัสต้องห้าม แล้วขอเฉลยเพื่อดูเส้นทางที่สั้นที่สุด",
+      "Turn one digit at a time from 0000 to the target, avoid deadends, then reveal the shortest solution.",
     ),
   });
+
   let target = "1357";
   let deadends = new Set();
-  let distance = new Map();
-  let code = startCode;
+  let code = START;
   let turns = 0;
+  let maxDeadends = 24;
   let finished = false;
-  let maxDeadends = 100;
-  const targetLabel = element("p", "target-label", "");
-  const wheels = element("div", "number-tiles");
-  wheels.style.display = "grid";
-  wheels.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
-  const currentLabel = element("span", "stat-chip");
-  const submitButton = actionButton(t("ส่งรหัส", "Submit code"), checkCode, "button-primary");
-  const deadendLabel = element("p", "module-side-description", "");
-  shell.board.append(targetLabel, wheels, currentLabel);
-  shell.actions.append(submitButton, actionButton(t("สุ่มล็อกใหม่", "Randomize lock"), newRound, "button-secondary"));
-  const instructions = sidePanel(
+  let revealed = false;
+  let solution = [];
+
+  const targetCard = element("div", "otl-target");
+  const currentLabel = element("p", "otl-current");
+  const wheels = element("div", "otl-wheels");
+  const deadendLabel = element("p", "otl-deadends");
+  const solutionPanel = element("section", "otl-solution");
+  solutionPanel.hidden = true;
+  shell.board.append(targetCard, currentLabel, wheels, deadendLabel, solutionPanel);
+
+  const revealButton = actionButton(t("ขอเฉลย", "Reveal solution"), revealSolution, "button-primary");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
+  const randomButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), newRound, "button-outline");
+  shell.actions.append(revealButton, restartButton, randomButton);
+
+  sidePanel(
     shell.sidebar,
     t("ภารกิจ", "Mission"),
-    t("ไปให้ถึงรหัสเป้าหมาย", "Reach the target code"),
+    t("เปิดรหัสเป้าหมาย", "Open the target lock"),
     t(
-      "ใช้ปุ่มขึ้นและลงเพื่อหมุนทีละหลัก เลข 9 หมุนขึ้นเป็น 0 และเลข 0 หมุนลงเป็น 9 หากชุดรหัสถัดไปเป็นรหัสต้องห้าม จะหมุนเข้าไปไม่ได้",
-      "Use the up and down buttons to turn one digit. Digits wrap around between 0 and 9. A turn into a forbidden code is blocked.",
+      "กด + หรือ − เพื่อหมุนหนึ่งหลักขึ้นหรือลง เลขจะวนระหว่าง 0 กับ 9 ห้ามเข้า deadend เมื่อถึงเป้าหมาย เกมจะแสดงจำนวนครั้งที่ใช้ ส่วนปุ่มขอเฉลยจะแสดงเส้นทางสั้นที่สุดที่คำนวณด้วย BFS",
+      "Use + or − to turn one digit up or down. Digits wrap between 0 and 9. Avoid deadends. Reach the target to see your turn count, or reveal the BFS shortest path.",
     ),
   );
-  instructions.append(deadendLabel);
   randomSizeLimitControl(shell.sidebar, {
     label: t("จำนวนรหัสต้องห้ามสูงสุด", "Maximum number of deadends"),
     min: 6,
     max: 100,
-    onApply: (value) => {
-      maxDeadends = value;
-      newRound();
-    },
+    initial: maxDeadends,
+    onApply: (value) => { maxDeadends = value; newRound(); },
   });
 
   function neighbors(value) {
     const result = [];
-    for (let position = 0; position < value.length; position += 1) {
-      for (const step of [-1, 1]) {
-        const digit = (Number(value[position]) + step + 10) % 10;
+    for (let position = 0; position < 4; position += 1) {
+      for (const delta of [-1, 1]) {
+        const digit = (Number(value[position]) + delta + 10) % 10;
         result.push(`${value.slice(0, position)}${digit}${value.slice(position + 1)}`);
       }
     }
     return result;
   }
 
-  function distancesFromTarget() {
-    const result = new Map([[target, 0]]);
-    const queue = [target];
-    for (let cursor = 0; cursor < queue.length; cursor += 1) {
-      const current = queue[cursor];
+  function shortestPath() {
+    const queue = [START];
+    const parent = new Map([[START, null]]);
+    for (let head = 0; head < queue.length; head += 1) {
+      const current = queue[head];
+      if (current === target) break;
       for (const next of neighbors(current)) {
-        if (deadends.has(next) || result.has(next)) continue;
-        result.set(next, result.get(current) + 1);
+        if (deadends.has(next) || parent.has(next)) continue;
+        parent.set(next, current);
         queue.push(next);
       }
     }
-    return result;
+    if (!parent.has(target)) return [];
+    const path = [];
+    for (let value = target; value !== null; value = parent.get(value)) path.push(value);
+    return path.reverse();
   }
 
-  function rotate(position, step) {
-    if (finished) return;
-    const digit = (Number(code[position]) + step + 10) % 10;
+  function rotate(position, delta) {
+    if (finished || revealed) return;
+    const digit = (Number(code[position]) + delta + 10) % 10;
     const next = `${code.slice(0, position)}${digit}${code.slice(position + 1)}`;
     if (deadends.has(next)) {
-      setStatus(shell, t(`${next} เป็นรหัสต้องห้าม จึงหมุนเข้าไปไม่ได้`, `${next} is forbidden, so that turn is blocked.`), "error");
-      showFeedback(shell, "error", t("ลองหมุนวงล้ออีกทางหนึ่ง", "Try turning the wheel the other way."));
+      setStatus(shell, t(`${next} เป็นรหัสต้องห้าม ลองหมุนอีกทาง`, `${next} is a deadend. Try turning the other way.`), "error");
+      showFeedback(shell, "error", t("รหัสยังไม่เปลี่ยน", "The lock did not move."));
       return;
     }
     code = next;
     turns += 1;
     clearFeedback(shell);
-    setStatus(shell, code === target
-      ? t("ถึงรหัสเป้าหมายแล้ว กดส่งรหัสเพื่อจบ", "Target reached. Submit the code to finish.")
-      : t(`หมุนแล้ว ${turns} ครั้ง · เหลืออย่างน้อย ${distance.get(code) ?? "—"} ครั้ง`, `${turns} turn(s) · at least ${distance.get(code) ?? "—"} more to go.`));
-    render();
-  }
-
-  function render() {
-    targetLabel.replaceChildren(
-      element("span", "", t("รหัสเป้าหมาย", "Target")),
-      element("strong", "", target),
-    );
-    currentLabel.textContent = t(`รหัสปัจจุบัน ${code} · หมุน ${turns} ครั้ง`, `Current code ${code} · ${turns} turn(s)`);
-    wheels.replaceChildren(...code.split("").map((digit, position) => {
-      const wheel = element("div", "lock-wheel");
-      wheel.style.display = "grid";
-      wheel.style.justifyItems = "center";
-      const up = actionButton("＋", () => rotate(position, 1), "button-outline");
-      const face = element("div", "choice-tile", digit);
-      face.setAttribute("aria-label", t(`หลักที่ ${position + 1}: ${digit}`, `Digit ${position + 1}: ${digit}`));
-      const down = actionButton("−", () => rotate(position, -1), "button-outline");
-      up.setAttribute("aria-label", t(`เพิ่มหลักที่ ${position + 1}`, `Increase digit ${position + 1}`));
-      down.setAttribute("aria-label", t(`ลดหลักที่ ${position + 1}`, `Decrease digit ${position + 1}`));
-      up.disabled = finished;
-      down.disabled = finished;
-      wheel.append(up, face, down);
-      return wheel;
-    }));
-    deadendLabel.textContent = t(`รหัสต้องห้าม: ${[...deadends].join(", ")}`, `Forbidden codes: ${[...deadends].join(", ")}`);
-    submitButton.disabled = finished;
-  }
-
-  function checkCode() {
-    if (finished) return;
     if (code === target) {
       finished = true;
-      setStatus(shell, t(`เปิดล็อกสำเร็จใน ${turns} ครั้ง`, `Lock opened in ${turns} turn(s).`), "success");
-      showFeedback(shell, "success", t("รหัสตรงกับเป้าหมาย", "The code matches the target."));
+      setStatus(shell, t(`เปิดล็อกสำเร็จใน ${turns} ครั้งที่หมุน`, `Lock opened in ${turns} turns.`), "success");
+      showFeedback(shell, "success", t("ทำได้แล้ว! กดขอเฉลยเพื่อเทียบกับเส้นทางสั้นที่สุด", "You opened it! Reveal the solution to compare with the shortest path."));
     } else {
-      setStatus(shell, t(`รหัส ${code} ยังไม่ใช่เป้าหมาย ${target}`, `${code} is not the target code ${target}.`), "error");
-      showFeedback(shell, "error", t("หมุนวงล้อต่อเพื่อไปให้ถึงรหัสเป้าหมาย", "Keep turning the wheels to reach the target."));
+      setStatus(shell, t(`หมุนแล้ว ${turns} ครั้ง`, `${turns} turn(s) used.`));
     }
     render();
   }
 
+  function render() {
+    targetCard.replaceChildren(
+      element("span", "otl-label", t("รหัสเป้าหมาย", "Target code")),
+      element("strong", "otl-code-large is-target", target),
+    );
+    currentLabel.replaceChildren(
+      element("span", "otl-label", t("รหัสปัจจุบัน", "Current code")),
+      element("strong", "otl-current-code", code),
+      element("span", "otl-turn-count", t(`หมุน ${turns} ครั้ง`, `${turns} turns`)),
+    );
+    wheels.replaceChildren(...code.split("").map((digit, position) => {
+      const wheel = element("div", "otl-wheel");
+      const up = actionButton("＋", () => rotate(position, 1), "button-outline");
+      const face = element("strong", "otl-wheel-face", digit);
+      const down = actionButton("−", () => rotate(position, -1), "button-outline");
+      up.setAttribute("aria-label", t(`หมุนหลักที่ ${position + 1} ขึ้น`, `Turn digit ${position + 1} up`));
+      down.setAttribute("aria-label", t(`หมุนหลักที่ ${position + 1} ลง`, `Turn digit ${position + 1} down`));
+      up.disabled = finished || revealed;
+      down.disabled = finished || revealed;
+      wheel.append(up, face, down);
+      return wheel;
+    }));
+    deadendLabel.replaceChildren(
+      element("strong", "", t("รหัสต้องห้าม", "Deadends")),
+      element("span", "", [...deadends].join(", ")),
+    );
+    revealButton.disabled = revealed;
+    revealButton.textContent = revealed ? t("แสดงเฉลยแล้ว", "Solution revealed") : t("ขอเฉลย", "Reveal solution");
+  }
+
+  function revealSolution() {
+    if (revealed) return;
+    revealed = true;
+    solutionPanel.hidden = false;
+    solutionPanel.replaceChildren(
+      element("h3", "", t("เฉลย: เส้นทางสั้นที่สุด", "Solution: shortest path")),
+      element("p", "otl-solution-count", t(`ใช้ ${solution.length - 1} ครั้งที่หมุน`, `${solution.length - 1} turns`)),
+      element("div", "otl-solution-path", solution.join(" → ")),
+      element("p", "otl-solution-note", t("BFS สำรวจรหัสตามจำนวนครั้งที่หมุน จึงรับประกันว่าเส้นทางนี้สั้นที่สุดและไม่ผ่าน deadend", "BFS explores codes by turn count, so this path is shortest and avoids every deadend.")),
+    );
+    setStatus(shell, t(`เส้นทางสั้นที่สุดใช้ ${solution.length - 1} ครั้ง`, `The shortest path takes ${solution.length - 1} turns.`), "success");
+    showFeedback(shell, "success", t("ลองเทียบเส้นทางของคุณกับเฉลยได้เลย", "Compare your route with the solution."));
+    render();
+  }
+
+  function restart() {
+    code = START;
+    turns = 0;
+    finished = false;
+    revealed = false;
+    solutionPanel.hidden = true;
+    clearFeedback(shell);
+    setStatus(shell, t("เริ่มจาก 0000 แล้วหมุนไปยังรหัสเป้าหมาย", "Starting at 0000. Turn the wheels to reach the target."));
+    render();
+  }
+
   function newRound() {
-    target = String(randomInteger(1, 9999)).padStart(4, "0");
     do {
+      target = String(randomInteger(1, 9999)).padStart(4, "0");
       deadends = new Set();
       const count = randomSize(6, maxDeadends);
       while (deadends.size < count) {
         const candidate = String(randomInteger(0, 9999)).padStart(4, "0");
-        if (candidate !== startCode && candidate !== target) deadends.add(candidate);
+        if (candidate !== START && candidate !== target) deadends.add(candidate);
       }
-      distance = distancesFromTarget();
-    } while (!distance.has(startCode));
-    code = startCode;
-    turns = 0;
-    finished = false;
-    clearFeedback(shell);
-    setStatus(shell, t(`เริ่มที่ ${startCode} แล้วหมุนไปยัง ${target}`, `Starting at ${startCode}. Turn the wheels to reach ${target}.`));
-    render();
+      solution = shortestPath();
+    } while (solution.length === 0);
+    restart();
+    setStatus(shell, t(`ไปให้ถึง ${target} โดยหลบรหัสต้องห้าม`, `Reach ${target} while avoiding the deadends.`));
   }
 
   newRound();

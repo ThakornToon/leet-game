@@ -375,6 +375,7 @@ export function answerPanel(shell, {
   min,
   max,
   step,
+  variant = "button-primary",
 }) {
   const panel = element("section", "answer-card module-side-panel answer-check-panel");
   panel.append(
@@ -383,7 +384,7 @@ export function answerPanel(shell, {
   );
 
   const field = labelledInput(label, { type, placeholder, min, max, step });
-  const check = actionButton(t("ตรวจคำตอบ", "Check answer"), submit, "button-primary");
+  const check = actionButton(t("ตรวจคำตอบ", "Check answer"), submit, variant);
   const message = element("div", "result-message answer-check-message", "");
   message.hidden = true;
   message.setAttribute("role", "status");

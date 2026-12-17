@@ -3,146 +3,185 @@ import {
   clearFeedback,
   createGameShell,
   element,
-  labelledInput,
   randomInteger,
   randomSize,
   randomSizeLimitControl,
   setStatus,
-  showFeedback,
   sidePanel,
+  showFeedback,
   t,
 } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, {
-    title: t("ทายวันที่อากาศอุ่นขึ้น", "Predict the warmer day"),
+    title: t("อุณหภูมิรายวัน", "Daily Temperatures"),
     description: t(
-      "เปิดดูอุณหภูมิรายวัน แล้วทายว่าต้องรอกี่วันจึงจะพบวันที่อุ่นกว่าวันที่เลือก",
-      "Reveal daily temperatures and predict how many days until a warmer day than your chosen day.",
+      "หาจำนวนวันที่ต้องรอจนถึงวันที่อุ่นขึ้นถัดไป โดยใช้ monotonic stack เก็บวันที่ยังไม่พบคำตอบ",
+      "Find how many days until the next warmer day with a monotonic stack of days still waiting for an answer.",
     ),
   });
+
+  let maxDays = 30;
   let temperatures = [];
-  let maxDays = 100;
-  let revealed = new Set();
-  let selectedDay = null;
-  let finished = false;
+  let steps = [];
+  let stepIndex = 0;
+  let autoTimer = null;
+
+  const progress = element("p", "ip-progress");
+  const explanation = element("section", "ip-step-panel");
+  explanation.setAttribute("aria-live", "polite");
   const days = element("div", "cell-grid");
   days.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
-  const answerField = labelledInput(t("จำนวนวันที่รอ (0 หากไม่มีวันที่อุ่นกว่า)", "Days to wait (0 if none is warmer)"), {
-    type: "number",
-    min: 0,
-    max: 30,
-    value: "",
-  });
-  const checkButton = actionButton(t("ส่งคำตอบ", "Submit answer"), checkAnswer, "button-primary");
-  const revealedLabel = element("span", "stat-chip");
-  shell.board.append(days, answerField.label);
-  shell.actions.append(checkButton, actionButton(t("สุ่มสัปดาห์ใหม่", "Randomize week"), newRound, "button-secondary"));
+  days.setAttribute("role", "img");
+  days.setAttribute("aria-label", t("อุณหภูมิและผลการรอในแต่ละวัน", "Temperatures and wait results by day"));
+  const answerLabel = element("div", "dt-readout");
+  const stackLabel = element("div", "dt-readout");
+  shell.board.append(progress, explanation, days, answerLabel, stackLabel);
+
+  const previousButton = actionButton(t("ขั้นก่อนหน้า", "Previous step"), previousStep, "button-outline");
+  const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
+  const resultButton = actionButton(t("ไปที่ผลลัพธ์", "Jump to result"), showResult, "button-outline");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
+  const randomButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), newRound, "button-outline");
+  shell.actions.append(previousButton, nextButton, autoButton, resultButton, restartButton, randomButton);
+
+  sidePanel(
+    shell.sidebar,
+    t("Monotonic stack", "Monotonic stack"),
+    t("จากล่างขึ้นบน อุณหภูมิจะลดลง", "Temperatures decrease from bottom to top"),
+    t(
+      "ไล่ดูวันจากซ้ายไปขวา เก็บดัชนีวันไว้ในสแตก เมื่อเจอวันที่อุ่นกว่า ให้ pop วันที่เย็นกว่าทั้งหมดและบันทึกระยะห่าง ค่าบนสแตกจึงยังรอวันที่อุ่นกว่าอยู่",
+      "Scan left to right, storing day indices. When a warmer day arrives, pop every cooler day and record the distance. Indices left on the stack are still waiting for a warmer day.",
+    ),
+  );
   randomSizeLimitControl(shell.sidebar, {
     label: t("จำนวนวันสูงสุด", "Maximum number of days"),
     min: 7,
     max: 100,
-    onApply: (value) => {
-      maxDays = value;
-      newRound();
-    },
+    initial: maxDays,
+    onApply: (value) => { maxDays = value; newRound(); },
   });
-  sidePanel(
-    shell.sidebar,
-    t("วิธีเล่น", "How to play"),
-    t("หาอุณหภูมิที่สูงกว่า", "Find the next warmer day"),
-    t(
-      "แตะการ์ดวันเพื่อเปิดอุณหภูมิ เลือกวันเริ่มต้น แล้วส่งจำนวนวันจนถึงวันที่มีอุณหภูมิสูงขึ้นครั้งแรก ถ้าไม่มีให้ตอบ 0",
-      "Tap day cards to reveal temperatures. Choose a starting day, then enter how many days until the first warmer temperature, or 0 if none exists.",
-    ),
-  );
-  shell.sidebar.append(revealedLabel);
+
+  function buildSteps() {
+    const answer = Array(temperatures.length).fill(0);
+    const stack = [];
+    const result = [{ kind: "intro", current: null, stack: [], answer: [...answer], popped: [] }];
+    temperatures.forEach((temperature, day) => {
+      const popped = [];
+      while (stack.length && temperatures[stack.at(-1)] < temperature) {
+        const previousDay = stack.pop();
+        answer[previousDay] = day - previousDay;
+        popped.push(previousDay);
+        result.push({ kind: "pop", current: day, stack: [...stack], answer: [...answer], popped: [...popped], resolvedDay: previousDay });
+      }
+      stack.push(day);
+      result.push({ kind: "push", current: day, stack: [...stack], answer: [...answer], popped: [...popped] });
+    });
+    result.push({ kind: "done", current: null, stack: [...stack], answer: [...answer], popped: [] });
+    return result;
+  }
 
   function render() {
-    days.replaceChildren(...temperatures.map((temperature, index) => {
-      const isRevealed = revealed.has(index);
-      const button = actionButton(
-        isRevealed ? `${temperature}°` : t(`วันที่ ${index + 1}`, `Day ${index + 1}`),
-        () => {
-          if (finished) return;
-          revealed.add(index);
-          selectedDay = index;
-          answerField.input.value = "";
-          answerField.input.setCustomValidity("");
-          clearFeedback(shell);
-          setStatus(shell, t(
-            `เลือกวันที่ ${index + 1} (${temperature}°) เป็นวันเริ่มต้น`,
-            `Day ${index + 1} (${temperature}°) selected as the starting day.`,
-          ));
-          render();
-        },
-        `choice-tile${selectedDay === index ? " is-selected" : ""}`,
+    const step = steps[stepIndex];
+    days.replaceChildren(...temperatures.map((temperature, day) => {
+      const tile = element("div", `dt-day-card${day === step.current ? " is-current" : ""}`);
+      tile.append(
+        element("span", "dt-day-number", t(`วันที่ ${day + 1}`, `Day ${day + 1}`)),
+        element("strong", "dt-temperature", `${temperature}°`),
+        element("span", "dt-wait", step.answer[day] === 0 ? "—" : t(`รอ ${step.answer[day]} วัน`, `wait ${step.answer[day]}d`)),
       );
-      button.disabled = finished;
-      button.setAttribute("aria-pressed", String(selectedDay === index));
-      button.setAttribute("aria-label", t(
-        `วันที่ ${index + 1}${isRevealed ? ` อุณหภูมิ ${temperature} องศา` : " ยังไม่เปิด"}`,
-        `Day ${index + 1}${isRevealed ? `, ${temperature} degrees` : ", temperature hidden"}`,
-      ));
-      return button;
+      tile.setAttribute("aria-hidden", "true");
+      return tile;
     }));
-    revealedLabel.textContent = t(`เปิดดูแล้ว ${revealed.size} / ${temperatures.length} วัน`, `${revealed.size} / ${temperatures.length} days revealed`);
-    checkButton.disabled = finished;
-    answerField.input.disabled = finished;
+    progress.textContent = t(`ขั้น ${stepIndex + 1} จาก ${steps.length}`, `Step ${stepIndex + 1} of ${steps.length}`);
+    if (step.kind === "intro") {
+      explanation.replaceChildren(
+        element("h3", "", t("เริ่มไล่จากวันแรก", "Start with day 1")),
+        element("p", "", t("คำตอบเริ่มต้นทุกวันเป็น 0 และสแตกยังว่างเปล่า เลือกวันปัจจุบันแล้วเปรียบเทียบกับวันที่รออยู่บนสุดของสแตก", "Every answer starts at 0 and the stack is empty. For each current day, compare its temperature with the waiting day at the top of the stack.")),
+      );
+    } else if (step.kind === "done") {
+      explanation.replaceChildren(
+        element("h3", "", t("คำนวณครบทุกวันแล้ว", "All days processed")),
+        element("p", "", t("วันที่ยังอยู่ในสแตกไม่มีวันที่อุ่นกว่าถัดไป คำตอบของวันเหล่านั้นจึงเป็น 0", "Days left on the stack have no later warmer day, so their answers stay 0.")),
+      );
+    } else if (step.kind === "pop") {
+      explanation.replaceChildren(
+        element("h3", "", t(`วันที่ ${step.current + 1} อุ่นกว่าวันที่ ${step.resolvedDay + 1}`, `Day ${step.current + 1} is warmer than day ${step.resolvedDay + 1}`)),
+        element("p", "", t(`นำวันที่ ${step.resolvedDay + 1} ออกจากสแตก แล้วบันทึก ${step.current + 1} − ${step.resolvedDay + 1} = ${step.answer[step.resolvedDay]} วัน`, `Pop day ${step.resolvedDay + 1} and record ${step.current + 1} − ${step.resolvedDay + 1} = ${step.answer[step.resolvedDay]} day(s).`)),
+      );
+    } else {
+      explanation.replaceChildren(
+        element("h3", "", t(`ประมวลผลวันที่ ${step.current + 1} (${temperatures[step.current]}°)`, `Process day ${step.current + 1} (${temperatures[step.current]}°)`)),
+        element("p", "", t("ไม่มีวันที่รออยู่บนสแตกที่เย็นกว่าวันนี้แล้ว จึงเพิ่มวันนี้ลงสแตกเพื่อรอคำตอบ", "No waiting day on the stack is cooler, so push today and wait for a warmer day.")),
+      );
+    }
+    answerLabel.replaceChildren(
+      element("span", "dt-readout-label", t("ผลลัพธ์", "Output")),
+      element("code", "dt-readout-value", `[${step.answer.join(", ")}]`),
+    );
+    stackLabel.replaceChildren(
+      element("span", "dt-readout-label", t("สแตก · ล่าง → บน", "Stack · bottom → top")),
+      element("div", "dt-stack-values", step.stack.length ? step.stack.map((day) => `${day + 1} (${temperatures[day]}°)`).join(" → ") : t("ว่าง", "empty")),
+    );
+    previousButton.disabled = stepIndex === 0;
+    nextButton.disabled = stepIndex === steps.length - 1;
+    resultButton.disabled = stepIndex === steps.length - 1;
+    autoButton.disabled = stepIndex === steps.length - 1 && autoTimer === null;
+    autoButton.textContent = autoTimer === null ? t("เล่นอัตโนมัติ", "Auto play") : t("หยุดอัตโนมัติ", "Stop auto");
   }
 
-  function checkAnswer() {
-    if (finished) return;
-    if (selectedDay === null) {
-      setStatus(shell, t("เลือกวันเริ่มต้นก่อนส่งคำตอบ", "Choose a starting day before submitting."), "error");
-      showFeedback(shell, "error", t("ยังไม่ได้เลือกวัน", "No starting day selected."));
-      return;
-    }
-    const rawAnswer = answerField.input.value.trim();
-    const answer = Number(rawAnswer);
-    if (rawAnswer === "" || !Number.isInteger(answer) || answer < 0 || answer > temperatures.length - selectedDay - 1) {
-      answerField.input.setCustomValidity(t(
-        `ใส่จำนวนเต็มตั้งแต่ 0 ถึง ${temperatures.length - selectedDay - 1}`,
-        `Enter a whole number from 0 to ${temperatures.length - selectedDay - 1}.`,
-      ));
-      answerField.input.reportValidity();
-      return;
-    }
-    answerField.input.setCustomValidity("");
-    let expected = 0;
-    for (let day = selectedDay + 1; day < temperatures.length; day += 1) {
-      if (temperatures[day] > temperatures[selectedDay]) {
-        expected = day - selectedDay;
-        break;
-      }
-    }
-    if (answer === expected) {
-      finished = true;
-      const explanation = expected === 0
-        ? t("ไม่มีวันถัดไปที่อุ่นกว่านี้", "There is no later warmer day.")
-        : t(`วันที่อุ่นกว่าครั้งแรกคือวันที่ ${selectedDay + expected + 1}`, `The first warmer day is day ${selectedDay + expected + 1}.`);
-      setStatus(shell, t(`ถูกต้อง! ${explanation}`, `Correct! ${explanation}`), "success");
-      showFeedback(shell, "success", t("คำนวณจำนวนวันที่ต้องรอได้ถูกต้อง", "You found the correct waiting time."));
-    } else {
-      setStatus(shell, t(`คำตอบ ${answer} วันยังไม่ถูก ลองเทียบกับอุณหภูมิที่เปิดดู`, `${answer} days is not correct. Compare the revealed temperatures again.`), "error");
-      showFeedback(shell, "error", t("มองหาวันถัดไปที่อุณหภูมิสูงกว่าวันเริ่มต้น", "Look for the next day warmer than your starting day."));
-    }
+  function stopAuto() {
+    if (autoTimer !== null) clearInterval(autoTimer);
+    autoTimer = null;
+  }
+  function finishStatus() {
+    const answer = steps.at(-1).answer;
+    setStatus(shell, t("คำนวณอุณหภูมิรายวันเสร็จแล้ว", "Daily temperatures are computed."), "success");
+    showFeedback(shell, "success", t(`ผลลัพธ์ [${answer.join(", ")}]`, `Answer: [${answer.join(", ")}]`));
+  }
+  function nextStep() {
+    if (stepIndex >= steps.length - 1) return;
+    stepIndex += 1;
+    render();
+    if (stepIndex === steps.length - 1) { stopAuto(); render(); finishStatus(); }
+  }
+  function previousStep() {
+    if (stepIndex === 0) return;
+    stopAuto();
+    stepIndex -= 1;
+    clearFeedback(shell);
     render();
   }
-
+  function showResult() {
+    stopAuto();
+    stepIndex = steps.length - 1;
+    clearFeedback(shell);
+    render();
+    finishStatus();
+  }
+  function toggleAuto() {
+    if (autoTimer !== null) { stopAuto(); render(); return; }
+    autoTimer = setInterval(nextStep, 650);
+    render();
+  }
+  function restart() {
+    stopAuto();
+    stepIndex = 0;
+    clearFeedback(shell);
+    render();
+    setStatus(shell, t("เริ่มตัวอย่างเดิมใหม่", "Restarted the same example."));
+  }
   function newRound() {
+    stopAuto();
     const length = randomSize(7, maxDays);
     temperatures = Array.from({ length }, () => randomInteger(5, 35));
-    revealed = new Set();
-    selectedDay = null;
-    finished = false;
-    answerField.input.value = "";
-    answerField.input.setCustomValidity("");
+    steps = buildSteps();
+    stepIndex = 0;
     clearFeedback(shell);
-    setStatus(shell, t("เปิดการ์ดและเลือกวันเริ่มต้น", "Reveal a card and choose a starting day."));
     render();
+    setStatus(shell, t("สุ่มอุณหภูมิชุดใหม่แล้ว", "Randomized a new temperature sequence."));
   }
 
-  answerField.input.addEventListener("input", () => answerField.input.setCustomValidity(""));
   newRound();
 }

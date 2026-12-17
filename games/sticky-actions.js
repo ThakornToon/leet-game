@@ -5,7 +5,7 @@ const TOP_STICKY = new Set([
 
 // Games with an input use a fixed bottom bar so a top bar never covers the
 // input when the user scrolls to it.
-const BOTTOM_FIXED = new Set([295, 297, 300, 309, 322, 355, 378, 739]);
+const BOTTOM_FIXED = new Set([295, 297, 300, 309, 322, 355, 378]);
 
 export function applyStickyActionBar(host, problemNumber) {
   const main = host.querySelector(".game-panel");

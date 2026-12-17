@@ -1,9 +1,52 @@
 import { actionButton, createGameShell, element, labelledInput, setStatus, showFeedback, sidePanel, t } from "./shared.js";
-export function mount(root){
-  const shell=createGameShell(root,{title:t("ปฏิทินนับการจองสูงสุด","My Calendar III"),description:t("รับทุกนัดและแสดงจำนวนช่วงเวลาที่มีการจองซ้อนกันมากที่สุด","Accept every booking and show the maximum number of simultaneous bookings.")});
-  let bookings=[];const start=labelledInput("Start",{type:"number",value:10});const end=labelledInput("End (exclusive)",{type:"number",value:20});const view=element("div","number-tiles");const peak=element("p","target-label");shell.board.append(start.label,end.label,peak,view);shell.actions.append(actionButton("Book",book,"button-primary"),actionButton(t("เริ่มใหม่","Restart"),()=>{bookings=[];render();},"button-secondary"));sidePanel(shell.sidebar,t("Sweep line","Sweep line"),t("เริ่ม +1 จบ −1","Start +1, end −1"),t("เรียงเหตุการณ์ตามเวลาแล้วหาค่าซ้อนสูงสุด","Sort start and end events by time and find the maximum overlap."));
-  function count(){const events=[];for(const [a,b] of bookings)events.push([a,1],[b,-1]);events.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);let active=0,best=0;for(const event of events){active+=event[1];best=Math.max(best,active);}return best;}
-  function render(){view.replaceChildren(...bookings.map(([a,b])=>element("span","stat-chip","["+a+", "+b+")")));peak.textContent=t("การจองซ้อนสูงสุด "+count(),"Maximum overlap "+count());}
-  function book(){const a=Number(start.input.value),b=Number(end.input.value);if(a>=b)return;bookings.push([a,b]);render();setStatus(shell,t("เพิ่มนัดแล้ว","Booking added."),"success");showFeedback(shell,"success",t("จำนวนซ้อนสูงสุดตอนนี้คือ "+count(),"Current maximum overlap is "+count()+"."));}
+
+export function mount(root) {
+  const shell = createGameShell(root, {
+    title: t("ปฏิทินนับการจองสูงสุด", "My Calendar III"),
+    description: t("รับทุกนัด แล้วหาจำนวนการจองที่ซ้อนกันสูงสุดด้วย sweep line", "Accept every booking and find the maximum overlap with a sweep line."),
+  });
+  let bookings = [[10,20],[15,25],[18,22]];
+  let lastBooking = null;
+  const start = labelledInput(t("เวลาเริ่ม", "Start time"), {type:"number", value:20, min:0, max:30});
+  const end = labelledInput(t("เวลาจบ (ไม่รวม)", "End time (exclusive)"), {type:"number", value:24, min:0, max:30});
+  const peak = element("section", "calendar-three-peak");
+  const timeline = element("div", "calendar-two-timeline calendar-three-timeline");
+  const labels = element("div", "calendar-booking-labels");
+  const process = element("section", "calendar-process calendar-three-process");
+  shell.board.append(start.label, end.label, peak, process, timeline, labels);
+  shell.actions.append(
+    actionButton(t("จองช่วงเวลา", "Book"), book, "button-primary"),
+    actionButton(t("เริ่มใหม่", "Restart"), () => { bookings=[]; lastBooking=null; render(); setStatus(shell,t("เริ่มปฏิทินว่างแล้ว","Calendar reset.")); }, "button-outline"),
+  );
+  sidePanel(shell.sidebar, t("Sweep line", "Sweep line"), t("เริ่ม +1 · จบ −1", "Start +1 · end −1"), t("เรียง event ตามเวลา แล้วบวกค่าการเปลี่ยนแปลงทีละจุด ช่วงที่ active มากที่สุดคือจำนวนจองสูงสุด จุดจบต้องประมวลผลก่อนจุดเริ่มที่เวลาเดียวกัน เพราะช่วงเป็น [start, end)", "Sort events by time and accumulate changes. The highest active count is the maximum overlap. Process an end before a start at the same time because intervals are [start, end)."));
+  function scan() {
+    const events=[];
+    bookings.forEach(([a,b],i)=>{events.push({time:a,delta:1,booking:i+1});events.push({time:b,delta:-1,booking:i+1});});
+    events.sort((x,y)=>x.time-y.time||x.delta-y.delta);
+    let active=0,max=0;const segments=[];let previous=null;
+    events.forEach((event)=>{if(previous!==null&&previous<event.time&&active>0)segments.push({start:previous,end:event.time,count:active});active+=event.delta;event.activeAfter=active;max=Math.max(max,active);previous=event.time;});
+    return {events,max,segments};
+  }
+  function render() {
+    const data=scan();
+    peak.replaceChildren(element("span","",t("จำนวนจองซ้อนสูงสุด","Maximum simultaneous bookings")),element("strong","",String(data.max)));
+    if(lastBooking){
+      process.replaceChildren(element("strong","",t("Sweep line สำหรับนัดล่าสุด","Sweep line for latest booking")));
+      data.events.forEach((event,i)=>{const row=element("div",`calendar-three-event${event.booking===bookings.length?" is-latest":""}`);row.append(element("span","",String(i+1)+"."),element("code","",String(event.time)),element("span","",event.delta>0?"+1":"−1"),element("span","",t("active = ","active = ")+event.activeAfter));process.append(row);});
+      process.append(element("p","",t("ค่าสูงสุดหลังเพิ่มนัดนี้ = "+data.max,"Maximum overlap after this booking = "+data.max)));
+    } else process.textContent=t("หลังจอง ระบบสร้าง event เริ่ม +1 และจบ −1 แล้วสะสม active ตามลำดับเวลา","After booking, the sweep line adds start +1 and end −1 events, then accumulates active counts in time order.");
+    timeline.replaceChildren(...Array.from({length:31},(_,i)=>element("span","calendar-tick",String(i))));
+    bookings.forEach(([a,b],i)=>{const bar=element("div","calendar-booking");bar.style.left=(a/30*100)+"%";bar.style.width=((b-a)/30*100)+"%";bar.style.top=(34+(i%4)*17)+"px";timeline.append(bar);});
+    data.segments.filter(s=>s.count===data.max).forEach((s)=>{const bar=element("div","calendar-peak-segment");bar.style.left=(s.start/30*100)+"%";bar.style.width=((s.end-s.start)/30*100)+"%";bar.title=t("ซ้อน "+s.count,"Overlap "+s.count);timeline.append(bar);});
+    labels.replaceChildren(...bookings.map(([a,b],i)=>element("span",`calendar-label${lastBooking&&i===bookings.length-1?" is-accepted":""}`,t("นัด "+(i+1)+" ["+a+", "+b+")","Booking "+(i+1)+" ["+a+", "+b+")"))));
+  }
+  function book() {
+    const a=start.input.valueAsNumber,b=end.input.valueAsNumber;
+    if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b>30||a>=b){setStatus(shell,t("ใส่จำนวนเต็ม 0–30 และเวลาเริ่มต้องน้อยกว่าเวลาจบ","Enter integers from 0 to 30 with start before end."),"error");return;}
+    bookings.push([a,b]);lastBooking=[a,b];
+    const data=scan();
+    render();setStatus(shell,t("รับนัด ["+a+", "+b+") แล้ว · ซ้อนสูงสุด "+data.max,"Accepted ["+a+", "+b+") · maximum overlap "+data.max),"success");
+    showFeedback(shell,"success",t("จำนวนจองซ้อนสูงสุดตอนนี้คือ "+data.max,"Current maximum overlap is "+data.max+"."));
+  }
   render();
 }
