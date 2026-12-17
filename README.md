@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 140 problems with IDs from 1 to 682.
+Work in progress: The problems I've check is 162 problems with IDs from 1 to 785.
 
 ## Run locally
 

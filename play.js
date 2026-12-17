@@ -1,4 +1,4 @@
-import { problemCatalog } from "./catalog.js?v=354";
+import { problemCatalog } from "./catalog.js?v=355";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
 import { applyStickyActionBar } from "./games/sticky-actions.js?v=5";
 
@@ -36,7 +36,7 @@ const gameLoaders = new Map([
   [378, () => import("./games/matrix-search.js")],
   [498, () => import("./games/diagonal-traverse.js?v=534")],
   [566, () => import("./games/reshape-matrix.js?v=6")],
-  [766, () => import("./games/matrix-transform.js")],
+  [766, () => import("./games/toeplitz-matrix.js")],
   [807, () => import("./games/grid-advanced.js")],
   [840, () => import("./games/grid-advanced.js")],
   [931, () => import("./games/minimum-falling-path.js")],
@@ -91,8 +91,8 @@ const gameLoaders = new Map([
   [589, () => import("./games/nary-tree-traversal.js")],
   [590, () => import("./games/nary-tree-traversal.js")],
   [669, () => import("./games/trim-bst.js")],
-  [700, () => import("./games/tree-operations.js")],
-  [701, () => import("./games/tree-operations.js")],
+  [700, () => import("./games/search-bst.js?v=9")],
+  [701, () => import("./games/insert-bst.js?v=7")],
   [211, () => import("./games/design-search-words.js")],
   [303, () => import("./games/state-structures-a.js?v=303")],
   [304, () => import("./games/state-structures-a.js?v=304")],
@@ -107,8 +107,8 @@ const gameLoaders = new Map([
   [707, () => import("./games/state-structures-c.js")],
   [715, () => import("./games/state-structures-c.js")],
   [729, () => import("./games/state-structures-c.js")],
-  [731, () => import("./games/calendar-two.js")],
-  [732, () => import("./games/calendar-three.js")],
+  [731, () => import("./games/calendar-two-live.js?v=1")],
+  [732, () => import("./games/calendar-three.js?v=2")],
   [1352, () => import("./games/product-last-k.js")],
   [815, () => import("./games/bus-routes.js")],
   [43, () => import("./games/short-math-games.js")],
@@ -124,8 +124,8 @@ const gameLoaders = new Map([
   [322, () => import("./games/coin-change.js?v=322")],
   [394, () => import("./games/structures-next.js")],
   [641, () => import("./games/circular-deque.js")],
-  [703, () => import("./games/structures-next.js")],
-  [785, () => import("./games/structures-next.js")],
+  [703, () => import("./games/kth-largest-stream.js?v=4")],
+  [785, () => import("./games/graph-bipartite.js")],
   [841, () => import("./games/structures-next.js")],
   [1046, () => import("./games/structures-next.js")],
   [1249, () => import("./games/structures-next.js")],
@@ -157,7 +157,7 @@ const gameLoaders = new Map([
   [123, () => import("./games/stock-iii.js?v=226")],
   [188, () => import("./games/stock-iv.js?v=226")],
   [309, () => import("./games/stock-cooldown.js?v=309")],
-  [714, () => import("./games/dp-next.js")],
+  [714, () => import("./games/stock-fee.js")],
   [198, () => import("./games/house-robber.js?v=226")],
   [213, () => import("./games/house-robber-ii.js?v=226")],
   [279, () => import("./games/dp-next.js")],
@@ -167,7 +167,7 @@ const gameLoaders = new Map([
   [416, () => import("./games/partition-equal-subset-sum.js?v=11")],
   [494, () => import("./games/target-sum.js?v=502")],
   [518, () => import("./games/coin-change-ii.js?v=1")],
-  [746, () => import("./games/dp-next.js")],
+  [746, () => import("./games/min-cost-climbing-stairs.js")],
   [877, () => import("./games/dp-next.js")],
   [1025, () => import("./games/dp-next.js")],
   [1049, () => import("./games/dp-next.js")],
@@ -194,7 +194,7 @@ const gameLoaders = new Map([
   [542, () => import("./games/zero-one-matrix.js?v=1")],
   [547, () => import("./games/number-of-provinces.js?v=2")],
   [621, () => import("./games/task-scheduler.js")],
-  [773, () => import("./games/graph-next.js")],
+  [773, () => import("./games/sliding-puzzle.js")],
   [1095, () => import("./games/graph-next.js")],
   [2596, () => import("./games/graph-next.js")],
   [1237, () => import("./games/graph-next.js")],
@@ -212,7 +212,7 @@ const gameLoaders = new Map([
   [337, () => import("./games/house-robber-iii.js?v=337")],
   [473, () => import("./games/matchsticks-to-square.js?v=479")],
   [474, () => import("./games/ones-zeroes.js?v=482")],
-  [698, () => import("./games/advanced-dp-next.js?v=280")],
+  [698, () => import("./games/partition.js?v=2")],
   [983, () => import("./games/advanced-dp-next.js?v=280")],
   [1105, () => import("./games/advanced-dp-next.js?v=280")],
   [1770, () => import("./games/advanced-dp-next.js?v=280")],
@@ -222,7 +222,7 @@ const gameLoaders = new Map([
   [1872, () => import("./games/advanced-dp2-next.js")],
   [174, () => import("./games/dungeon-game.js?v=226")],
   [576, () => import("./games/out-of-boundary-paths.js")],
-  [688, () => import("./games/advanced-dp2-next.js")],
+  [688, () => import("./games/knight-probability.js?v=1")],
   [935, () => import("./games/advanced-dp2-next.js")],
   [1575, () => import("./games/advanced-dp2-next.js")],
   [2267, () => import("./games/advanced-dp2-next.js")],
@@ -304,9 +304,6 @@ if (!problem || !loadGame) {
     .catch((error) => {
       console.error(`Failed to load game #${requestedNumber}.`, error);
       playError.hidden = false;
-      playError.textContent = t(
-        "โหลดเกมไม่สำเร็จ ลองรีเฟรชหน้าหรือกลับไปเลือกเกมจากเมนู",
-        "The game could not be loaded. Refresh the page or return to the menu.",
-      );
+      playError.textContent = `${t("โหลดเกมไม่สำเร็จ", "The game could not be loaded.")} ${error?.message || error}`;
     });
 }
