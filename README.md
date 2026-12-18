@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 162 problems with IDs from 1 to 785.
+Work in progress: The problems I've check is 185 problems with IDs from 1 to 1001.
 
 ## Run locally
 
@@ -209,7 +209,7 @@ Fonts are not loaded from an external network.
 | #815 Bus Routes | Hard | Transfer routes to reach a stop with fewest buses |
 | #832 Flipping an Image | Medium | Flip and invert the image bits |
 | #835 Image Overlap | Medium | Shift one image to maximize overlapping one-cells |
-| #837 New 21 Game | Medium | Draw points and decide whether to stop before exceeding the limit |
+| #837 New 21 Game | Medium | Step through score probabilities, the sliding window, and the chance of stopping between K and N |
 | #840 Magic Squares In Grid | Medium | Count subgrids with unique digits and matching line sums |
 | #841 Keys and Rooms | Medium | Explore rooms, collect keys, and unlock new rooms |
 | #844 Backspace String Compare | Medium | Type and erase characters to compare strings |
