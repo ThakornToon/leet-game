@@ -27,23 +27,34 @@ export function mount(root) {
   let revealed = [];
   let remaining = [];
   let phase = "arrange";
+  let walkthroughStep = 0;
   const hand = element("div", "number-tiles");
   const deckView = element("div", "number-tiles");
   const revealedView = element("div", "number-tiles");
-  const checkButton = actionButton(t("ตรวจลำดับที่เปิด", "Check revealed order"), checkAnswer, "button-primary");
-  shell.board.append(
-    element("p", "lane-label", t("ไพ่ในมือ · เลือกเพื่อวางท้ายสำรับ", "Cards in hand · choose one to place at the deck bottom")),
-    hand,
-    element("p", "lane-label", t("สำรับ · บนสุดอยู่ซ้าย", "Deck · top is on the left")),
-    deckView,
-    element("p", "lane-label", t("ไพ่ที่เปิดแล้ว", "Revealed cards")),
-    revealedView,
+  const walkthrough = element("section", "module-guide reveal-walkthrough");
+  const walkthroughHeading = element("h3", "", t("วิธีคิดทีละขั้น", "Solution walkthrough"));
+  const walkthroughText = element("p");
+  const walkthroughTarget = element("div", "number-tiles");
+  const walkthroughDeck = element("div", "number-tiles");
+  const walkthroughRevealed = element("div", "number-tiles");
+  walkthrough.append(
+    walkthroughHeading,
+    walkthroughText,
+    element("p", "lane-label", t("ไพ่เรียงจากน้อยไปมาก", "Cards sorted in increasing order")),
+    walkthroughTarget,
+    element("p", "lane-label", t("คิวตำแหน่ง · หัวคิวอยู่ซ้าย", "Index queue · front is on the left")),
+    walkthroughDeck,
+    element("p", "lane-label", t("สำรับผลลัพธ์ · ช่องที่เติมแล้ว", "Result deck · filled positions")),
+    walkthroughRevealed,
   );
+  const checkButton = actionButton(t("ตรวจลำดับที่เปิด", "Check revealed order"), checkAnswer, "button-primary");
+  shell.board.append(walkthrough);
   shell.actions.append(
-    actionButton(t("เปิดไพ่ / ย้ายใบบนสุด", "Reveal / move top card"), revealNext, "button-primary"),
-    actionButton(t("ย้อนการจัดหนึ่งใบ", "Undo last placement"), undoPlacement, "button-outline"),
-    actionButton(t("สุ่มสำรับใหม่", "Randomize deck"), newRound, "button-secondary"),
-    checkButton,
+    actionButton(t("ขั้นก่อนหน้า", "Previous step"), previousStep, "button-outline"),
+    actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary"),
+    actionButton(t("ไปที่ผลลัพธ์", "Jump to result"), jumpToResult, "button-outline"),
+    actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline"),
+    actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), newRound, "button-outline"),
   );
   randomSizeLimitControl(shell.sidebar, {
     label: t("จำนวนไพ่สูงสุด", "Maximum number of cards"),
@@ -72,28 +83,53 @@ export function mount(root) {
 
   function render() {
     hand.replaceChildren(...cards.map((value) => actionButton(String(value), () => placeCard(value), "choice-tile")));
-    const displayedDeck = phase === "arrange" ? deck : remaining;
-    deckView.replaceChildren(...(displayedDeck.length
-      ? displayedDeck.map((value, index) => element("span", "choice-tile", `${index === 0 ? "↑ " : ""}${value}`))
-      : [element("span", "lane-empty", t("ยังไม่มีไพ่ในสำรับ", "The deck is empty"))]));
-    revealedView.replaceChildren(...(revealed.length
-      ? revealed.map((value) => element("span", "choice-tile is-selected", String(value)))
-      : [element("span", "lane-empty", t("ยังไม่มีไพ่ที่เปิด", "No cards revealed yet"))]));
     counter.replaceChildren(
       document.createTextNode(t("จัดแล้ว", "Placed")),
       element("strong", "", `${deck.length}/${totalCards}`),
       document.createTextNode(t(" · เปิดแล้ว", " · revealed")),
       element("strong", "", String(revealed.length)),
     );
-    hand.querySelectorAll("button").forEach((button) => {
-      button.disabled = phase !== "arrange";
-    });
-    shell.actions.children[0].disabled = phase !== "reveal" || remaining.length === 0;
-    shell.actions.children[1].disabled =
-      (phase !== "arrange" && !(phase === "reveal" && revealed.length === 0)) ||
-      deck.length === 0;
+    shell.actions.children[0].disabled = walkthroughStep === 0;
+    shell.actions.children[1].disabled = false;
     checkButton.disabled = phase !== "done";
+    const sorted = [...cards, ...deck].sort((a, b) => a - b);
+    const solution = buildSolution(sorted);
+    const step = solution[Math.min(walkthroughStep, solution.length - 1)];
+    walkthroughText.textContent = step?.text || "";
+    walkthroughTarget.replaceChildren(...(step?.sorted || []).map((value, index) => element("span", `choice-tile${index === step?.cardIndex ? " is-current" : " is-selected"}`, String(value))));
+    walkthroughDeck.replaceChildren(...(step?.queue || []).map((value, index) => element("span", `choice-tile${index === 0 ? " is-current" : ""}`, `${index === 0 ? "↑ " : ""}${value}`)));
+    walkthroughRevealed.replaceChildren(...(step?.result || []).map((value, index) => element("span", `choice-tile${value == null ? "" : " is-selected"}`, value == null ? "·" : String(value))));
+    shell.actions.children[0].disabled = walkthroughStep === 0;
+    shell.actions.children[1].disabled = walkthroughStep >= solution.length - 1;
+    shell.actions.children[2].disabled = walkthroughStep >= solution.length - 1;
   }
+
+  function buildSolution(sorted) {
+    const n = sorted.length;
+    const q = Array.from({ length: n }, (_, index) => index);
+    const result = Array(n).fill(null);
+    const steps = [{ text: t(`ขั้น 1: เรียงไพ่จากน้อยไปมาก แล้วเตรียมคิวตำแหน่ง 0 ถึง ${n - 1}`, `Step 1: Sort the cards, then prepare the index queue from 0 to ${n - 1}.`), sorted: [...sorted], cardIndex: -1, queue: [...q], result: [...result] }];
+    sorted.forEach((card, cardIndex) => {
+      const position = q.shift();
+      result[position] = card;
+      const rotated = q.length ? q.shift() : null;
+      if (rotated !== null) q.push(rotated);
+      steps.push({ text: t(`ขั้น ${steps.length + 1}: วางไพ่ ${card} ที่ช่อง ${position}${rotated === null ? " คิวหมดพอดี" : ` จากนั้นย้าย index ${rotated} ไปท้ายคิว`}`, `Step ${steps.length + 1}: Place card ${card} in slot ${position}${rotated === null ? "; the queue is now empty" : `, then move index ${rotated} to the queue back`}.`), sorted: [...sorted], cardIndex, queue: [...q], result: [...result] });
+    });
+    return steps;
+  }
+  function nextStep() {
+    const lastStep = buildSolution([...cards, ...deck].sort((a, b) => a - b)).length - 1;
+    walkthroughStep = Math.min(walkthroughStep + 1, lastStep);
+    render();
+  }
+  function previousStep() { walkthroughStep = Math.max(0, walkthroughStep - 1); render(); }
+  function jumpToResult() {
+    walkthroughStep = buildSolution([...cards, ...deck].sort((a, b) => a - b)).length - 1;
+    render();
+  }
+  function restart() { walkthroughStep = 0; newRoundSame(); }
+  function newRoundSame() { cards = [...cards, ...deck]; deck = []; revealed = []; remaining = []; phase = "arrange"; render(); }
 
   function placeCard(value) {
     if (phase !== "arrange") return;
@@ -162,6 +198,7 @@ export function mount(root) {
     revealed = [];
     remaining = [];
     phase = "arrange";
+    walkthroughStep = 0;
     clearFeedback(shell);
     setStatus(shell, t("เลือกไพ่เพื่อสร้างสำรับ แล้วลองเปิดตามกติกา", "Choose cards to build a deck, then reveal them using the rule."));
     render();

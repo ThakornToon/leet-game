@@ -2,20 +2,180 @@ import { actionButton, clearFeedback, createGameShell, element, gridDimensionsCo
 const problem=Number(new URLSearchParams(location.search).get("problem"));
 export function mount(root){if(problem===934)return mountBridge(root);if(problem===959)return mountSlashes(root);return mountDistanceOrder(root);}
 function mountBridge(root){
-  const shell=createGameShell(root,{title:t("สร้างสะพานสั้นที่สุด","Shortest Bridge"),description:t("เชื่อมเกาะสองเกาะด้วยการพลิกช่องน้ำให้น้อยที่สุด","Connect two islands by flipping the fewest water cells.")});let n=6,islands,chosen=new Set();const board=element("div","path-count-grid");shell.board.append(board);shell.actions.append(actionButton(t("ตรวจสะพาน","Check bridge"),check,"button-primary"),actionButton(t("เริ่มใหม่","Restart"),reset,"button-outline"));sidePanel(shell.sidebar,t("เชื่อมเกาะ","Connect the islands"),t("เลือกช่องน้ำระหว่างเกาะ","Choose water between islands"),t("เลือกช่องที่ติดกันเป็นเส้นทางต่อเนื่องจากเกาะหนึ่งไปอีกเกาะ","Choose a connected route of water cells between the islands."));gridDimensionsControl(shell.sidebar,{rows:n,cols:n,minRows:5,minCols:5,maxRows:20,maxCols:20,square:true,onApply:size=>{n=size;reset();}});
-  function makeIslands(){islands=new Set(["1,1","1,2",`${n-2},${n-2}`,`${n-2},${n-1}`]);}
-  function distance(){return 2*n-8;}
-  function render(){board.style.setProperty("--path-cols",n);board.replaceChildren(...Array.from({length:n*n},(_,i)=>{const r=Math.floor(i/n),c=i%n,k=`${r},${c}`;const isLand=islands.has(k);const b=actionButton(isLand?"■":chosen.has(k)?"◆":"·",()=>{if(!isLand){chosen.has(k)?chosen.delete(k):chosen.add(k);render();}},`matrix-cell${isLand?" is-open":chosen.has(k)?" is-selected":""}`);return b;}));}
-  function check(){const start="1,1",goal=`${n-2},${n-2}`,visited=new Set([start]),queue=[[1,1]];for(let i=0;i<queue.length;i++){const [r,c]=queue[i];for(const [rr,cc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){const key=`${rr},${cc}`;if(rr<0||rr>=n||cc<0||cc>=n||visited.has(key)||(!islands.has(key)&&!chosen.has(key)))continue;visited.add(key);queue.push([rr,cc]);}}const connected=visited.has(goal);const minimum=distance();if(connected&&chosen.size===minimum){setStatus(shell,t("เชื่อมเกาะด้วยสะพานสั้นที่สุดแล้ว!","You built a shortest bridge!"),"success");showFeedback(shell,"success",t(`${minimum} ช่องน้ำ`,`${minimum} water cells`));}else setStatus(shell,t(`เลือก ${chosen.size} ช่อง; สะพานสั้นสุดยาว ${minimum}`,`${chosen.size} cells selected; the shortest bridge uses ${minimum}.`),"error");}
-  function reset(){makeIslands();chosen=new Set();clearFeedback(shell);render();}reset();
+  const shell=createGameShell(root,{title:t("สะพานสั้นที่สุด","Shortest Bridge"),description:t("ขยาย BFS ทีละชั้นจากเกาะ A เมื่อถึงเกาะ B ให้นับช่องน้ำในเส้นทางที่พบ","Expand BFS one layer at a time from island A. When it reaches island B, count the water cells on that path.")});
+  let n=6,startIsland,goalIsland,steps=[],step=0,solution=new Set(),answer=0;
+  const board=element("div","path-count-grid"),explain=element("p","target-label"),legend=element("p","bridge-legend");shell.board.append(legend,board,explain);
+  const prev=actionButton(t("ขั้นก่อนหน้า","Previous step"),()=>move(-1)),next=actionButton(t("ขั้นถัดไป","Next step"),()=>move(1),"button-primary");
+  shell.actions.append(prev,next,actionButton(t("ไปที่ผลลัพธ์","Jump to result"),()=>{step=steps.length-1;render();}),actionButton(t("เริ่มใหม่","Restart"),()=>{step=0;clearFeedback(shell);render();}),actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),reset));
+  sidePanel(shell.sidebar,t("สัญลักษณ์","Legend"),t("A เกาะเริ่มต้น · B เกาะเป้าหมาย · ฟ้า ช่องน้ำที่ BFS กำลังสำรวจ · เหลือง เส้นทางสั้นสุด","A start island · B target island · Blue water explored by BFS · Yellow shortest path"),t("จำนวนช่องพลิกนับจากเส้นทางสั้นสุดที่ BFS พบ ไม่ใช่จำนวนช่องที่สำรวจ","The flip count comes from the shortest path found by BFS, not all explored cells."));
+  gridDimensionsControl(shell.sidebar,{rows:n,cols:n,minRows:5,minCols:5,maxRows:20,maxCols:20,square:true,onApply:size=>{n=size;reset();}});
+  const key=(r,c)=>`${r},${c}`;
+  function reset(){
+    const placements=[];for(let r=0;r<n;r++)for(let c=0;c<n-1;c++)placements.push([[r,c],[r,c+1]]);
+    let a,b;do{a=placements[randomInteger(0,placements.length-1)];b=placements[randomInteger(0,placements.length-1)];}while(a.some(([r,c])=>b.some(([rr,cc])=>Math.abs(r-rr)+Math.abs(c-cc)<=1)));
+    startIsland=new Set(a.map(([r,c])=>key(r,c)));goalIsland=new Set(b.map(([r,c])=>key(r,c)));
+    const islands=new Set([...startIsland,...goalIsland]),queue=[...startIsland],parent=new Map(),dist=new Map();for(const cell of startIsland)dist.set(cell,0);
+    const layers=[{frontier:new Set(startIsland),explored:new Set(),found:false}];let target=null;
+    for(let head=0;head<queue.length&&!target;head++){const cell=queue[head],[r,c]=cell.split(",").map(Number),d=dist.get(cell);for(const [rr,cc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){if(rr<0||rr>=n||cc<0||cc>=n)continue;const nk=key(rr,cc);if(goalIsland.has(nk)){parent.set(nk,cell);target=nk;break;}if(islands.has(nk)||dist.has(nk))continue;dist.set(nk,d+1);parent.set(nk,cell);queue.push(nk);while(layers.length<=d+1)layers.push({frontier:new Set(),explored:new Set(),found:false});layers[d+1].frontier.add(nk);layers[d+1].explored.add(nk);}}
+    solution=new Set();answer=0;if(target){let cell=parent.get(target);while(cell&&!startIsland.has(cell)){solution.add(cell);answer++;cell=parent.get(cell);}const foundLayer=Math.max(1,...[...dist.values()]);while(layers.length<=foundLayer)layers.push({frontier:new Set(),explored:new Set(),found:false});layers[foundLayer].found=true;}
+    steps=layers;step=0;clearFeedback(shell);render();
+  }
+  function render(){const st=steps[step]||steps.at(-1),done=st.found||step===steps.length-1;legend.textContent=t("A เกาะเริ่มต้น · B เกาะเป้าหมาย · ฟ้า กำลังสำรวจ · เหลือง เส้นทางสั้นสุด","A start island · B target island · Blue exploring · Yellow shortest path");board.style.setProperty("--path-cols",n);board.replaceChildren(...Array.from({length:n*n},(_,i)=>{const r=Math.floor(i/n),c=i%n,k=key(r,c),a=startIsland.has(k),b=goalIsland.has(k),path=done&&solution.has(k),active=!done&&st.frontier.has(k);return element("div",`matrix-cell${a?" bridge-start":b?" bridge-goal":path?" bridge-path":active?" bridge-water":""}`,a?"A":b?"B":path?"◆":active?"≈":"·");}));prev.disabled=step===0;next.disabled=step===steps.length-1;explain.textContent=done?t(`พบเกาะ B แล้ว: เส้นทางสั้นที่สุดพลิกช่องน้ำ ${answer} ช่อง`,`Reached island B: the shortest path flips ${answer} water cells.`):t(`ขั้น BFS ${step}: กำลังสำรวจช่องน้ำ ${st.frontier.size} ช่องในระยะนี้`,`BFS step ${step}: exploring ${st.frontier.size} water cells at this distance.`);setStatus(shell,t(`ชั้น ${step} จาก ${steps.length-1}`,`Layer ${step} of ${steps.length-1}`));}
+  function move(delta){step=Math.max(0,Math.min(steps.length-1,step+delta));render();}reset();
 }
 function mountSlashes(root){
-  const shell=createGameShell(root,{title:t("นับพื้นที่จากเส้นทแยง","Regions Cut By Slashes"),description:t("เส้น / และ \\\\ แบ่งช่องเป็นสามเหลี่ยม จงนับพื้นที่ปิดทั้งหมด","Slashes split each cell into regions. Count the enclosed areas.")});let n=3,grid;const board=element("div","path-count-grid");const input=element("input","module-input");input.type="number";input.min="1";const label=element("label","module-field",t("จำนวนพื้นที่","Number of regions"));label.append(input);shell.board.append(board,label);shell.actions.append(actionButton(t("ตรวจจำนวนพื้นที่","Check regions"),check,"button-primary"),actionButton(t("สุ่มเส้นใหม่","New slashes"),reset,"button-secondary"));sidePanel(shell.sidebar,t("เส้นแบ่งพื้นที่","Region boundaries"),t("แตะช่องเพื่อเปลี่ยนเส้น","Click a cell to change its slash"),t("วนสถานะว่าง → / → \\\\ → ว่าง แล้วนับพื้นที่ที่เกิดขึ้น","Cycle blank → / → \\\\ → blank, then count the resulting regions."));gridDimensionsControl(shell.sidebar,{rows:n,cols:n,maxRows:20,maxCols:20,square:true,onApply:size=>{n=size;reset();}});
-  function expanded(){const size=n*3;const cells=Array.from({length:size},()=>Array(size).fill(0));for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(grid[r][c]==="/")for(let k=0;k<3;k++)cells[r*3+2-k][c*3+k]=1;else if(grid[r][c]==="\\")for(let k=0;k<3;k++)cells[r*3+k][c*3+k]=1;}return cells;}
-  function regions(){const cells=expanded(),size=cells.length;let total=0;for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!cells[r][c]){total++;const stack=[[r,c]];cells[r][c]=1;while(stack.length){const [rr,cc]=stack.pop();for(const [nr,nc] of [[rr-1,cc],[rr+1,cc],[rr,cc-1],[rr,cc+1]])if(nr>=0&&nr<size&&nc>=0&&nc<size&&!cells[nr][nc]){cells[nr][nc]=1;stack.push([nr,nc]);}}}return total;}
-  function render(){board.style.setProperty("--path-cols",n);board.replaceChildren(...grid.flatMap((row,r)=>row.map((v,c)=>{const b=actionButton(v||"·",()=>{grid[r][c]=v===""?"/":v==="/"?"\\":"";clearFeedback(shell);render();},"matrix-cell");return b;})));}
-  function check(){if(Number(input.value)===regions()){setStatus(shell,t("นับพื้นที่ถูกต้อง!","Correct region count!"),"success");showFeedback(shell,"success",t(`${input.value} พื้นที่`,` ${input.value} regions`));}else setStatus(shell,t(`กระดานนี้แบ่งได้ ${regions()} พื้นที่`,`This board contains ${regions()} regions.`),"error");}
-  function reset(){grid=Array.from({length:n},()=>Array.from({length:n},()=>["","/","\\"][randomInteger(0,2)]));input.value="";clearFeedback(shell);render();}reset();
+  const shell=createGameShell(root,{
+    title:t("นับพื้นที่จากเส้นทแยง","Regions Cut By Slashes"),
+    description:t("แต่ละช่องถูกแบ่งเป็นสามเหลี่ยมด้วย / หรือ \\\\ จึงเกิดพื้นที่หลาย ๆ พื้นที่ในกระดาน จงนับพื้นที่ที่เชื่อมต่อกันทั้งหมด และลองเปลี่ยนเส้นเพื่อดูจำนวนพื้นที่เปลี่ยนอย่างไร","Each cell is split into triangles by / or \\\\, so one grid holds several regions. Count every connected region, then change slashes to watch the count change."),
+  });
+  const EMPTY="·", SLASH1="/", SLASH2="\\";
+  const STATES=[EMPTY,SLASH1,SLASH2];
+  let n=3,grid=[],regions=[],cellRegions=new Map(),totalRegions=0,stepIndex=0,autoTimer=null;
+  const board=element("div","slash-grid");
+  const expandedBoard=element("div","slash-expanded-grid");
+  const summary=element("p","target-label");
+  const legend=element("p","module-side-description");
+  const detail=element("p","module-side-description");
+  const stepChips=element("div","slash-step-chips");
+  shell.board.append(board,expandedBoard,summary,detail,legend,stepChips);
+  const prev=actionButton(t("ขั้นก่อนหน้า","Previous step"),()=>move(-1),"button-outline");
+  const next=actionButton(t("ขั้นถัดไป","Next step"),()=>move(1),"button-primary");
+  const auto=actionButton(t("เล่นอัตโนมัติ","Auto play"),toggleAuto,"button-secondary");
+  const resultButton=actionButton(t("ไปที่ผลลัพธ์","Jump to result"),()=>{stepIndex=regions.length-1;render();},"button-outline");
+  const restart=actionButton(t("เริ่มใหม่","Restart"),restartGame,"button-outline");
+  const random=actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),()=>{stopAuto();generate();},"button-outline");
+  shell.actions.append(prev,next,auto,resultButton,restart,random);
+  sidePanel(shell.sidebar,t("เส้นแบ่งพื้นที่","Region boundaries"),t("ว่าง → / → \\\\ → ว่าง","Blank → / → \\\\ → blank"),t("แตะช่องเพื่อเปลี่ยนเส้น แล้วเดินขั้นเพื่อดูพื้นที่ที่แยกออกทีละขั้น","Click a cell to change its slash, then walk the steps to see how regions split."));
+  gridDimensionsControl(shell.sidebar,{rows:n,cols:n,minRows:1,maxRows:20,square:true,onApply:size=>{n=size;generate();}});
+
+  function expandedGrid(){
+    const size=n*3,cells=Array.from({length:size},()=>Array(size).fill(false));
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      if(grid[r][c]===SLASH1)for(let k=0;k<3;k++)cells[r*3+2-k][c*3+k]=true;
+      else if(grid[r][c]===SLASH2)for(let k=0;k<3;k++)cells[r*3+k][c*3+k]=true;
+    }
+    return cells;
+  }
+
+  function flood(start,expanded){
+    const size=expanded.length,seen=new Set([`${start[0]},${start[1]}`]),queue=[start],cells=[];
+    while(queue.length){
+      const [r,c]=queue.shift();
+      cells.push([r,c]);
+      for(const [nr,nc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
+        if(nr<0||nr>=size||nc<0||nc>=size||expanded[nr][nc])continue;
+        const key=`${nr},${nc}`;
+        if(seen.has(key))continue;
+        seen.add(key);
+        queue.push([nr,nc]);
+      }
+    }
+    return cells;
+  }
+
+  function computeRegions(){
+    const expanded=expandedGrid();
+    const seen=new Set(),list=[];
+    for(let r=0;r<expanded.length;r++)for(let c=0;c<expanded.length;c++){
+      if(expanded[r][c]||seen.has(`${r},${c}`))continue;
+      const cells=flood([r,c],expanded);
+      cells.forEach(([rr,cc])=>seen.add(`${rr},${cc}`));
+      list.push(cells);
+    }
+    const cellRegions=new Map();
+    list.forEach((region,index)=>{
+      for(const [r,c] of region){
+        const key=`${Math.floor(r/3)},${Math.floor(c/3)}`;
+        if(!cellRegions.has(key))cellRegions.set(key,[]);
+        cellRegions.get(key).push(index);
+      }
+    });
+    return {regions:list,cellRegions,total:list.length};
+  }
+
+  function generate(){
+    stopAuto();
+    grid=Array.from({length:n},()=>Array.from({length:n},()=>STATES[randomInteger(0,2)]));
+    const result=computeRegions();
+    regions=result.regions;
+    cellRegions=result.cellRegions;
+    totalRegions=result.total;
+    stepIndex=0;
+    clearFeedback(shell);
+    setStatus(shell,t("กดขั้นถัดไปเพื่อดูพื้นที่ทีละพื้นที่","Press Next step to reveal each region one by one."));
+    render();
+  }
+
+  function restartGame(){
+    stopAuto();
+    generate();
+  }
+
+  function stopAuto(){
+    if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+    auto.textContent=t("เล่นอัตโนมัติ","Auto play");
+  }
+
+  function toggleAuto(){
+    if(autoTimer){stopAuto();return;}
+    auto.textContent=t("หยุดอัตโนมัติ","Stop auto");
+    autoTimer=setInterval(()=>{
+      if(stepIndex>=regions.length-1){
+        stopAuto();
+        setStatus(shell,t(`จบแล้ว: กระดานนี้มี ${totalRegions} พื้นที่`,`Done: this board has ${totalRegions} regions.`),"success");
+        showFeedback(shell,"success",t(`นับพื้นที่ทั้งหมด ${totalRegions} พื้นที่`,`Found ${totalRegions} regions in total.`));
+        return;
+      }
+      stepIndex++;
+      render();
+    },900);
+  }
+
+  function move(delta){
+    stopAuto();
+    stepIndex=Math.max(0,Math.min(regions.length-1,stepIndex+delta));
+    render();
+  }
+
+  function render(){
+    board.style.setProperty("--slash-cols",String(n));
+    board.hidden=true;
+    const expanded=expandedGrid(),size=n*3,active=regions[stepIndex]||[],activeSet=new Set(active.map(([r,c])=>`${r},${c}`));
+    expandedBoard.style.setProperty("--slash-expanded-cols",String(size));
+    let seq=0;expandedBoard.replaceChildren(...Array.from({length:size*size},(_,i)=>{const r=Math.floor(i/size),c=i%size,key=`${r},${c}`,blocked=expanded[r][c],inRegion=activeSet.has(key);if(inRegion)seq++;const cell=element("div",`slash-expanded-cell${blocked?" is-wall":inRegion?` slash-region-${stepIndex%6}`:""}`,inRegion?String(seq):"");return cell;}));
+    board.replaceChildren(...grid.flatMap((row,r)=>row.map((value,c)=>{
+      const outer=element("div","slash-cell");
+      const ids=cellRegions.get(`${r},${c}`)||[];
+      const id=ids.find(regionId=>regionId===stepIndex);
+      const mini=Array.from({length:9},(_,i)=>element("span",`slash-mini${id!==undefined&&((i+Math.floor(r/3)+Math.floor(c/3))%3)!==0?` slash-region-${id%6}`:""}`));
+      const glyph=element("span","slash-glyph",value===EMPTY?"":value);
+      mini.forEach(cell=>outer.append(cell));outer.append(glyph);
+      outer.title=t(`ช่อง ${r+1}, ${c+1}: ${value===EMPTY?"ไม่มีเส้น":value}`,`Cell ${r+1}, ${c+1}: ${value===EMPTY?"no slash":value}`);
+      outer.addEventListener("click",()=>{
+        const at=(STATES.indexOf(value)+1)%STATES.length;
+        grid[r][c]=STATES[at];
+        generate();
+      });
+      return outer;
+    })));
+    const regionsShown=Math.min(stepIndex+1,regions.length);
+    const maxPerCell=Math.max(1,...[...cellRegions.values()].map(ids=>ids.length));
+    summary.textContent=t(
+      `ขั้น ${stepIndex+1}/${regions.length}: เปิดเผยพื้นที่ ${regionsShown} จาก ${regions.length} · แต่ละช่องมีสูงสุด ${maxPerCell} พื้นที่`,
+      `Step ${stepIndex+1}/${regions.length}: ${regionsShown} of ${regions.length} regions revealed · each cell holds up to ${maxPerCell} regions`,
+    );
+    detail.textContent=t(`กำลังดูพื้นที่ ${stepIndex+1}: พบ ${regions[stepIndex]?.length||0} ช่องย่อยที่เชื่อมถึงกัน`, `Region ${stepIndex+1}: ${regions[stepIndex]?.length||0} connected mini-cells.`);
+    detail.textContent+=t(" · ตัวเลขเรียงตามลำดับช่องที่เชื่อมกัน · เส้นหนาคือขอบช่องเดิม"," · Numbers order the connected cells · thick lines mark original cell borders");
+    legend.textContent=t(
+      `พื้นที่ที่ 1–${regionsShown}: แสดงสี · พื้นที่ ${regionsShown+1}–${regions.length}: ยังไม่เปิดเผย · แต่ละช่องที่มีหลายพื้นที่ใช้สีสลับ`,
+      `Regions 1–${regionsShown}: highlighted · regions ${regionsShown+1}–${regions.length}: hidden · cells with several regions cycle through colors`,
+    );
+    prev.disabled=stepIndex===0;
+    next.disabled=stepIndex===regions.length-1;
+    stepChips.replaceChildren(...regions.map((_,index)=>element("span",`slash-chip${index<=stepIndex?" is-active":""}`,String(index+1))));
+  }
+
+  generate();
 }
 function mountDistanceOrder(root){
   const shell=createGameShell(root,{title:t("เรียงช่องตามระยะ","Matrix Cells in Distance Order"),description:t("เลือกช่องทั้งหมดโดยเรียงตามระยะ Manhattan จากจุดเริ่ม","Select every cell in order of Manhattan distance from the starting point.")});let rows=5,cols=6,start,cells,step=0;const board=element("div","path-count-grid");shell.board.append(board);shell.actions.append(actionButton(t("เริ่มใหม่","Restart"),()=>{step=0;render();},"button-secondary"));sidePanel(shell.sidebar,t("ระยะ Manhattan","Manhattan distance"),t("แนวนอน + แนวตั้ง","Horizontal + vertical"),t("นับจำนวนแถวและคอลัมน์ที่ต่างกัน ไม่เดินทแยง","Count row and column differences; diagonal distance is not direct."));gridDimensionsControl(shell.sidebar,{rows,cols,maxRows:20,maxCols:20,onApply:(r,c)=>{rows=r;cols=c;reset();}});
