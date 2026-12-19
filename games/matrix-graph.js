@@ -1,4 +1,4 @@
-import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, comparePanel, createGameShell, element, gridDimensionsControl, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 const problem=Number(new URLSearchParams(location.search).get("problem"));
 export function mount(root){if(problem===934)return mountBridge(root);if(problem===959)return mountSlashes(root);return mountDistanceOrder(root);}
 function mountBridge(root){
@@ -178,8 +178,84 @@ function mountSlashes(root){
   generate();
 }
 function mountDistanceOrder(root){
-  const shell=createGameShell(root,{title:t("เรียงช่องตามระยะ","Matrix Cells in Distance Order"),description:t("เลือกช่องทั้งหมดโดยเรียงตามระยะ Manhattan จากจุดเริ่ม","Select every cell in order of Manhattan distance from the starting point.")});let rows=5,cols=6,start,cells,step=0;const board=element("div","path-count-grid");shell.board.append(board);shell.actions.append(actionButton(t("เริ่มใหม่","Restart"),()=>{step=0;render();},"button-secondary"));sidePanel(shell.sidebar,t("ระยะ Manhattan","Manhattan distance"),t("แนวนอน + แนวตั้ง","Horizontal + vertical"),t("นับจำนวนแถวและคอลัมน์ที่ต่างกัน ไม่เดินทแยง","Count row and column differences; diagonal distance is not direct."));gridDimensionsControl(shell.sidebar,{rows,cols,maxRows:20,maxCols:20,onApply:(r,c)=>{rows=r;cols=c;reset();}});
-  function reset(){start=[Math.floor(rows/2),Math.floor(cols/2)];cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([r,c]);cells.sort((a,b)=>(Math.abs(a[0]-start[0])+Math.abs(a[1]-start[1]))-(Math.abs(b[0]-start[0])+Math.abs(b[1]-start[1])));step=0;clearFeedback(shell);render();}
-  function render(){board.style.setProperty("--path-cols",cols);board.replaceChildren(...Array.from({length:rows*cols},(_,i)=>{const r=Math.floor(i/cols),c=i%cols;const b=actionButton(r===start[0]&&c===start[1]?"S":"·",()=>visit(r,c),`matrix-cell${step>0&&cells[step-1]?.[0]===r&&cells[step-1]?.[1]===c?" is-selected":""}`);b.disabled=step===cells.length;return b;}));}
-  function visit(r,c){const [er,ec]=cells[step]||[];if(r!==er||c!==ec){setStatus(shell,t("เลือกช่องที่อยู่ใกล้จุดเริ่มที่สุดในบรรดาที่ยังเหลือ","Choose a closest remaining cell to the start."),"error");return;}step++;if(step===cells.length){setStatus(shell,t("เรียงครบทุกช่องแล้ว!","All cells are ordered!"),"success");showFeedback(shell,"success",t("ระยะ Manhattan จากน้อยไปมาก","Manhattan distance, ascending."));}render();}reset();
+  const shell=createGameShell(root,{title:t("เรียงช่องตามระยะ","Matrix Cells in Distance Order"),description:t("เลือกช่องทุกช่องในกระดานตามระยะ Manhattan ที่เพิ่มขึ้นจากจุดเริ่ม แต่ช่องที่ระยะเท่ากันให้เรียงตามลำดับแถว-คอลัมน์; กดปุ่มถัดไปเพื่อแสดงผลทีละชั้นระยะ","Pick every cell in the board in increasing Manhattan distance from the start. Cells at the same distance come in row-then-column order, and Next shows one distance layer at a time.")});
+  let rows=5,cols=6,start,cells=[],layers=[],step=0,distanceTimer=null,startCell;
+  const board=element("div","path-count-grid");
+  const info=element("p","target-label","");
+  const detail=element("p","module-side-description","");
+  const showRow=element("div","dg-chips");
+  shell.board.append(board,showRow,detail,info);
+  const prev=actionButton(t("ขั้นก่อนหน้า","Previous step"),()=>distanceMove(-1),"button-outline");
+  const next=actionButton(t("ขั้นถัดไป","Next step"),()=>distanceMove(1),"button-primary");
+  const autoButton=actionButton(t("เล่นอัตโนมัติ","Auto play"),distanceAuto,"button-secondary");
+  const resultButton=actionButton(t("ไปที่ผลลัพธ์","Jump to result"),()=>{distanceStopAuto();step=layers.length-1;distanceRender();},"button-outline");
+  const restart=actionButton(t("เริ่มใหม่","Restart"),distanceReset,"button-outline");
+  const random=actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),()=>{distanceStopAuto();distanceReset();},"button-outline");
+  shell.actions.append(prev,next,autoButton,resultButton,restart,random);
+  sidePanel(shell.sidebar,t("กฎการเรียง","Ordering rules"),t("ระยะ Manhattan","Manhattan distance"),t("0<i+j<= (rows-1)+(cols-1) ด้วยระยะสั้นก่อน ถ้าเท่ากันให้เรียงตามแถวแล้วคอลัมน์ (ลำดับที่กำหนด) ไม่ใช่สุ่ม","0 <= d <= (rows-1)+(cols-1). Smaller distance first; ties are ordered by row then column, which is the convention, not a random tie-break."));
+  comparePanel(shell.sidebar,t("ความซับซ้อน","Complexity"),t("ทุกช่องบนกระดาน","All cells on the board"),t("ห่างจากจุดเริ่มด้วย Manhattan แล้วจัดกลุ่มตามระยะ","Measure Manhattan from the start, then group by distance"),[[t("เวลา","Time"),`O(n*m*log(n*m))`,t("เรียงทุกช่อง","sort all cells")],[t("หน่วยความจำ","Space"),`O(n*m)`,t("เก็บช่องและรายชั้น","store cells and layers")]]);
+  gridDimensionsControl(shell.sidebar,{rows,cols,maxRows:20,maxCols:20,onApply:(r,c)=>{rows=r;cols=c;distanceReset();}});
+  const key=(r,c)=>`${r},${c}`;
+  function tieIndex([r,c]){return r*cols+c;}
+  function distanceComputeLayers(){
+    start=[Math.floor(rows/2),Math.floor(cols/2)];
+    startCell=start;
+    cells=[];
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([r,c]);
+    cells.sort((a,b)=>(Math.abs(a[0]-startCell[0])+Math.abs(a[1]-startCell[1]))-(Math.abs(b[0]-startCell[0])+Math.abs(b[1]-startCell[1]))||tieIndex(a)-tieIndex(b));
+    const groups=new Map();
+    for(const cell of cells){const d=Math.abs(cell[0]-startCell[0])+Math.abs(cell[1]-startCell[1]);if(!groups.has(d))groups.set(d,[]);groups.get(d).push(cell);}
+    return [...groups.entries()].map(([d,cs])=>({d,cells:cs}));
+  }
+  function distanceReset(){
+    distanceStopAuto();
+    layers=distanceComputeLayers();
+    step=0;
+    clearFeedback(shell);
+    distanceRender();
+  }
+  function distanceMove(delta){step=Math.max(0,Math.min(layers.length-1,step+delta));distanceRender();}
+  function distanceAuto(){
+    if(distanceTimer){distanceStopAuto();setStatus(shell,t("หยุดการเล่นอัตโนมัติ","Auto play paused."));return;}
+    if(step>=layers.length-1)step=0;
+    autoButton.textContent=t("หยุดอัตโนมัติ","Stop auto");
+    distanceTimer=setInterval(()=>{if(step>=layers.length-1){distanceStopAuto();setStatus(shell,t("เล่นอัตโนมัติจบแล้ว","Auto play finished."));return;}step+=1;distanceRender();},1100);
+    setStatus(shell,t("กำลังเล่นอัตโนมัติ…","Auto playing…"));
+  }
+  function distanceStopAuto(){if(distanceTimer){clearInterval(distanceTimer);distanceTimer=null;}autoButton.textContent=t("เล่นอัตโนมัติ","Auto play");}
+  function distanceIsDone(){return step>=layers.length-1;}
+  function distanceText(layer){const d=layer.d;return d===0?t("ช่องเริ่ม","start cell"):d===1?t("ระยะ 1","distance 1"):t(`ระยะ ${d}`,`distance ${d}`);}
+  function distanceRender(){
+    const layer=layers[step];
+    board.style.setProperty("--path-cols",cols);
+    board.replaceChildren(...Array.from({length:rows*cols},(_,i)=>{
+      const r=Math.floor(i/cols),c=i%cols;
+      const dist=Math.abs(r-startCell[0])+Math.abs(c-startCell[1]);
+      const inLayer=layer.cells.some(([rr,cc])=>rr===r&&cc===c);
+      const isStart=r===startCell[0]&&c===startCell[1];
+      const b=actionButton("",()=>{},"matrix-cell");
+      if(isStart)b.classList.add("is-start");
+      if(inLayer)b.classList.add(distanceIsDone()?"is-last":"is-current");
+      else b.classList.add("is-pending");
+      const label=r===startCell[0]&&c===startCell[1]?"S":inLayer?"●":"·";
+      b.textContent=label;
+      b.disabled=true;
+      b.setAttribute("aria-label",t(`แถว ${r+1} คอลัมน์ ${c+1} ระยะ ${dist}`,`row ${r+1} column ${c+1} distance ${dist}`));
+      return b;
+    }));
+    prev.disabled=step===0;
+    next.disabled=distanceIsDone();
+    resultButton.disabled=distanceIsDone();
+    const remaining=layers.length-1-step;
+    showRow.replaceChildren(
+      element("span","dg-chip",t(`ชั้น ${step+1} / ${layers.length}`,`layer ${step+1} of ${layers.length}`)),
+      element("span","dg-chip",distanceText(layer)),
+      element("span","dg-chip",t(`เหลือ ${remaining} ชั้น`,`${remaining} layer(s) left`)),
+      element("span","dg-chip",t(`จุดเริ่ม (${startCell[0]+1}, ${startCell[1]+1})`,`start (${startCell[0]+1}, ${startCell[1]+1})`)),
+    );
+    detail.textContent=t(`ชั้นนี้มี ${layer.cells.length} ช่อง: ${layer.cells.map(([r,c])=>`(${r+1}, ${c+1})`).join(", ")}`,`This layer has ${layer.cells.length} cells: ${layer.cells.map(([r,c])=>`(${r+1}, ${c+1})`).join(", ")}.`);
+    info.textContent=distanceIsDone()?t(`เรียงครบทุกช่องแล้ว — ระยะที่ใช้คือ ${layer.d}`,`All cells are ordered — farthest distance is ${layer.d}.`):t(`กำลังแสดงระยะ ${layer.d}: ${layer.cells.length} ช่อง`,`Showing distance ${layer.d}: ${layer.cells.length} cells.`);
+    setStatus(shell,t(`ชั้น ${step+1} จาก ${layers.length} (ระยะ ${layer.d})`,`Layer ${step+1} of ${layers.length} (distance ${layer.d})`),distanceIsDone()?"success":"");
+  }
+  distanceReset();
 }
