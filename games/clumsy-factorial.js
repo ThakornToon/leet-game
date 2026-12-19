@@ -50,7 +50,7 @@ export function mount(root) {
   const stepMath = element("p", "obp-step-math", "");
   stepCard.append(stepKicker, stepTitle, stepBody, stepMath);
 
-  const stage = element("div", "bsc-lanes");
+  const stage = element("div", "bsc-lanes clumsy-lanes");
 
   const logSection = element("section", "obp-log-section");
   const logTitle = element("p", "obp-log-title", t("ลำดับการคำนวณ (คลิกเพื่อข้ามไปขั้นนั้น)", "Evaluation history (click to jump)"));
