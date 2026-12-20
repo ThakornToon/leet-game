@@ -7,8 +7,7 @@ import {
   buildNaryLevelOrderSteps,
   generateNaryTree,
 } from "./nary-tree-level-order-core.js";
-const problem=Number(new URLSearchParams(location.search).get("problem"));
-export function mount(root){if(problem===429)return mountNary(root);return mountDelete(root);}
+export function mount(root){return mountNary(root);}
 function mountNary(root){
   const shell=createGameShell(root,{
     title:t("เดิน N-ary tree ทีละชั้น","N-ary Tree Level Order Traversal"),
@@ -283,7 +282,7 @@ function mountNary(root){
     previousButton.disabled=stepIndex===0;
     nextButton.disabled=step.kind==="done";
     autoButton.disabled=step.kind==="done";
-    autoButton.textContent=autoTimer===null?t("เล่นอัตโนมัติ","Auto play"):t("หยุดเล่นอัตโนมัติ","Stop autoplay");
+    autoButton.textContent=autoTimer===null?t("เล่นอัตโนมัติ","Auto play"):t("หยุดอัตโนมัติ","Stop auto");
     if(step.kind==="done"){
       setStatus(shell,t("เดินครบทุกระดับแล้ว!","All levels traversed!"),"success");
       showFeedback(shell,"success",step.levels.map(values=>`[${values.join(", ")}]`).join(" · "));
@@ -340,10 +339,4 @@ function mountNary(root){
     clearFeedback(shell);
     render();
   }
-}
-function mountDelete(root){
-  const shell=createGameShell(root,{title:t("ลบโหนดใน BST","Delete Node in a BST"),description:t("ลบค่า 3 แล้วรักษาคุณสมบัติการค้นหาของต้นไม้","Delete value 3 while preserving the binary search tree property.")});let deleted=false;const tree=element("div","tree-view");shell.board.append(tree);shell.actions.append(actionButton(t("ลบโหนด 3","Delete node 3"),remove,"button-primary"),actionButton(t("เริ่มใหม่","Restart"),reset,"button-secondary"));sidePanel(shell.sidebar,t("ลบแล้วจัดต้นไม้","Delete and preserve order"),t("แทนด้วย inorder successor","Replace with the inorder successor"),t("โหนด 3 มีลูกสองตัว จึงแทนด้วยค่า 4 แล้วนำโหนด 4 เดิมออก","Node 3 has two children, so replace it with 4 and remove the original 4 node."));
-  function render(){const rows=deleted?[[5],[4,7],[2,"·",6,8]]:[[5],[3,7],[2,4,6,8]];tree.replaceChildren(...rows.map(row=>{const line=element("div","tree-level");row.forEach(v=>line.append(element("span",`tree-node${v==="·"?" tree-placeholder":""}${deleted&&v===4?" is-selected":""}`,String(v))));return line;}));}
-  function remove(){if(!deleted){deleted=true;setStatus(shell,t("ลบโหนดแล้ว ลำดับ BST ยังเรียงอยู่","Node removed; BST order is preserved."),"success");showFeedback(shell,"success",t("ค่า 3 ถูกแทนด้วย inorder successor คือ 4","Value 3 was replaced by its inorder successor, 4."));}else setStatus(shell,t("โหนดนี้ถูกลบไปแล้ว","This node is already deleted."));render();}
-  function reset(){deleted=false;render();}render();
 }

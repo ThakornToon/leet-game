@@ -43,16 +43,15 @@ export function mount(root) {
 
   const prev = actionButton(t("ขั้นก่อนหน้า", "Previous step"), () => move(-1), "button-outline");
   const next = actionButton(t("ขั้นถัดไป", "Next step"), () => move(1), "button-primary");
-  const auto = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
-  const autoButton = auto;
-  const resultButton = actionButton(t("ดูผลลัพธ์", "Preview result"), () => {
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
+  const resultButton = actionButton(t("ไปที่ผลลัพธ์", "Jump to result"), () => {
     stopAuto();
     setStep(border.length);
   }, "button-outline");
   const restart = actionButton(t("เริ่มใหม่", "Restart"), reset, "button-outline");
   const random = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomize, "button-outline");
-  const apply = actionButton(t("ระบายขอบ", "Color border"), applyBorder, "button-primary");
-  shell.actions.append(prev, next, auto, apply, resultButton, restart, random);
+  const apply = actionButton(t("ระบายขอบ", "Color border"), applyBorder, "button-secondary");
+  shell.actions.append(prev, next, autoButton, resultButton, apply, restart, random);
 
   const palette = element("div", "number-tiles");
   sidePanel(
@@ -72,7 +71,7 @@ export function mount(root) {
     t("สำรวจพื้นที่แบบ BFS แล้วทดสอบขอบของแต่ละช่อง","BFS the component, then test each cell for the border condition"),
     [
       [t("เวลา", "Time"), `O(n*m)`, t("แต่ละช่องถูกตรวจหนึ่งครั้ง","each cell is visited once")],
-      [t("หน่วยความจำ", "Space"), `O(n*m)`, t("que และเซตที่เห็น","queue and visited set")],
+      [t("หน่วยความจำ", "Space"), `O(n*m)`, t("คิวและเซตที่เยี่ยมแล้ว","queue and visited set")],
     ],
   );
 
@@ -381,7 +380,7 @@ export function mount(root) {
       );
     } else {
       detail.textContent = t(
-        `ขั้น ${stepIndex}/${border.length}: ระบายแล้ว ${stepIndex} ช่อง · กำลังระบายช่องขอ${border[stepIndex][0] + 1}, ${border[stepIndex][1] + 1}`,
+        `ขั้น ${stepIndex}/${border.length}: ระบายแล้ว ${stepIndex} ช่อง · กำลังระบายช่องขอบ (${border[stepIndex][0] + 1}, ${border[stepIndex][1] + 1})`,
         `Step ${stepIndex}/${border.length}: painted ${stepIndex} cells · next border cell (${border[stepIndex][0] + 1}, ${border[stepIndex][1] + 1}).`,
       );
     }

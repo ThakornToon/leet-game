@@ -5,8 +5,8 @@ function mountBridge(root){
   const shell=createGameShell(root,{title:t("สะพานสั้นที่สุด","Shortest Bridge"),description:t("ขยาย BFS ทีละชั้นจากเกาะ A เมื่อถึงเกาะ B ให้นับช่องน้ำในเส้นทางที่พบ","Expand BFS one layer at a time from island A. When it reaches island B, count the water cells on that path.")});
   let n=6,startIsland,goalIsland,steps=[],step=0,solution=new Set(),answer=0;
   const board=element("div","path-count-grid"),explain=element("p","target-label"),legend=element("p","bridge-legend");shell.board.append(legend,board,explain);
-  const prev=actionButton(t("ขั้นก่อนหน้า","Previous step"),()=>move(-1)),next=actionButton(t("ขั้นถัดไป","Next step"),()=>move(1),"button-primary");
-  shell.actions.append(prev,next,actionButton(t("ไปที่ผลลัพธ์","Jump to result"),()=>{step=steps.length-1;render();}),actionButton(t("เริ่มใหม่","Restart"),()=>{step=0;clearFeedback(shell);render();}),actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),reset));
+  const prev=actionButton(t("ขั้นก่อนหน้า","Previous step"),()=>move(-1),"button-outline"),next=actionButton(t("ขั้นถัดไป","Next step"),()=>move(1),"button-primary"),resultButton=actionButton(t("ไปที่ผลลัพธ์","Jump to result"),()=>{step=steps.length-1;render();},"button-outline");
+  shell.actions.append(prev,next,resultButton,actionButton(t("เริ่มใหม่","Restart"),()=>{step=0;clearFeedback(shell);render();},"button-outline"),actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),reset,"button-outline"));
   sidePanel(shell.sidebar,t("สัญลักษณ์","Legend"),t("A เกาะเริ่มต้น · B เกาะเป้าหมาย · ฟ้า ช่องน้ำที่ BFS กำลังสำรวจ · เหลือง เส้นทางสั้นสุด","A start island · B target island · Blue water explored by BFS · Yellow shortest path"),t("จำนวนช่องพลิกนับจากเส้นทางสั้นสุดที่ BFS พบ ไม่ใช่จำนวนช่องที่สำรวจ","The flip count comes from the shortest path found by BFS, not all explored cells."));
   gridDimensionsControl(shell.sidebar,{rows:n,cols:n,minRows:5,minCols:5,maxRows:20,maxCols:20,square:true,onApply:size=>{n=size;reset();}});
   const key=(r,c)=>`${r},${c}`;
@@ -20,7 +20,7 @@ function mountBridge(root){
     solution=new Set();answer=0;if(target){let cell=parent.get(target);while(cell&&!startIsland.has(cell)){solution.add(cell);answer++;cell=parent.get(cell);}const foundLayer=Math.max(1,...[...dist.values()]);while(layers.length<=foundLayer)layers.push({frontier:new Set(),explored:new Set(),found:false});layers[foundLayer].found=true;}
     steps=layers;step=0;clearFeedback(shell);render();
   }
-  function render(){const st=steps[step]||steps.at(-1),done=st.found||step===steps.length-1;legend.textContent=t("A เกาะเริ่มต้น · B เกาะเป้าหมาย · ฟ้า กำลังสำรวจ · เหลือง เส้นทางสั้นสุด","A start island · B target island · Blue exploring · Yellow shortest path");board.style.setProperty("--path-cols",n);board.replaceChildren(...Array.from({length:n*n},(_,i)=>{const r=Math.floor(i/n),c=i%n,k=key(r,c),a=startIsland.has(k),b=goalIsland.has(k),path=done&&solution.has(k),active=!done&&st.frontier.has(k);return element("div",`matrix-cell${a?" bridge-start":b?" bridge-goal":path?" bridge-path":active?" bridge-water":""}`,a?"A":b?"B":path?"◆":active?"≈":"·");}));prev.disabled=step===0;next.disabled=step===steps.length-1;explain.textContent=done?t(`พบเกาะ B แล้ว: เส้นทางสั้นที่สุดพลิกช่องน้ำ ${answer} ช่อง`,`Reached island B: the shortest path flips ${answer} water cells.`):t(`ขั้น BFS ${step}: กำลังสำรวจช่องน้ำ ${st.frontier.size} ช่องในระยะนี้`,`BFS step ${step}: exploring ${st.frontier.size} water cells at this distance.`);setStatus(shell,t(`ชั้น ${step} จาก ${steps.length-1}`,`Layer ${step} of ${steps.length-1}`));}
+  function render(){const st=steps[step]||steps.at(-1),done=st.found||step===steps.length-1;legend.textContent=t("A เกาะเริ่มต้น · B เกาะเป้าหมาย · ฟ้า กำลังสำรวจ · เหลือง เส้นทางสั้นสุด","A start island · B target island · Blue exploring · Yellow shortest path");board.style.setProperty("--path-cols",n);board.replaceChildren(...Array.from({length:n*n},(_,i)=>{const r=Math.floor(i/n),c=i%n,k=key(r,c),a=startIsland.has(k),b=goalIsland.has(k),path=done&&solution.has(k),active=!done&&st.frontier.has(k);return element("div",`matrix-cell${a?" bridge-start":b?" bridge-goal":path?" bridge-path":active?" bridge-water":""}`,a?"A":b?"B":path?"◆":active?"≈":"·");}));prev.disabled=step===0;next.disabled=step===steps.length-1;resultButton.disabled=step===steps.length-1;explain.textContent=done?t(`พบเกาะ B แล้ว: เส้นทางสั้นที่สุดพลิกช่องน้ำ ${answer} ช่อง`,`Reached island B: the shortest path flips ${answer} water cells.`):t(`ขั้น BFS ${step}: กำลังสำรวจช่องน้ำ ${st.frontier.size} ช่องในระยะนี้`,`BFS step ${step}: exploring ${st.frontier.size} water cells at this distance.`);setStatus(shell,t(`ชั้น ${step} จาก ${steps.length-1}`,`Layer ${step} of ${steps.length-1}`));}
   function move(delta){step=Math.max(0,Math.min(steps.length-1,step+delta));render();}reset();
 }
 function mountSlashes(root){
@@ -93,9 +93,8 @@ function mountSlashes(root){
     return {regions:list,cellRegions,total:list.length};
   }
 
-  function generate(){
+  function recomputeFromGrid(){
     stopAuto();
-    grid=Array.from({length:n},()=>Array.from({length:n},()=>STATES[randomInteger(0,2)]));
     const result=computeRegions();
     regions=result.regions;
     cellRegions=result.cellRegions;
@@ -106,9 +105,17 @@ function mountSlashes(root){
     render();
   }
 
+  function generate(){
+    grid=Array.from({length:n},()=>Array.from({length:n},()=>STATES[randomInteger(0,2)]));
+    recomputeFromGrid();
+  }
+
   function restartGame(){
     stopAuto();
-    generate();
+    stepIndex=0;
+    clearFeedback(shell);
+    setStatus(shell,t("เริ่มใหม่จากกระดานเดิม","Restarted from the same board."));
+    render();
   }
 
   function stopAuto(){
@@ -154,7 +161,7 @@ function mountSlashes(root){
       outer.addEventListener("click",()=>{
         const at=(STATES.indexOf(value)+1)%STATES.length;
         grid[r][c]=STATES[at];
-        generate();
+        recomputeFromGrid();
       });
       return outer;
     })));
@@ -189,16 +196,15 @@ function mountDistanceOrder(root){
   const next=actionButton(t("ขั้นถัดไป","Next step"),()=>distanceMove(1),"button-primary");
   const autoButton=actionButton(t("เล่นอัตโนมัติ","Auto play"),distanceAuto,"button-secondary");
   const resultButton=actionButton(t("ไปที่ผลลัพธ์","Jump to result"),()=>{distanceStopAuto();step=layers.length-1;distanceRender();},"button-outline");
-  const restart=actionButton(t("เริ่มใหม่","Restart"),distanceReset,"button-outline");
-  const random=actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),()=>{distanceStopAuto();distanceReset();},"button-outline");
+  const restart=actionButton(t("เริ่มใหม่","Restart"),distanceRestart,"button-outline");
+  const random=actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),distanceRandomize,"button-outline");
   shell.actions.append(prev,next,autoButton,resultButton,restart,random);
-  sidePanel(shell.sidebar,t("กฎการเรียง","Ordering rules"),t("ระยะ Manhattan","Manhattan distance"),t("0<i+j<= (rows-1)+(cols-1) ด้วยระยะสั้นก่อน ถ้าเท่ากันให้เรียงตามแถวแล้วคอลัมน์ (ลำดับที่กำหนด) ไม่ใช่สุ่ม","0 <= d <= (rows-1)+(cols-1). Smaller distance first; ties are ordered by row then column, which is the convention, not a random tie-break."));
+  sidePanel(shell.sidebar,t("กฎการเรียง","Ordering rules"),t("ระยะ Manhattan","Manhattan distance"),t("0 ≤ d ≤ (rows − 1) + (cols − 1) ด้วยระยะสั้นก่อน ถ้าเท่ากันให้เรียงตามแถวแล้วคอลัมน์ (ลำดับที่กำหนด) ไม่ใช่สุ่ม","0 <= d <= (rows-1)+(cols-1). Smaller distance first; ties are ordered by row then column, which is the convention, not a random tie-break."));
   comparePanel(shell.sidebar,t("ความซับซ้อน","Complexity"),t("ทุกช่องบนกระดาน","All cells on the board"),t("ห่างจากจุดเริ่มด้วย Manhattan แล้วจัดกลุ่มตามระยะ","Measure Manhattan from the start, then group by distance"),[[t("เวลา","Time"),`O(n*m*log(n*m))`,t("เรียงทุกช่อง","sort all cells")],[t("หน่วยความจำ","Space"),`O(n*m)`,t("เก็บช่องและรายชั้น","store cells and layers")]]);
   gridDimensionsControl(shell.sidebar,{rows,cols,maxRows:20,maxCols:20,onApply:(r,c)=>{rows=r;cols=c;distanceReset();}});
-  const key=(r,c)=>`${r},${c}`;
   function tieIndex([r,c]){return r*cols+c;}
-  function distanceComputeLayers(){
-    start=[Math.floor(rows/2),Math.floor(cols/2)];
+  function distanceComputeLayers(chosenStart){
+    start=chosenStart;
     startCell=start;
     cells=[];
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([r,c]);
@@ -209,7 +215,24 @@ function mountDistanceOrder(root){
   }
   function distanceReset(){
     distanceStopAuto();
-    layers=distanceComputeLayers();
+    layers=distanceComputeLayers([Math.floor(rows/2),Math.floor(cols/2)]);
+    step=0;
+    clearFeedback(shell);
+    distanceRender();
+  }
+  function distanceRandomize(){
+    distanceStopAuto();
+    let nextStart=[randomInteger(0,rows-1),randomInteger(0,cols-1)];
+    if(rows*cols>1&&startCell&&nextStart[0]===startCell[0]&&nextStart[1]===startCell[1]){
+      nextStart=[(startCell[0]+randomInteger(0,rows-1))%rows,(startCell[1]+1)%cols];
+    }
+    layers=distanceComputeLayers(nextStart);
+    step=0;
+    clearFeedback(shell);
+    distanceRender();
+  }
+  function distanceRestart(){
+    distanceStopAuto();
     step=0;
     clearFeedback(shell);
     distanceRender();
