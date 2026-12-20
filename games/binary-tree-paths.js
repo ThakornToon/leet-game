@@ -393,7 +393,7 @@ export function mount(root) {
   }
 
   function setAutoLabel() {
-    autoButton.textContent = autoTimer ? t("พัก", "Pause") : t("เล่นอัตโนมัติ", "Auto play");
+    autoButton.textContent = autoTimer ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function render() {

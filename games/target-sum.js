@@ -192,7 +192,7 @@ export function mount(root) {
       return;
     }
     autoRunning = true;
-    autoButton.textContent = t("หยุดการเล่น", "Stop auto play");
+    autoButton.textContent = t("หยุดอัตโนมัติ", "Stop auto");
     autoTimer = window.setInterval(() => {
       if (steps[stepIndex].kind === "done") {
         stopAuto();
@@ -300,7 +300,7 @@ export function mount(root) {
         : t("ขั้นถัดไป", "Next step");
     autoButton.disabled = step.kind === "done";
     resultButton.disabled = stepIndex === steps.length - 1;
-    autoButton.textContent = autoRunning ? t("หยุดการเล่น", "Stop auto play") : t("เล่นอัตโนมัติ", "Auto play");
+    autoButton.textContent = autoRunning ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
 
     const copy = stepCopy(step);
     kicker.textContent = t(`ขั้น ${stepIndex + 1} จาก ${steps.length}`, `Step ${stepIndex + 1} of ${steps.length}`);

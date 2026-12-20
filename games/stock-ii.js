@@ -82,9 +82,9 @@ export function mount(root) {
   shell.board.append(summary, chartViewport, ledger, stepCard, stepDetails);
 
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Play auto"), toggleAuto, "button-secondary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   const resetButton = actionButton(t("เริ่มใหม่", "Restart"), resetRun, "button-outline");
-  const newButton = actionButton(t("สุ่มราคา", "Randomize"), newPuzzle, "button-secondary");
+  const newButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), newPuzzle, "button-secondary");
   shell.actions.append(nextButton, autoButton, resetButton, newButton);
 
   sidePanel(
@@ -333,7 +333,7 @@ export function mount(root) {
   function toggleAuto() {
     if (autoPlaying) {
       stopAuto();
-      setStatus(shell, t("พาการเดินอัตโนมัติ", "Auto-play paused."));
+      setStatus(shell, t("หยุดการเดินอัตโนมัติ", "Auto-play paused."));
       return;
     }
     if (stepIndex >= steps.length - 1) setStep(0);
@@ -409,7 +409,7 @@ export function mount(root) {
     nextButton.disabled = stepIndex === steps.length - 1;
     nextButton.textContent =
       stepIndex === steps.length - 1 ? t("อยู่ที่ขั้นสุดท้าย", "At the last step") : t("ขั้นถัดไป", "Next step");
-    autoButton.textContent = autoPlaying ? t("พัก", "Pause") : t("เล่นอัตโนมัติ", "Play auto");
+    autoButton.textContent = autoPlaying ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function describeStep(step, trade) {

@@ -130,8 +130,8 @@ export function mount(root) {
   const dpPanel = element("div", "dg-table-wrap");
   const logSection = element("section", "dg-log-section");
   const logTitle = element("p", "dg-log-title", t(
-    "เส้นทางการเล่น (คลิกเพื่อข้ามไปขั้นนั้น)",
-    "Play path (click to jump)",
+    "เส้นทางการเล่น",
+    "Play path",
   ));
   const logList = element("div", "dg-log-list");
   logSection.append(logTitle, logList);
@@ -204,8 +204,8 @@ export function mount(root) {
     element("h2", "", t("เลือกค่า n เริ่มต้น", "Choose a starting n")),
     randomizeField,
     element("p", "module-side-description setting-range", t(
-      "ค่าที่ใช้จริงอาจน้อยกว่าที่พิมพ์ถ้าเครื่องสุ่มเลือกค่าที่เล็กลง",
-      "The actual n may be smaller than typed when the draw picks a smaller value.",
+      "ใช้ค่านี้เป็นค่า n เริ่มต้นของเกม",
+      "Use this value as the starting n.",
     )),
     applyButton,
   );

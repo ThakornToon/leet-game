@@ -3,7 +3,6 @@ import {
   comparePanel,
   createGameShell,
   element,
-  labelledInput,
   randomInteger,
   setStatus,
   showFeedback,

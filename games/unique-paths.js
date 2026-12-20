@@ -62,10 +62,12 @@ export function mount(root) {
   }
   function check() {
     if (work[rows - 1][cols - 1] === null) return setStatus(shell, t("เติมค่าจนถึงช่อง G ก่อน", "Fill the table through G first."), "error");
+    const raw = field.value.trim();
+    if (raw === "") return setStatus(shell, t("กรอกจำนวนเส้นทางก่อนตรวจ", "Enter the number of paths first."), "error");
     const expected = paths()[rows - 1][cols - 1];
-    if (Number(field.value) === expected) {
+    if (Number(raw) === expected) {
       setStatus(shell, t("ถูกต้อง!", "Correct!"), "success");
-      showFeedback(shell, "success", t(`มี ${field.value} เส้นทาง`, `${field.value} possible paths`));
+      showFeedback(shell, "success", t(`มี ${raw} เส้นทาง`, `${raw} possible paths`));
     } else {
       setStatus(shell, t("ยังไม่ใช่ ลองบวกจำนวนทางจากด้านบนและซ้าย", "Not quite. Add the ways from above and the left."), "error");
       showFeedback(shell, "error", t("ตรวจการบวกในตารางอีกครั้ง", "Check the additions in your table."));

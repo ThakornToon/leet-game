@@ -113,7 +113,7 @@ function mountRightView(root) {
     },
     "button-primary",
   );
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Autoplay"), toggleAuto, "button-outline");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-outline");
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), reset, "button-secondary");
   shell.actions.append(nextButton, autoButton, restartButton);
 
@@ -340,7 +340,7 @@ function mountRightView(root) {
       : t(`ถัดไป: ${nextValue ?? "—"}`, `Next: ${nextValue ?? "—"}`);
     autoButton.disabled = finished;
     autoButton.classList.toggle("is-active", Boolean(autoTimer));
-    autoButton.textContent = autoTimer ? t("หยุดเล่น", "Stop autoplay") : t("เล่นอัตโนมัติ", "Autoplay");
+    autoButton.textContent = autoTimer ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function step() {
@@ -460,9 +460,9 @@ function mountIterator(root){
   const tree=element("div","tree-view traversal-tree");
   const output=element("p","target-label");
   shell.board.append(tree,output);
-  const nextButton=actionButton(t("Next","Next"),next,"button-primary");
-  const restartButton=actionButton(t("เริ่มใหม่","Restart"),()=>{index=0;clearFeedback(shell);render();setStatus(shell,t("เริ่มลำดับใหม่","Started over."));},"button-secondary");
-  const newTreeButton=actionButton(t("สุ่มต้นไม้","New tree"),newTree,"button-outline");
+  const nextButton=actionButton(t("ขั้นถัดไป","Next step"),next,"button-primary");
+  const restartButton=actionButton(t("เริ่มใหม่","Restart"),()=>{index=0;clearFeedback(shell);render();setStatus(shell,t("เริ่มลำดับใหม่","Started over."));},"button-outline");
+  const newTreeButton=actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),newTree,"button-outline");
   shell.actions.append(nextButton,restartButton,newTreeButton);
 
   sidePanel(shell.sidebar,t("ตัววน BST","BST iterator"),t("Inorder จากน้อยไปมาก","Inorder from smallest to largest"),t("ตัววนคืนค่าทีละตัวโดยใช้ stack ความสูงต้นไม้ ซึ่งใช้ O(h) หน่วยความจำ","The iterator returns one value at a time using a stack proportional to the tree height, O(h) extra space."));
@@ -474,7 +474,7 @@ function mountIterator(root){
     "ค่าสูงสุดต้องมากกว่าหรือเท่าจำนวนโหนดสูงสุด",
     "Maximum value must be at least the maximum node count.",
   ));
-  const applyButton=actionButton(t("ใช้ค่าและสุ่มใหม่","Apply and randomize"),applySettings,"button-primary");
+  const applyButton=actionButton(t("ใช้ค่าและสุ่มใหม่","Apply and randomize"),applySettings,"button-outline");
   settings.append(nodesField.label,valueField.label,hint,applyButton);
 
   function buildBst(sorted){
@@ -657,7 +657,7 @@ function mountLca(root) {
   shell.board.append(tree, stepCard, legend, stepDetails);
 
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Play auto"), toggleAuto, "button-secondary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   const newButton = actionButton(t("ตัวอย่างใหม่", "New example"), newTree, "button-secondary");
   shell.actions.append(nextButton, autoButton, restartButton, newButton);
@@ -1175,7 +1175,7 @@ function mountLca(root) {
       return;
     }
     if (stepIndex === steps.length - 1) stepIndex = 0;
-    autoButton.textContent = t("หยุดเล่น", "Stop auto");
+    autoButton.textContent = t("หยุดอัตโนมัติ", "Stop auto");
     autoTimer = setInterval(() => {
       if (stepIndex >= steps.length - 1) {
         stopAuto();
@@ -1193,7 +1193,7 @@ function mountLca(root) {
   function stopAuto() {
     if (autoTimer) clearInterval(autoTimer);
     autoTimer = null;
-    autoButton.textContent = t("เล่นอัตโนมัติ", "Play auto");
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function restart() {

@@ -1,4 +1,4 @@
-import { actionButton, clearFeedback, createGameShell, element, labelledInput, randomInteger, setStatus, settingsPanel, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, createGameShell, element, labelledInput, randomInteger, setStatus, settingsPanel, sidePanel, t } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, { title: t("คิววงกลม", "Design Circular Queue"), description: t("เพิ่มและนำค่าจากคิวที่มีความจุจำกัด โดยตำแหน่งท้ายจะวนกลับไปต้นแถว", "Enqueue and dequeue values in a fixed-size queue whose tail wraps back to the start.") });

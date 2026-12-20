@@ -1,4 +1,4 @@
-import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 
 export function mount(root) {
   const shell = createGameShell(root, { title: t("พื้นที่ที่ถูกล้อม", "Surrounded Regions"), description: t("พื้นที่ O ที่ไม่เชื่อมถึงขอบกระดานจะถูกล้อมและเปลี่ยนเป็น X", "O regions that do not connect to the board edge are surrounded and captured as X.") });

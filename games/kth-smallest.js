@@ -2,7 +2,6 @@ import {
   actionButton,
   clearFeedback,
   comparePanel,
-  compareRow,
   createGameShell,
   element,
   randomInteger,
@@ -322,7 +321,7 @@ export function mount(root) {
     nextButton.textContent = stepIndex === total - 1
       ? t("อยู่ที่ขั้นสุดท้าย", "At the last step")
       : t("ถัดไป", "Next step");
-    autoButton.textContent = autoPlaying ? t("พัก", "Pause") : t("เล่นอัตโนมัติ", "Play auto");
+    autoButton.textContent = autoPlaying ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function renderTree(step) {
@@ -521,7 +520,7 @@ export function mount(root) {
       render();
       setStatus(
         shell,
-        t(`พาการเดินอัตโนมัติ ที่ขั้น ${stepIndex + 1} / ${steps.length}`, `Auto-play paused at step ${stepIndex + 1} of ${steps.length}.`),
+        t(`หยุดการเดินอัตโนมัติ ที่ขั้น ${stepIndex + 1} / ${steps.length}`, `Auto-play paused at step ${stepIndex + 1} of ${steps.length}.`),
       );
       return;
     }

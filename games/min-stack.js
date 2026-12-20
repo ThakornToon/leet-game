@@ -286,7 +286,7 @@ export function mount(root) {
   function toggleAuto() {
     if (autoPlaying) {
       stopAuto();
-      setStatus(shell, t("พาการเล่นลำดับอัตโนมัติ", "Auto-play paused."));
+      setStatus(shell, t("หยุดการเล่นลำดับอัตโนมัติ", "Auto-play paused."));
       return;
     }
     startAuto();

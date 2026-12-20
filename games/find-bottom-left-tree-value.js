@@ -334,7 +334,7 @@ export function mount(root) {
       stopAuto();
       return;
     }
-    autoButton.textContent = t("หยุดการเล่นอัตโนมัติ", "Stop auto play");
+    autoButton.textContent = t("หยุดอัตโนมัติ", "Stop auto");
     autoTimer = setInterval(() => {
       if (stepIndex >= steps.length - 1) {
         stopAuto();

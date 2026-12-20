@@ -123,7 +123,7 @@ export function mount(root) {
   shell.board.append(statusBar, houses, tableWrap, stepCard);
 
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Play auto"), toggleAuto, "button-secondary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   const resetButton = actionButton(t("เริ่มใหม่", "Restart"), resetRun, "button-outline");
   const randomButton = actionButton(t("สุ่มบ้านใหม่", "New random houses"), newPuzzleFromSettings, "button-secondary");
   shell.actions.append(nextButton, autoButton, resetButton, randomButton);
@@ -352,7 +352,7 @@ export function mount(root) {
     chosenCount.textContent = showPlan ? String(analysis.selected.filter(Boolean).length) : "—";
     nextButton.disabled = finished;
     nextButton.textContent = finished ? t("อยู่ที่ขั้นสุดท้าย", "At the last step") : t("ขั้นถัดไป", "Next step");
-    autoButton.textContent = autoPlaying ? t("พัก", "Pause") : t("เล่นอัตโนมัติ", "Play auto");
+    autoButton.textContent = autoPlaying ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function describeStep(step) {
@@ -512,7 +512,7 @@ export function mount(root) {
   function toggleAuto() {
     if (autoPlaying) {
       stopAuto();
-      setStatus(shell, t("พาการเดินอัตโนมัติ", "Auto-play paused."));
+      setStatus(shell, t("หยุดการเดินอัตโนมัติ", "Auto-play paused."));
       return;
     }
     if (stepIndex >= steps.length - 1) stepIndex = 0;

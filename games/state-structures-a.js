@@ -1,12 +1,6 @@
 import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, labelledInput, randomInteger, randomSizeLimitControl, setStatus, settingsPanel, showFeedback, sidePanel, t } from "./shared.js";
 const problem=Number(new URLSearchParams(location.search).get("problem"));
-export function mount(root){if(problem===211)return mountWordDictionary(root);if(problem===303)return mountRangeSum(root);if(problem===304)return mountRangeSum2D(root);return mountIntervals(root);}
-function mountWordDictionary(root){
-  const shell=createGameShell(root,{title:t("เพิ่มและค้นหาคำ","Design Add and Search Words Data Structure"),description:t("เพิ่มคำลงในพจนานุกรม แล้วค้นหาโดยใช้ . แทนตัวอักษรหนึ่งตัว","Add words to the dictionary, then search using . as a wildcard for one letter.")});const words=new Set(["bad","dad","mad"]);const add=labelledInput(t("คำที่จะเพิ่ม","Word to add"));const query=labelledInput(t("คำค้น","Search word"));const list=element("div","number-tiles");shell.board.append(add.label,query.label,list);shell.actions.append(actionButton(t("เพิ่มคำ","Add word"),()=>{const value=add.input.value.trim();if(value){words.add(value);add.input.value="";render();setStatus(shell,t("เพิ่มคำแล้ว","Word added."));}},"button-outline"),actionButton(t("ค้นหา","Search"),search,"button-primary"));sidePanel(shell.sidebar,t("Wildcard จุด","Dot wildcard"),t(". แทนตัวอักษรเดียว",". matches one letter"),t("ค้นหาคำโดยเปรียบเทียบความยาวเท่ากันและตรวจแต่ละตำแหน่ง","Match words of equal length and compare each position."));
-  function render(){list.replaceChildren(...[...words].sort().map(word=>element("span","stat-chip",word)));}
-  function search(){const pattern=query.input.value.trim();const regex=new RegExp("^"+pattern.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\\\./g,".")+"$");const found=[...words].some(word=>regex.test(word));setStatus(shell,found?t("พบคำที่ตรงกัน","A matching word was found."):t("ไม่พบคำที่ตรงกัน","No matching word found."),found?"success":"error");if(found)showFeedback(shell,"success",t("ตรงกับพจนานุกรม","It matches the dictionary."));}
-  render();
-}
+export function mount(root){if(problem===303)return mountRangeSum(root);if(problem===304)return mountRangeSum2D(root);return mountIntervals(root);}
 function mountRangeSum(root){
   const shell=createGameShell(root,{
     title:t("ผลรวมช่วงตัวเลข","Range Sum Query - Immutable"),

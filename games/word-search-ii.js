@@ -643,7 +643,7 @@ export function mount(container) {
     "module-side-description setting-range",
     t("กดใช้ค่าเพื่อสุ่มกระดันและชุดคำใหม่", "Press Apply to randomize a new board and word set."),
   );
-  const applyButton = actionButton(t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"), applySettings, "button-primary");
+  const applyButton = actionButton(t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"), applySettings, "button-outline");
   settings.append(rowsField.label, colsField.label, wordField.label, speedField.label, hint, applyButton);
 
   speedField.input.addEventListener("change", () => {

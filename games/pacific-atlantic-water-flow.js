@@ -282,7 +282,7 @@ export function mount(root) {
     autoButton.disabled = stepIndex === steps.length - 1;
     autoButton.textContent = autoTimer === null
       ? t("เล่นอัตโนมัติ", "Auto play")
-      : t("หยุดเล่นอัตโนมัติ", "Stop auto play");
+      : t("หยุดอัตโนมัติ", "Stop auto");
     if (step.kind === "intro") {
       setStatus(shell, t("พร้อมเริ่มสำรวจจากขอบมหาสมุทร", "Ready to explore from the ocean coasts"));
     } else if (step.kind === "done") {

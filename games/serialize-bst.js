@@ -355,7 +355,7 @@ export function mount(root) {
     previousButton.disabled = stepIndex === 0;
     nextButton.disabled = step.phase === "done";
     autoButton.disabled = step.phase === "done";
-    autoButton.textContent = autoTimer === null ? t("เล่นอัตโนมัติ", "Auto play") : t("หยุดเล่นอัตโนมัติ", "Stop autoplay");
+    autoButton.textContent = autoTimer === null ? t("เล่นอัตโนมัติ", "Auto play") : t("หยุดอัตโนมัติ", "Stop auto");
   }
 
   function stopAuto() {

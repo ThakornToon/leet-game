@@ -121,7 +121,7 @@ export function mount(root) {
     nextStep,
     "button-primary",
   );
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto-play"), toggleAuto, "button-outline");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-outline");
   const randomButton = actionButton(
     t("สุ่มพารามิเตอร์", "Randomize parameters"),
     randomize,
@@ -137,7 +137,7 @@ export function mount(root) {
     const lastIndex = steps.length - 1;
     nextButton.disabled = stepIndex === lastIndex;
     nextButton.textContent = stepIndex === lastIndex ? t("จบ", "Done") : t("ขั้นถัดไป", "Next step");
-    autoButton.textContent = autoRunning ? t("หยุดการเล่นอัตโนมัติ", "Stop auto-play") : t("เล่นอัตโนมัติ", "Auto-play");
+    autoButton.textContent = autoRunning ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
     autoButton.title = t("เล่นทีละขั้นโดยอัตโนมัติ", "Advance through every step automatically");
     randomButton.title = t("สร้างกระดานใหม่ด้วยค่าที่ตั้งไว้", "Create a new board with the current settings");
     restartButton.title = t("กลับไปขั้นแรกโดยไม่เปลี่ยนข้อมูล", "Return to the first step without changing the data");

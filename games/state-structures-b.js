@@ -1,7 +1,7 @@
 import { actionButton, clearFeedback, comparePanel, createGameShell, element, labelledInput, randomInteger, setStatus, settingsPanel, showFeedback, sidePanel, t } from "./shared.js";
 import { MAX_OPERATIONS, MAX_VALUE, MIN_OPERATIONS, MIN_VALUE, buildMapWalkSteps, randomizeMapSum } from "./map-sum-pairs-core.js?v=387";
 const problem=Number(new URLSearchParams(location.search).get("problem"));
-export function mount(root){if(problem===355)return mountTwitter(root);if(problem===384)return mountShuffle(root);if(problem===676)return mountMagic(root);return mountMapSum(root);}
+export function mount(root){if(problem===355)return mountTwitter(root);if(problem===384)return mountShuffle(root);return mountMapSum(root);}
 function mountTwitter(root){
   const MIN_USERS=2;
   const MAX_USERS=6;
@@ -510,12 +510,6 @@ function mountShuffle(root){
     render();
     setStatus(shell,t(`สุ่มอาร์เรย์ใหม่ ${length} ค่าแล้ว`,`Randomized a new array with ${length} values.`));
   }
-}
-function mountMagic(root){
-  const shell=createGameShell(root,{title:t("Magic Dictionary","Implement Magic Dictionary"),description:t("ค้นหาคำที่ต่างจากคำในพจนานุกรมเพียงหนึ่งตัวอักษร","Search for a word differing from a dictionary word by exactly one character.")});const words=new Set(["hello","hallo","leetcode"]);const add=labelledInput(t("คำที่จะเพิ่ม","Word to add"));const query=labelledInput(t("คำค้น","Search word"));const list=element("div","number-tiles");shell.board.append(add.label,query.label,list);shell.actions.append(actionButton(t("เพิ่มคำ","Add word"),()=>{if(add.input.value.trim())words.add(add.input.value.trim());render();},"button-outline"),actionButton(t("ค้นหาแบบเปลี่ยนหนึ่งตัว","Search with one changed letter"),search,"button-primary"));sidePanel(shell.sidebar,t("ต่างหนึ่งตำแหน่ง","One position different"),t("ความยาวต้องเท่ากัน","Length must match"),t("นับจำนวนตำแหน่งที่ต่างกัน และต้องเท่ากับหนึ่งพอดี","Count differing positions; the total must be exactly one."));
-  function render(){list.replaceChildren(...[...words].sort().map(word=>element("span","stat-chip",word)));}
-  function search(){const q=query.input.value.trim();const found=[...words].some(word=>word.length===q.length&&[...word].filter((ch,i)=>ch!==q[i]).length===1);setStatus(shell,found?t("พบคำที่ต่างหนึ่งตัว","Found a one-letter match."):t("ไม่พบคำที่ต่างเพียงหนึ่งตัว","No word differs by exactly one letter."),found?"success":"error");if(found)showFeedback(shell,"success",t("ต่างกันหนึ่งตำแหน่งพอดี","Exactly one position differs."));}
-  render();
 }
 function labelledSelect(labelText, options, value) {
   const label = element("label", "module-field", labelText);

@@ -328,7 +328,7 @@ export function mount(root) {
       render();
       setStatus(
         shell,
-        t(`พาการเล่นอัตโนมัติ ที่ขั้น ${stepIndex + 1} / ${steps.length}`, `Auto-play paused at step ${stepIndex + 1} of ${steps.length}.`),
+        t(`หยุดการเล่นอัตโนมัติ ที่ขั้น ${stepIndex + 1} / ${steps.length}`, `Auto-play paused at step ${stepIndex + 1} of ${steps.length}.`),
       );
       return;
     }

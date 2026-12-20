@@ -64,7 +64,7 @@ export function mount(root) {
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
   const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-outline");
   const summaryButton = actionButton(t("สรุปคำตอบ", "Quick summary"), showSummary, "button-outline");
-  const restartButton = actionButton(t("เริ่มใหม่", "Restart walkthrough"), restart, "button-secondary");
+  const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-secondary");
   summaryButton.title = t("ข้าม backtrack ทั้งหมดแล้วดูผลสรุป", "Skip the backtrack trace and show the summary.");
   shell.actions.append(previousButton, nextButton, autoButton, summaryButton, restartButton);
 
@@ -641,7 +641,7 @@ export function mount(root) {
     autoButton.disabled = step.kind === "done";
     autoButton.textContent = autoTimer === null
       ? t("เล่นอัตโนมัติ", "Auto play")
-      : t("หยุดเล่นอัตโนมัติ", "Stop autoplay");
+      : t("หยุดอัตโนมัติ", "Stop auto");
     summaryButton.disabled = step.kind === "done";
     summaryButton.textContent = step.kind === "done"
       ? t("สรุปแล้ว", "Summary shown")

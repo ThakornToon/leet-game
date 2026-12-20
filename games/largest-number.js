@@ -319,7 +319,7 @@ export function mount(root) {
   });
 
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Play auto"), toggleAuto, "button-secondary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   const randomButton = actionButton(t("สุ่มพารามิเตอร์ใหม่", "New parameters"), newRound, "button-secondary");
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   shell.actions.append(nextButton, autoButton, randomButton, restartButton);
@@ -370,7 +370,7 @@ export function mount(root) {
     renderLog();
     nextButton.disabled = stepIndex === STEPS.length - 1;
     nextButton.textContent = stepIndex === STEPS.length - 1 ? t("อยู่ที่ขั้นสุดท้าย", "At the last step") : t("ขั้นถัดไป", "Next step");
-    autoButton.textContent = autoPlaying ? t("พัก", "Pause") : t("เล่นอัตโนมัติ", "Play auto");
+    autoButton.textContent = autoPlaying ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function renderInput(step) {
@@ -555,7 +555,7 @@ export function mount(root) {
   function toggleAuto() {
     if (autoPlaying) {
       stopAuto();
-      setStatus(shell, t("พาการเดินอัตโนมัติ", "Auto-play paused."));
+      setStatus(shell, t("หยุดการเดินอัตโนมัติ", "Auto-play paused."));
       return;
     }
     if (stepIndex >= STEPS.length - 1) stepIndex = 0;

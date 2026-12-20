@@ -112,7 +112,7 @@ export function mount(root) {
   shell.board.insertBefore(detailsGrid, log);
 
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
-  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto"), toggleAuto, "button-secondary");
+  const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");
   const newButton = actionButton(t("เมทริกซ์ใหม่", "New matrix"), newRound, "button-secondary");
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   shell.actions.append(nextButton, autoButton, newButton, restartButton);
@@ -362,7 +362,7 @@ export function mount(root) {
     }
     if (stepIndex >= steps.length - 1) return;
     autoPlaying = true;
-    autoButton.textContent = t("พัก", "Pause");
+    autoButton.textContent = t("หยุดอัตโนมัติ", "Stop auto");
     autoTimer = setInterval(() => {
       if (stepIndex >= steps.length - 1) {
         stopAuto();
@@ -382,7 +382,7 @@ export function mount(root) {
     if (autoTimer !== null) clearInterval(autoTimer);
     autoTimer = null;
     autoPlaying = false;
-    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto");
+    autoButton.textContent = t("เล่นอัตโนมัติ", "Auto play");
   }
 
   function finishRun() {
@@ -460,7 +460,7 @@ export function mount(root) {
     renderStats(step);
     renderLog();
     nextButton.disabled = stepIndex === steps.length - 1;
-    autoButton.textContent = autoPlaying ? t("พัก", "Pause") : t("เล่นอัตโนมัติ", "Auto");
+    autoButton.textContent = autoPlaying ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
     stepCard.dataset.answer = step.kind === "done" ? (step.found ? "found" : "not_found") : "";
     stepCard.dataset.total = String(steps.length);
     setStatus(shell, statusFor(step), step.kind === "found" ? "success" : "");

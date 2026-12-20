@@ -1,6 +1,5 @@
 import {
   actionButton,
-  clearFeedback,
   createGameShell,
   element,
   labelledInput,
@@ -457,7 +456,7 @@ export function mount(container) {
     "module-side-description setting-range",
     t("กดใช้ค่าเพื่อสุ่มคำ คำค้น และจุด . ใหม่", "Press Apply to randomize words, searches, and dots."),
   );
-  const applyButton = actionButton(t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"), applySettings, "button-primary");
+  const applyButton = actionButton(t("ใช้ค่าและสุ่มใหม่", "Apply and randomize"), applySettings, "button-outline");
   settings.append(wordField.label, queryField.label, dotField.label, speedField.label, hint, applyButton);
 
   speedField.input.addEventListener("change", () => {

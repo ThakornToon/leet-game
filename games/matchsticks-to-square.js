@@ -229,7 +229,7 @@ export function mount(root) {
       }
       nextStep();
     }, 1400);
-    autoButton.textContent = t("หยุดการเล่น", "Stop auto play");
+    autoButton.textContent = t("หยุดอัตโนมัติ", "Stop auto");
   }
 
   function stopAuto() {
