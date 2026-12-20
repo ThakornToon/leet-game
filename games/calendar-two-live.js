@@ -1,4 +1,5 @@
 import { actionButton, createGameShell, element, labelledInput, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { calendarTick, renderCalendarBookings } from "./calendar-timeline.js";
 export function mount(root) {
   const shell = createGameShell(root, { title: t("ปฏิทินจองเวลาที่ซ้อนได้สอง", "My Calendar II"), description: t("รับช่วงจองใหม่ได้เมื่อไม่ทำให้เวลาใดถูกจองพร้อมกันเกินสองรายการ", "Accept a booking only when it does not create a triple booking.") });
   let bookings = [[10,20],[15,25]], double = [[15,20]], attempt = null;
@@ -10,10 +11,10 @@ export function mount(root) {
   sidePanel(shell.sidebar, t("เงื่อนไขรับจอง", "Booking rule"), t("ซ้อนได้ไม่เกิน 2 นัด", "At most 2 bookings overlap"), t("คำนวณส่วนตัดกับนัดเดิมก่อน หากส่วนใดทับกับช่วงที่ถูกจองซ้อนอยู่แล้ว จะเกิดนัดที่สามและต้องปฏิเสธ", "Intersect the request with existing bookings first. Any overlap with an already double-booked section creates a third booking and must be rejected."));
   function render() {
     process.textContent = attempt ? attempt.message : t("แถวสีเขียว = นัด · แถวสีส้ม = มีนัดซ้อนสองรายการ", "Green = bookings · amber = already double-booked.");
-    timeline.replaceChildren(...Array.from({length:31},(_,i)=>element("span","calendar-tick",String(i))));
-    bookings.forEach(([a,b],i)=>{ const bar=element("div","calendar-booking"); bar.style.left=`${a/30*100}%`; bar.style.width=`${(b-a)/30*100}%`; bar.style.top=`${38+(i%4)*19}px`; timeline.append(bar); });
-    double.forEach(([a,b])=>{ const bar=element("div","calendar-double"); bar.style.left=`${a/30*100}%`; bar.style.width=`${(b-a)/30*100}%`; timeline.append(bar); });
-    if(attempt){const[a,b]=attempt.range;const bar=element("div",`calendar-attempt${attempt.ok?" is-accepted":" is-rejected"}`);bar.style.left=`${a/30*100}%`;bar.style.width=`${(b-a)/30*100}%`;bar.style.top="118px";timeline.append(bar);}
+    timeline.replaceChildren(...Array.from({length:31},(_,i)=>calendarTick(i,30,element)));
+    const overlayTop=renderCalendarBookings(timeline,bookings,element);
+    double.forEach(([a,b])=>{ const bar=element("div","calendar-double"); bar.style.left=`${a/30*100}%`; bar.style.width=`${(b-a)/30*100}%`; bar.style.top=`${overlayTop}px`; timeline.append(bar); });
+    if(attempt){const[a,b]=attempt.range;const bar=element("div",`calendar-attempt${attempt.ok?" is-accepted":" is-rejected"}`);bar.style.left=`${a/30*100}%`;bar.style.width=`${(b-a)/30*100}%`;bar.style.top=`${overlayTop+19}px`;timeline.append(bar);}
     labels.replaceChildren();
     bookings.forEach(([a,b],i)=>{
       const labelText = "[" + a + ", " + b + ")";

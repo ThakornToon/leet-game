@@ -1,4 +1,5 @@
 import { actionButton, createGameShell, element, labelledInput, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { calendarTick, renderCalendarBookings } from "./calendar-timeline.js";
 
 export function mount(root) {
   const shell = createGameShell(root, {
@@ -35,9 +36,9 @@ export function mount(root) {
       data.events.forEach((event,i)=>{const row=element("div",`calendar-three-event${event.booking===bookings.length?" is-latest":""}`);row.append(element("span","",String(i+1)+"."),element("code","",String(event.time)),element("span","",event.delta>0?"+1":"−1"),element("span","",t("active = ","active = ")+event.activeAfter));process.append(row);});
       process.append(element("p","",t("ค่าสูงสุดหลังเพิ่มนัดนี้ = "+data.max,"Maximum overlap after this booking = "+data.max)));
     } else process.textContent=t("หลังจอง ระบบสร้าง event เริ่ม +1 และจบ −1 แล้วสะสม active ตามลำดับเวลา","After booking, the sweep line adds start +1 and end −1 events, then accumulates active counts in time order.");
-    timeline.replaceChildren(...Array.from({length:31},(_,i)=>element("span","calendar-tick",String(i))));
-    bookings.forEach(([a,b],i)=>{const bar=element("div","calendar-booking");bar.style.left=(a/30*100)+"%";bar.style.width=((b-a)/30*100)+"%";bar.style.top=(34+(i%4)*17)+"px";timeline.append(bar);});
-    data.segments.filter(s=>s.count===data.max).forEach((s)=>{const bar=element("div","calendar-peak-segment");bar.style.left=(s.start/30*100)+"%";bar.style.width=((s.end-s.start)/30*100)+"%";bar.title=t("ซ้อน "+s.count,"Overlap "+s.count);timeline.append(bar);});
+    timeline.replaceChildren(...Array.from({length:31},(_,i)=>calendarTick(i,30,element)));
+    const overlayTop=renderCalendarBookings(timeline,bookings,element);
+    data.segments.filter(s=>s.count===data.max).forEach((s)=>{const bar=element("div","calendar-peak-segment");bar.style.left=(s.start/30*100)+"%";bar.style.width=((s.end-s.start)/30*100)+"%";bar.style.top=`${overlayTop}px`;bar.title=t("ซ้อน "+s.count,"Overlap "+s.count);timeline.append(bar);});
     labels.replaceChildren(...bookings.map(([a,b],i)=>element("span",`calendar-label${lastBooking&&i===bookings.length-1?" is-accepted":""}`,t("นัด "+(i+1)+" ["+a+", "+b+")","Booking "+(i+1)+" ["+a+", "+b+")"))));
   }
   function book() {
