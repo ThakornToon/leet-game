@@ -560,7 +560,7 @@ export function mount(root) {
     delete answerMessage.dataset.kind;
     clearFeedback(shell);
     render();
-    setStatus(shell, t("เริ่มที่ขั้นแรก กดขั้นถัดไปเพื่อดูวิธีแก้", "Back to the first step. Press Next step."));
+    setStatus(shell, t("กด “ขั้นถัดไป” เพื่อเริ่มดูวิธีทำ", "Back to the first step. Press Next step."));
   }
 
   function toggleAuto() {
@@ -581,7 +581,7 @@ export function mount(root) {
     autoTimer = setInterval(() => {
       if (stepIndex >= STEPS.length - 1) {
         stopAuto();
-        setStatus(shell, t("เดินทุกขั้นแล้ว", "Walked every step."));
+        setStatus(shell, t("ดูครบทุกขั้นแล้ว", "Walked every step."));
         return;
       }
       stepIndex += 1;

@@ -88,7 +88,7 @@ export function mount(root) {
   const lanesWrap = element("div", "bsc-lanes");
 
   const logSection = element("section", "obp-log-section");
-  const logTitle = element("p", "obp-log-title", t("ลำดับขั้นตอน (คลิกเพื่อข้ามไปขั้นนั้น)", "Step history (click to jump)"));
+  const logTitle = element("p", "obp-log-title", t("เลือกขั้นตอนที่ต้องการดู", "Step history (click to jump)"));
   const logList = element("div", "obp-log-list");
   logSection.append(logTitle, logList);
 

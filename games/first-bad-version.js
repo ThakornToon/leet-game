@@ -23,7 +23,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ค้นหาเวอร์ชันเสีย", "Find the first bad version"),
     description: t(
-      "ดู binary search ทีละขั้น: เลือกเวอร์ชันกึ่งกลาง ตรวจว่าเสียหรือดี แล้วตัดช่วงครึ่งหนึ่งจนเหลือเวอร์ชันเดียว",
+      "ดูวิธีค้นหาแบบ binary search ทีละขั้น: เลือกเวอร์ชันกึ่งกลาง ตรวจว่าเสียหรือดี แล้วตัดช่วงครึ่งหนึ่งจนเหลือเวอร์ชันเดียว",
       "Watch binary search step by step: test the middle version, use good/bad to halve the range, until one version remains.",
     ),
   });
@@ -319,7 +319,7 @@ export function mount(root) {
     stepIndex = 0;
     clearFeedback(shell);
     render();
-    setStatus(shell, t("เริ่มที่ขั้นแรก กดถัดไปเพื่อดูการเดิน", "Back at the first step. Press Next step to walk the search."));
+    setStatus(shell, t("กด “ขั้นถัดไป” เพื่อดูการทำงาน", "Back at the first step. Press Next step to walk the search."));
   }
 
   function toggleAuto() {

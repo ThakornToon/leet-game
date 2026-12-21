@@ -171,7 +171,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ค่าสูงสุดในช่วงขนาด k", "Sliding Window Maximum"),
     description: t(
-      "เลื่อนหน้าต่างความกว้าง k ตาม array และใช้ monotonic deque หาค่าสูงสุดของแต่ละช่วงแบบทีละขั้น",
+      "เลื่อนหน้าต่างขนาด k ไปตามอาร์เรย์ ใช้ deque เก็บตำแหน่งที่ยังมีโอกาสเป็นค่าสูงสุดของหน้าต่าง",
       "Slide a fixed-size window across the array and use a monotonic deque to find the maximum of each window, one step at a time.",
     ),
   });
@@ -594,7 +594,7 @@ export function mount(root) {
     stepIndex = 0;
     resetAnswer();
     render();
-    setStatus(shell, t("เริ่มที่ขั้นแรก กดขั้นถัดไปเพื่อดูวิธีแก้", "Back to the first step. Press Next step to continue."));
+    setStatus(shell, t("กด “ขั้นถัดไป” เพื่อเริ่มดูวิธีทำ", "Back to the first step. Press Next step to continue."));
   }
 
   function toggleAuto() {
@@ -617,7 +617,7 @@ export function mount(root) {
       if (stepIndex >= steps.length - 1) {
         stopAuto();
         render();
-        setStatus(shell, t("เดินทุกขั้นแล้ว", "Walked every step."), "success");
+        setStatus(shell, t("ดูครบทุกขั้นแล้ว", "Walked every step."), "success");
         return;
       }
       stepIndex += 1;
@@ -737,5 +737,5 @@ export function mount(root) {
   }
 
   render();
-  setStatus(shell, t("กดขั้นถัดไปเพื่อดูการทำงานทีละขั้น หรือกดสุ่มชุดใหม่", "Press Next step to walk through the algorithm, or generate a new array."));
+  setStatus(shell, t("กดขั้นถัดไปเพื่อดูวิธีทำทีละขั้น หรือกดสุ่มชุดใหม่", "Press Next step to walk through the algorithm, or generate a new array."));
 }

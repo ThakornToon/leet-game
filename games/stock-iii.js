@@ -24,7 +24,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ซื้อ-ขายสองรอบกับภาพกราฟ", "Two trades, one chart"),
     description: t(
-      "ทำกำไรจากการซื้อ-ขายไม่เกินสองรอบ ดูLeft/Right pass ก่อน แล้วติดตามเทรดสองเทรดบนกราฟทีละขั้น",
+      "คำนวณกำไรจากซ้ายและขวาของแต่ละจุดแบ่งวัน เพื่อหากำไรสูงสุดจากการซื้อขายไม่เกินสองครั้ง",
       "Maximize profit with at most two transactions. Follow the left and right passes, then trace both trades on the chart step by step.",
     ),
   });
@@ -76,7 +76,7 @@ export function mount(root) {
   const stepDetails = element("details", "stock-step-details");
   const stepToggle = element("summary");
   stepToggle.textContent = t(
-    "ดูทุกขั้น — คลิกเพื่อกระโดดไปยังขั้น",
+    "เลือกขั้นตอนเพื่อดูรายละเอียด",
     "See all steps — click to jump to any step",
   );
   const stepList = element("div", "stock-step-list");
@@ -223,7 +223,7 @@ export function mount(root) {
       if (value !== analysis.bestTotal) {
         return {
           ok: false,
-          message: t("ยังไม่ตรงกับกำไรสูงสุด ลองดูขั้นสรุปหรือ analysis", "Not the maximum profit yet. Check the final step or analysis."),
+          message: t("กำไรยังไม่ตรงกับค่าสูงสุด ลองดูคำอธิบายในขั้นสรุป", "Not the maximum profit yet. Check the final step or analysis."),
         };
       }
       return {
@@ -533,7 +533,7 @@ export function mount(root) {
       body: t(
         analysis.leftTrade?.profit
           ? `มีเทรดที่ดีที่สุดเพียงเทรดเดียว +${analysis.leftTrade.profit} การเพิ่มเทรดที่สองไม่เพิ่มกำไร`
-          : "ไม่มีช่วงที่ทำกำไรได้ การไม่ซื้อขายให้กำไร 0",
+          : "ช่วงนี้ไม่มีโอกาสทำกำไร หากไม่ซื้อขายจะได้กำไร 0",
         analysis.leftTrade?.profit
           ? `The best solution is a single trade worth +${analysis.leftTrade.profit}; a second trade does not improve the total.`
           : "No window is profitable, so not trading is optimal with a profit of 0.",
@@ -1283,7 +1283,7 @@ export function mount(root) {
     renderStep();
     setStatus(
       shell,
-      t(`เดินทุกขั้นแล้ว กำไรสูงสุด ${analysis.bestTotal}`, `You walked every step — maximum profit ${analysis.bestTotal}.`),
+      t(`ดูครบทุกขั้นแล้ว กำไรสูงสุด ${analysis.bestTotal}`, `You walked every step — maximum profit ${analysis.bestTotal}.`),
       "success",
     );
     const trades = [analysis.leftTrade, analysis.rightTrade].filter(Boolean);
@@ -1291,7 +1291,7 @@ export function mount(root) {
       shell,
       "success",
       trades.length === 0
-        ? t("ไม่มีช่วงที่ทำกำไรได้ การไม่ซื้อขายคือคำตอบที่ดีที่สุด", "No window is profitable, so not trading is optimal.")
+        ? t("ช่วงนี้ไม่มีโอกาสทำกำไร การไม่ซื้อขายจึงให้ผลดีที่สุด", "No window is profitable, so not trading is optimal.")
         : t(
             `${trades.length} เทรด: ${trades.map((trade) => `+${trade.profit}`).join(" + ")} = ${analysis.bestTotal}`,
             `${trades.length} trade(s): ${trades.map((trade) => `+${trade.profit}`).join(" + ")} = ${analysis.bestTotal}`,
@@ -1305,7 +1305,7 @@ export function mount(root) {
     clearFeedback(shell);
     setStatus(
       shell,
-      t("เริ่มที่ขั้นแรกแล้ว กด “ขั้นถัดไป” หรือ “เล่นอัตโนมัติ”", "Back to the first step. Press “Next step” or “Play auto”."),
+      t("กด “ขั้นถัดไป” เพื่อเริ่มดู หรือเลือก “เล่นอัตโนมัติ”", "Back to the first step. Press “Next step” or “Play auto”."),
     );
   }
 

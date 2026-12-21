@@ -45,7 +45,7 @@ function mountSlashes(root){
   const restart=actionButton(t("เริ่มใหม่","Restart"),restartGame,"button-outline");
   const random=actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),()=>{stopAuto();generate();},"button-outline");
   shell.actions.append(prev,next,auto,resultButton,restart,random);
-  sidePanel(shell.sidebar,t("เส้นแบ่งพื้นที่","Region boundaries"),t("ว่าง → / → \\\\ → ว่าง","Blank → / → \\\\ → blank"),t("แตะช่องเพื่อเปลี่ยนเส้น แล้วเดินขั้นเพื่อดูพื้นที่ที่แยกออกทีละขั้น","Click a cell to change its slash, then walk the steps to see how regions split."));
+  sidePanel(shell.sidebar,t("เส้นแบ่งพื้นที่","Region boundaries"),t("ว่าง → / → \\\\ → ว่าง","Blank → / → \\\\ → blank"),t("แตะช่องเพื่อเปลี่ยนเส้น แล้วกดขั้นถัดไปเพื่อดูพื้นที่ที่แยกออกทีละขั้น","Click a cell to change its slash, then walk the steps to see how regions split."));
   gridDimensionsControl(shell.sidebar,{rows:n,cols:n,minRows:1,maxRows:20,square:true,onApply:size=>{n=size;generate();}});
 
   function expandedGrid(){

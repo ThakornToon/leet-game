@@ -21,7 +21,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ซื้อ-ขายหลายรอบทีละขั้น", "Many trades, one step at a time"),
     description: t(
-      "ดูกราฟราคาหุ้นแล้วเดินตามจุดต่ำและจุดสูง ทุกเทรดจะอธิบายและบวกกำไรเข้าไปทีละขั้น",
+      "รวมกำไรจากการซื้อก่อนขายในแต่ละช่วงที่ราคาสูงขึ้น โดยซื้อขายได้หลายครั้ง",
       "Follow the daily price chart from valley to peak. Every trade is explained and added to the total step by step.",
     ),
   });
@@ -221,7 +221,7 @@ export function mount(root) {
     shell,
     steps[0].kind === "none"
       ? t("ไม่มีช่วงที่ทำกำไร — การไม่ซื้อขายคือคำตอบที่ดีที่สุด", "No profitable window — not trading is the best answer.")
-      : t("กด “ขั้นถัดไป” หรือ “เล่นอัตโนมัติ” เพื่อเริ่มดูวิธีทำ", "Press “Next step” or “Play auto” to walk through the solution."),
+      : t("กด “ขั้นถัดไป” เพื่อเริ่มดูวิธีทำ หรือเลือก “เล่นอัตโนมัติ”", "Press “Next step” or “Play auto” to walk through the solution."),
   );
 
   function legendRow(className, text) {
@@ -303,7 +303,7 @@ export function mount(root) {
     buildStepList();
     setStatus(
       shell,
-      t("กด “ขั้นถัดไป” หรือ “เล่นอัตโนมัติ” เพื่อเริ่มดูวิธีทำ", "Press “Next step” or “Play auto” to walk through the solution."),
+      t("กด “ขั้นถัดไป” เพื่อเริ่มดูวิธีทำ หรือเลือก “เล่นอัตโนมัติ”", "Press “Next step” or “Play auto” to walk through the solution."),
     );
   }
 
@@ -318,7 +318,7 @@ export function mount(root) {
     clearFeedback(shell);
     setStatus(
       shell,
-      t("เริ่มที่ขั้นแรกแล้ว กด “ขั้นถัดไป” หรือ “เล่นอัตโนมัติ”", "Back to the first step. Press “Next step” or “Play auto”."),
+      t("กด “ขั้นถัดไป” เพื่อเริ่มดู หรือเลือก “เล่นอัตโนมัติ”", "Back to the first step. Press “Next step” or “Play auto”."),
     );
   }
 
@@ -371,7 +371,7 @@ export function mount(root) {
     renderStep();
     setStatus(
       shell,
-      t(`เดินทุกขั้นแล้ว กำไรสูงสุด ${total}`, `You walked every step — maximum profit ${total}.`),
+      t(`ดูครบทุกขั้นแล้ว กำไรสูงสุด ${total}`, `You walked every step — maximum profit ${total}.`),
       "success",
     );
     showFeedback(

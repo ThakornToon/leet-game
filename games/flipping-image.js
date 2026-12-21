@@ -87,7 +87,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Flipping an Image", "Flipping an Image"),
     description: t(
-      "กลับด้านภาพขาว-ดำในแนวนอนทีละแถว (Reverse) แล้วสลับบิตทุกช่องจาก 0 เป็น 1 และ 1 เป็น 0 (Invert)",
+      "กลับลำดับช่องในแต่ละแถว แล้วสลับค่า 0 กับ 1",
       "Flip each row of the binary image horizontally (reverse), then invert every bit (0 ↔ 1) step by step.",
     ),
   });
@@ -121,7 +121,7 @@ export function mount(root) {
   addLegend("fi-swatch-done", t("แถวที่เสร็จแล้ว", "Completed row"));
 
   const logSection = element("section", "obp-log-section");
-  const logTitle = element("p", "obp-log-title", t("ลำดับขั้นตอน (คลิกเพื่อข้ามไปขั้นนั้น)", "Step history (click to jump)"));
+  const logTitle = element("p", "obp-log-title", t("เลือกขั้นตอนที่ต้องการดู", "Step history (click to jump)"));
   const logList = element("div", "obp-log-list");
   logSection.append(logTitle, logList);
 

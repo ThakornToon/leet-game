@@ -23,7 +23,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("รวมใบไม้ฝั่งซ้าย", "Sum of Left Leaves"),
     description: t(
-      "DFS นำซ้ายก่อน: ตรวจว่าโหนดเป็นใบไม้ซ้ายหรือไม่ ถ้าใช้ให้บวกค่าเข้าผลรวม แล้วค่อยเดินทางสาขาถัดไป",
+      "สำรวจต้นไม้และบวกค่าเฉพาะใบไม้ที่เป็นลูกทางซ้ายของโหนดพ่อ",
       "DFS left-first: check whether a node is a left leaf, add its value when it is, then continue with the next branch.",
     ),
   });
@@ -96,7 +96,7 @@ export function mount(root) {
   const autoButton = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-outline");
   const randomizeButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomizeParameters, "button-outline");
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
-  randomizeButton.title = t("สร้างต้นไม้ใหม่ด้วยพารามิเตอร์สุ่ม", "Build a new tree with random parameters");
+  randomizeButton.title = t("สุ่มต้นไม้ใหม่", "Build a new tree with random parameters");
   restartButton.title = t("เริ่มใหม่บนต้นไม้เดิม", "Restart the same tree");
   shell.actions.append(nextButton, autoButton, randomizeButton, restartButton);
 

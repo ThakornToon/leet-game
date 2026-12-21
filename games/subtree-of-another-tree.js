@@ -31,7 +31,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ตรวจ subtree ของต้นไม้", "Subtree of Another Tree"),
     description: t(
-      "เดินไปที่โหนดแต่ละโหนดในต้นไม้หลัก แล้วเทียบว่ากิ่งที่รากโหนดนั้นเหมือน candidate หรือไม่ — ดูการเทียบทีละคู่และราวที่ต่างกัน",
+      "ลองเทียบต้นไม้ย่อยที่แต่ละโหนดของต้นไม้หลักกับ candidate ว่าค่าและโครงสร้างตรงกันหรือไม่",
       "Visit every node of the main tree and test whether the subtree rooted there equals the candidate — compare one pair at a time and spot the first mismatch.",
     ),
   });
@@ -113,7 +113,7 @@ export function mount(root) {
     "button-outline",
   );
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
-  randomizeButton.title = t("สร้างต้นไม้ใหม่ด้วยพารามิเตอร์สุ่ม", "Build a new tree with random parameters");
+  randomizeButton.title = t("สุ่มต้นไม้ใหม่", "Build a new tree with random parameters");
   restartButton.title = t("เริ่มใหม่บนต้นไม้เดิม", "Restart the same tree");
   shell.actions.append(nextButton, autoButton, randomizeButton, restartButton);
 

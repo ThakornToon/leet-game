@@ -26,7 +26,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Teemo Attacking", "Teemo Attacking"),
     description: t(
-      "วางช่วงพิษจากจังหวะการโจทย์แต่ละครั้งบนไทม์ไลน์และนับเวลาที่พิษมีผล โดยไม่นับส่วนที่ทับซ้อน พร้อมการสุ่มพารามิเตอร์",
+      "รวมช่วงเวลาที่พิษมีผลจากการโจมตีแต่ละครั้ง โดยนับเวลาที่ทับกันเพียงครั้งเดียว",
       "Place poison intervals from each attack on a timeline and count the total poisoned time without double-counting overlaps, with randomized parameters.",
     ),
   });
@@ -40,7 +40,7 @@ export function mount(root) {
   const instanceLabel = element("p", "tm-instance");
 
   const attackSection = element("section", "tm-panel");
-  const attackLabel = element("p", "tm-panel-label", t("จังหวะการโจทย์", "Attack times"));
+  const attackLabel = element("p", "tm-panel-label", t("จังหวะการโจมตี", "Attack times"));
   const attackHint = element(
     "p",
     "tm-panel-note",
@@ -101,7 +101,7 @@ export function mount(root) {
     t("วิธีแก้", "Approach"),
     t("รวมช่วงพิษแบบเรียงเวลา", "Merge poison intervals in time order"),
     t(
-      "แต่ละการโจทย์เวล้า t สร้างช่วง [t, t+duration) วนตาม timeSeries ที่เรียงเวลาแล้ว: ถ้าเริ่มเท่าหรือหลังจดช่วงล่าสุด ให้เป็นช่วงใหม่และเติม duration ทั้งลงใน total ถ้าเริ่มก่อนจดล่าสุด ช่วงนี้ทับซ้อน ให้ขยายจดล่าสุดถ้าต้องและเติมแค่ส่วนที่เกินจดล่าสุด สุดท้าย total คือความยาวของ union ของช่วง",
+      "แต่ละการโจทย์เวล้า t สร้างช่วง [t, t+duration) วนตาม timeSeries ที่เรียงเวลาแล้ว: ถ้าเริ่มเท่าหรือหลังจุดสิ้นสุดของช่วงล่าสุด ให้เป็นช่วงใหม่และเติม duration ทั้งลงใน total ถ้าเริ่มก่อนจุดสิ้นสุดล่าสุด ช่วงนี้ทับซ้อน ให้ขยายจุดสิ้นสุดล่าสุดถ้าต้องและเติมแค่ส่วนที่เกินจุดสิ้นสุดล่าสุด สุดท้าย total คือความยาวของ union ของช่วง",
       "Each attack at time t creates [t, t+duration). Walk the ascending timeSeries: if the start is at or after the last merged end, add a new interval and add the full duration to total; if it starts before the last end, it overlaps, so extend the last interval when needed and add only the part beyond the last end. The final total is the length of the union.",
     ),
   );
@@ -324,7 +324,7 @@ export function mount(root) {
       return {
         title: t("เริ่มจากไทม์ไลน์การโจทย์", "Start with the attack timeline"),
         text: t(
-          `timeSeries=[${step.timeSeries.join(", ")}] · duration=${step.duration} แต่ละการโจทย์สร้างช่วง [t, t+duration) เวลาพิษรวมคือความยาวของช่วงที่รวมกัน ทับซ้อนไม่นับซ้อน วนตามลำดับ: ถ้าเริ่มเท่าหรือหลังจดล่าสุดจะเพิ่มครบ duration ถ้าเริ่มก่อนจดล่าสุดจะขยายจดล่าสุดและเฉพาะส่วนที่เกิน`,
+          `timeSeries=[${step.timeSeries.join(", ")}] · duration=${step.duration} แต่ละการโจทย์สร้างช่วง [t, t+duration) เวลาพิษรวมคือความยาวของช่วงที่รวมกัน ทับซ้อนไม่นับซ้อน วนตามลำดับ: ถ้าเริ่มเท่าหรือหลังจุดสิ้นสุดล่าสุดจะเพิ่มครบ duration ถ้าเริ่มก่อนจุดสิ้นสุดล่าสุดจะขยายจุดสิ้นสุดล่าสุดและเฉพาะส่วนที่เกิน`,
           `timeSeries=[${step.timeSeries.join(", ")}] · duration=${step.duration}. Each attack creates [t, t+duration); the total is the union length, with overlaps counted once. Walk in time order: start at or after the last end adds the full duration; starting earlier extends the last interval and adds only the part beyond it.`,
         ),
         math: `attacks=${step.n} · duration=${step.duration} · last end=${step.timeSeries.at(-1) + step.duration}`,
@@ -333,12 +333,12 @@ export function mount(root) {
     if (step.kind === "attack") {
       const { record } = step;
       const relation = record.relation === "new"
-        ? t("ไม่ทับซ้อนกับจดล่าสุด", "does not overlap the last interval")
-        : t("ทับซ้อนกับจดล่าสุด", "overlaps the last interval");
+        ? t("ไม่ทับซ้อนกับจุดสิ้นสุดล่าสุด", "does not overlap the last interval")
+        : t("ทับซ้อนกับจุดสิ้นสุดล่าสุด", "overlaps the last interval");
       return {
         title: t(`การโจทย์ ${step.attackIndex + 1}: t = ${record.time}`, `Attack ${step.attackIndex + 1}: t = ${record.time}`),
         text: t(
-          `ช่วง [${record.start}, ${record.end}) · ${relation} · จดล่าสุดจบ ${record.lastEndBefore ?? "—"} → ${record.lastEndAfter ?? "—"} · เพิ่ม ${record.added} · total ${record.totalBefore} → ${record.totalAfter}`,
+          `ช่วง [${record.start}, ${record.end}) · ${relation} · จุดสิ้นสุดล่าสุดจบ ${record.lastEndBefore ?? "—"} → ${record.lastEndAfter ?? "—"} · เพิ่ม ${record.added} · total ${record.totalBefore} → ${record.totalAfter}`,
           `Interval [${record.start}, ${record.end}) · ${relation} · last end ${record.lastEndBefore ?? "—"} → ${record.lastEndAfter ?? "—"} · added ${record.added} · total ${record.totalBefore} → ${record.totalAfter}`,
         ),
         math: `added ${record.added} · total ${record.totalAfter} · merged ${step.merged.length}`,
@@ -527,7 +527,7 @@ export function mount(root) {
     pieces.push(breakdown);
     pieces.push(
       element("p", "tm-budget", t(`total ${step.total} · merged ${step.merged.length} · attacks ${step.n}`, `total ${step.total} · merged ${step.merged.length} · attacks ${step.n}`)),
-      element("p", "tm-answer-note", t("ถ้าเริ่มเท่าจดจบถือเป็นช่วงใหม่ และช่วงที่ทับซ้อนไม่ถูกนับซ้อน", "Starting exactly at the last end is a new interval; overlaps are not counted twice.")),
+      element("p", "tm-answer-note", t("ถ้าเริ่มเท่าจุดสิ้นสุดถือเป็นช่วงใหม่ และช่วงที่ทับซ้อนไม่ถูกนับซ้อน", "Starting exactly at the last end is a new interval; overlaps are not counted twice.")),
     );
     answerBody.replaceChildren(...pieces);
   }

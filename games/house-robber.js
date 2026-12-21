@@ -285,7 +285,7 @@ export function mount(root) {
     render();
     setStatus(
       shell,
-      t("กด “ขั้นถัดไป” หรือ “เล่นอัตโนมัติ” เพื่อเริ่มดูวิธีทำ", "Press “Next step” or “Play auto” to walk through the solution."),
+      t("กด “ขั้นถัดไป” เพื่อเริ่มดูวิธีทำ หรือเลือก “เล่นอัตโนมัติ”", "Press “Next step” or “Play auto” to walk through the solution."),
     );
   }
 
@@ -549,7 +549,7 @@ export function mount(root) {
     render();
     setStatus(
       shell,
-      t(`เดินทุกขั้นแล้ว คำตอบคือ $${analysis.total}`, `You walked every step — the answer is $${analysis.total}.`),
+      t(`ดูครบทุกขั้นแล้ว คำตอบคือ $${analysis.total}`, `You walked every step — the answer is $${analysis.total}.`),
       "success",
     );
     showFeedback(
@@ -570,7 +570,7 @@ export function mount(root) {
     render();
     setStatus(
       shell,
-      t("เริ่มที่ขั้นแรกแล้ว กด “ขั้นถัดไป” หรือ “เล่นอัตโนมัติ”", "Back to the first step. Press “Next step” or “Play auto”."),
+      t("กด “ขั้นถัดไป” เพื่อเริ่มดู หรือเลือก “เล่นอัตโนมัติ”", "Back to the first step. Press “Next step” or “Play auto”."),
     );
   }
 }

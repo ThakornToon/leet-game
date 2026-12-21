@@ -336,7 +336,7 @@ export function mount(root) {
   const randomButton = actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomize, "button-outline");
   previousButton.title = t("ย้อนกลับหนึ่งขั้นโดยใช้ข้อมูลชุดเดิม", "Go back one step on the same data");
   nextButton.title = t("ประมวลผลการ push, pop หรือข้ามค่าถัดไป", "Process the next push, pop, or skip");
-  autoButton.title = t("เดินทุกขั้นอัตโนมัติจนถึงผลลัพธ์", "Walk through every step to the result");
+  autoButton.title = t("ดูครบทุกขั้นอัตโนมัติจนถึงผลลัพธ์", "Walk through every step to the result");
   resultButton.title = t("ข้ามไปดูผลลัพธ์ของ add() ทั้งหมด", "Jump to all add() results");
   restartButton.title = t("กลับขั้นแรกโดยไม่สุ่มข้อมูลใหม่", "Return to the first step without regenerating data");
   randomButton.title = t("สร้าง k, nums และ add() ชุดใหม่ตามเพดานที่ใช้ไว้", "Generate new k, nums, and add() values using the applied ceilings");
