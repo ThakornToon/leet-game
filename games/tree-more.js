@@ -12,7 +12,7 @@ function mountNary(root){
   const shell=createGameShell(root,{
     title:t("เดิน N-ary tree ทีละชั้น","N-ary Tree Level Order Traversal"),
     description:t(
-      "ดูคิว BFS ทีละโหนด: หยิบจากหน้าคิว เก็บค่าในระดับปัจจุบัน แล้วนำลูกทุกตัวต่อท้ายคิว",
+      "ใช้คิว BFS อ่านโหนดทีละระดับ แล้วต่อโหนดลูกไว้ท้ายคิว",
       "Follow BFS one node at a time: dequeue it, add its value to the current level, then enqueue all of its children.",
     ),
   });

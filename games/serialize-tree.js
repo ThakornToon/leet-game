@@ -20,7 +20,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Serialize and Deserialize Binary Tree", "Serialize and Deserialize Binary Tree"),
     description: t(
-      "แปลงต้นไม้เป็น JSON แบบ level-order ทีละ token แล้วสร้างกลับทีละช่องลูก โดยเก็บตำแหน่ง null ให้โครงสร้างตรงเดิม",
+      "บันทึกต้นไม้เป็น JSON ทีละระดับ รวมตำแหน่ง null เพื่อสร้างโครงสร้างเดิมกลับมาได้",
       "Convert a tree to level-order JSON one token at a time, then rebuild it one child slot at a time while preserving null positions."
     )
   });

@@ -24,7 +24,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("เส้นทางรากถึงใบ", "Binary Tree Paths"),
     description: t(
-      "DFS จากราก: ใส่ค่าลงใน path, เมื่อถึงใบไม้ให้บันทึกเส้นทาง แล้วย้อนกลับไปสำรวจสาขาอื่น",
+      "เริ่มที่รากแล้วเก็บเส้นทางไว้ เมื่อถึงใบไม้ให้บันทึกเส้นทาง จากนั้นย้อนกลับไปสำรวจกิ่งอื่น",
       "DFS from the root: append values to the path, record it at a leaf, then backtrack to explore other branches.",
     ),
   });

@@ -66,7 +66,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Diameter of Binary Tree", "Diameter of Binary Tree"),
     description: t(
-      "หาเส้นทางที่ยาวที่สุดระหว่างโหนดสองโหนด โดยนับจำนวนขอบ ใช้ DFS post-order: คำนวณความสูงของลูกก่อน แล้วเช็กเส้นทางที่ผ่านแต่ละโหนด; สุ่มจำนวนโหนด/ค่าสูงสุดได้",
+      "หาเส้นทางที่ยาวที่สุดระหว่างโหนดสองโหนด โดยนับจำนวนขอบ ใช้ DFS post-order: คำนวณความสูงของลูกก่อน แล้วเช็กเส้นทางที่ผ่านแต่ละโหนด; สุ่มจำนวนโหนดและค่าสูงสุดใหม่ได้",
       "Find the longest path between any two nodes, counting edges. Use post-order DFS: compute child heights first, then check the path through each node; randomize node count and max value.",
     ),
   });

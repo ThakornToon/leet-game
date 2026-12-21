@@ -16,7 +16,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("บวกเลขลิสต์", "Add two numbers"),
     description: t(
-      "ตัวเลขเก็บแบบหลักหน่วยก่อนใน linked list บวกทีละหลักและส่งตัวทดไปตำแหน่งถัดไป",
+      "ตัวเลขแต่ละจำนวนเก็บใน linked list โดยเริ่มจากหลักหน่วย บวกทีละหลักและทดไปยังหลักถัดไปเมื่อผลรวมเกิน 9",
       "Digits are stored least significant first in linked lists. Add one column at a time and carry to the next.",
     ),
   });

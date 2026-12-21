@@ -510,7 +510,7 @@ export function mount(root) {
     render();
     setStatus(
       shell,
-      t("เริ่มที่ขั้นแรก กดถัดไปเพื่อดูการเดิน inorder", "Back at the first step. Press Next step to walk the inorder traversal."),
+      t("กด “ขั้นถัดไป” เพื่อดูการทำงาน inorder", "Back at the first step. Press Next step to walk the inorder traversal."),
     );
   }
 

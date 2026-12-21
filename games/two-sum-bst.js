@@ -24,7 +24,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Two Sum IV - Input is a BST", "Two Sum IV - Input is a BST"),
     description: t(
-      "หาว่ามีโหนดสองตัวใน BST ที่ผลรวมเท่ากับเป้าหมาย k หรือไม่ โดยแปลงเป็นลำดับเรียง Inorder แล้วใช้ Two Pointers ทีละขั้น",
+      "อ่านค่า BST ตามลำดับ inorder แล้วใช้ตัวชี้สองด้านหาคู่ที่รวมได้ k",
       "Check whether two distinct nodes in a BST sum to target k by reading the sorted Inorder sequence and running Two Pointers step by step.",
     ),
   });

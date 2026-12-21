@@ -24,7 +24,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Serialize และ Deserialize BST", "Serialize and Deserialize BST"),
     description: t(
-      "ดูการบันทึก BST แบบ preorder และการสร้างกลับทีละค่า โดยไม่ต้องบันทึก null",
+      "บันทึกโหนดตามลำดับ preorder แล้วใช้ขอบเขตค่าของ BST สร้างต้นไม้กลับมา",
       "Watch a BST serialize in preorder and rebuild one value at a time, without storing null markers.",
     ),
   });

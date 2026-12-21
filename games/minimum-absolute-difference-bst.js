@@ -114,7 +114,7 @@ export function mount(root) {
   );
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   randomizeButton.title = t(
-    "สร้างต้นไม้ใหม่ด้วยพารามิเตอร์สุ่ม",
+    "สุ่มต้นไม้ใหม่",
     "Build a new tree with random parameters",
   );
   restartButton.title = t("เริ่มใหม่บนต้นไม้เดิม", "Restart the same tree");

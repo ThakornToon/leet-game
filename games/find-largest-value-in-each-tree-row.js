@@ -30,7 +30,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ค่าที่มากที่สุดในแต่ละระดับ", "Find Largest Value in Each Tree Row"),
     description: t(
-      "BFS เดินระดับด้วยระดับจากรากลงมา แล้วสแกนทีละตัวจากซ้ายไปขวาเพื่อเก็บค่าสูงสุดของแต่ละระดับ — ดูคิวและแถวผลลัพธ์เปลี่ยนไปทีละขั้น",
+      "ใช้ BFS สำรวจต้นไม้ทีละระดับ แล้วเก็บค่ามากที่สุดของแต่ละระดับ",
       "BFS walks level by level from the root, scanning each level left to right to record its maximum. Watch the queue and the row-maxima panel change at every step.",
     ),
   });
@@ -123,7 +123,7 @@ export function mount(root) {
   );
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   randomizeButton.title = t(
-    "สร้างต้นไม้ใหม่ด้วยพารามิเตอร์สุ่ม",
+    "สุ่มต้นไม้ใหม่",
     "Build a new tree with random parameters",
   );
   restartButton.title = t("เริ่มใหม่บนต้นไม้เดิม", "Restart the same tree");
