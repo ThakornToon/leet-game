@@ -25,7 +25,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Dungeon Game", "Dungeon Game"),
     description: t(
-      "เดินจากมุมซ้ายบนไปมุมล่างขวาได้เฉพาะขวาหรือลง แต่ละช่องเปลี่ยนพลังชีวิต จึงต้องหาว่าพลังชีวิตเริ่มต้นต้องมีมากพอที่สุดเพื่อใด",
+      "เดินได้เฉพาะไปทางขวาหรือลง แต่ละห้องเพิ่มหรือลดพลังชีวิต ลองหาพลังเริ่มต้นน้อยที่สุดที่ทำให้ถึงปลายทางได้",
       "Walk from the top-left to the bottom-right, moving only right or down. Each cell changes your health, so find the minimum health you need to start with.",
     ),
   });

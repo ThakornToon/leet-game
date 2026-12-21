@@ -25,7 +25,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Predict the Winner", "Predict the Winner"),
     description: t(
-      "สองผู้เล่นหยิบตัวเลขจากปลายแถวแบบเลือกจากปลายซ้ายหรือขวา ทั้งคู่เล่น optimal เพื่อทายว่าผู้เล่นแรกชนะหรือไม่ พร้อมดู DP ช่วง i..j ทีละช่วง",
+      "สองผู้เล่นหยิบตัวเลขจากปลายแถวแบบเลือกจากปลายซ้ายหรือขวา ทั้งคู่เล่น optimal เพื่อดูว่าผู้เล่นคนแรกชนะได้หรือไม่ พร้อมดู DP ช่วง i..j ทีละช่วง",
       "Two players take numbers from either end with optimal play; predict whether the first player wins, with a step-by-step interval DP over i..j.",
     ),
   });

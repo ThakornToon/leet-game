@@ -7,7 +7,7 @@ const SAMPLE = [5, 3, 4, 5];
 export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Stone Game — เลือกหินจากปลายแถว", "Stone Game — pick from either end"),
-    description: t("ผลัดกันหยิบหินจากซ้ายหรือขวา เป้าหมายคือทำคะแนนให้มากกว่าอีกฝ่าย ดูตาราง DP เติมทีละช่วงเพื่อหาผลลัพธ์ที่ดีที่สุด", "Take a pile from the left or right end on each turn. Build the DP table one interval at a time to see how optimal play decides the winner."),
+    description: t("ผลัดกันหยิบหินจากซ้ายหรือขวา เป้าหมายคือทำคะแนนให้มากกว่าอีกฝ่าย ดูวิธีเติมตาราง DP ทีละช่วงเพื่อหาผลลัพธ์ที่ดีที่สุด", "Take a pile from the left or right end on each turn. Build the DP table one interval at a time to see how optimal play decides the winner."),
   });
   let piles = [...SAMPLE], states = [], step = 0;
   const row = element("div", "stone-game-row");

@@ -48,7 +48,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("01 Matrix", "01 Matrix"),
     description: t(
-      "0 คือจุดเริ่ม (ระยะ 0) และ 1 คือช่องที่ต้องหาระยะถึง 0 ที่ใกล้ที่สุด ใช้ BFS จาก 0 ทุกตัวพร้อมกัน แล้วดูชั้นการท่องทีละขั้น สุ่มขนาด/จำนวน 0 ได้",
+      "เริ่ม BFS จากช่อง 0 ทุกช่องพร้อมกัน แล้วเติมระยะทางสั้นที่สุดถึง 0 ให้แต่ละช่อง",
       "0 is a source with distance 0; 1 cells need their shortest distance to a 0. Run BFS from every 0 at once and watch each layer; randomize the size and zero count.",
     ),
   });

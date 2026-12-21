@@ -31,7 +31,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Fraction Addition and Subtraction", "Fraction Addition and Subtraction"),
     description: t(
-      "บวกและลบเศษส่วนทีละตัวจากซ้ายไปขวา ทำส่วนให้เท่ากันแล้วทอนด้วย หรม. (GCD) ทุกขั้น",
+      "บวกหรือลบเศษส่วนตามลำดับ โดยทำตัวส่วนให้เท่ากันก่อน แล้วลดรูปผลลัพธ์",
       "Add and subtract fractions left-to-right, finding a common denominator and reducing by GCD at each step.",
     ),
   });

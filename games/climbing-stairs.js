@@ -60,7 +60,7 @@ export function mount(root) {
     element("p", "section-label", t("ลองจำลอง", "Try a path")),
     element("h3", "", t("ก้าวทีละ 1 หรือ 2", "Take one or two steps")),
     element("p", "", t("ปุ่มก้าวจะแสดงเส้นทางหนึ่งแบบ ใช้ย้อนหนึ่งก้าวเพื่อทดลองเส้นทางอื่น", "The step buttons show one path. Undo a step to try a different route.")),
-    element("p", "", t("ทดแยกได้: จำนวนวิธีถึงขั้น i = วิธีถึง i−1 + วิธีถึง i−2 แตะขั้นใดก็ได้เมื่อค่าที่ต้องใช้อยู่แล้ว", "Work it out separately: ways to step i = ways to i−1 + ways to i−2. Tap any step once its required values are available.")),
+    element("p", "", t("คำนวณแยกได้: จำนวนวิธีถึงขั้น i = วิธีถึง i−1 + วิธีถึง i−2 แตะขั้นใดก็ได้เมื่อค่าที่ต้องใช้อยู่แล้ว", "Work it out separately: ways to step i = ways to i−1 + ways to i−2. Tap any step once its required values are available.")),
   );
   shell.sidebar.append(guide);
   const settings = settingsPanel(

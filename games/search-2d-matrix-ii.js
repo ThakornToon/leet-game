@@ -26,7 +26,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ค้นหาในเมทริกซ์สองทิศ", "Search a 2D Matrix II"),
     description: t(
-      "เดินจากมุมขวาบนแบบ staircase ทีละขั้น: ถ้าค่าสูงกว่าเป้าหมายเลื่อนซ้าย ถ้าน้อยกว่าเลื่อนลง และตัดแถว/คอลัมน์ที่ไม่จำเป็นทิ้ง",
+      "เริ่มจากมุมขวาบน ถ้าค่ามากกว่าเป้าหมายให้เลื่อนไปซ้าย ถ้าน้อยกว่าให้เลื่อนลง",
       "Walk the staircase from the top-right one step at a time: move left when the value is too high, down when it is too low, and discard rows or columns that cannot contain the target.",
     ),
   });

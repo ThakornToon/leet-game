@@ -3,7 +3,7 @@ import { actionButton, createGameShell, element, labelledInput, setStatus, sideP
 export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ซื้อขายหุ้นพร้อมค่าธรรมเนียม", "Stock Trading with Transaction Fee"),
-    description: t("เดินราคาทีละวันและเปรียบเทียบสถานะเงินสด (cash) กับถือหุ้น (hold) โดยหัก fee เมื่อขาย", "Walk through prices day by day, comparing cash and hold states while charging the fee on each sale."),
+    description: t("ไล่ดูราคาทีละวันและเปรียบเทียบสถานะเงินสด (cash) กับถือหุ้น (hold) โดยหัก fee เมื่อขาย", "Walk through prices day by day, comparing cash and hold states while charging the fee on each sale."),
   });
   const pricesInput = labelledInput(t("ราคาหุ้นรายวัน (คั่นด้วย comma)", "Daily prices (comma-separated)"), { value: "1,3,2,8,4,9" });
   const feeInput = labelledInput(t("ค่าธรรมเนียมต่อการขาย", "Fee per sale"), { type: "number", value: 2, min: 0, step: 1 });

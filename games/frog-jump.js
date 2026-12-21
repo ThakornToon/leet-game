@@ -27,7 +27,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: "Frog Jump",
     description: t(
-      "ดู BFS สำรวจ state (หิน, ระยะกระโดดล่าสุด) ทีละการกระโดด พร้อมสุ่มกระดานและพาธทดสอบ",
+      "ใช้ BFS สำรวจตำแหน่งหินคู่กับระยะกระโดดล่าสุด เพื่อดูว่ากบไปถึงหินก้อนสุดท้ายได้หรือไม่",
       "Watch BFS explore (stone, last-jump) states one candidate jump at a time, with randomized boards and a test path",
     ),
   });

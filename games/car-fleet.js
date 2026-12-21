@@ -30,7 +30,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Car Fleet", "Car Fleet"),
     description: t(
-      "เรียงรถจากคันที่ใกล้เส้นชัย target มากที่สุด แล้วคำนวณเวลาถึงเส้นชัย: ถ้ารถคันหลังถึงช้ากว่าคันหน้า จะเกิดเป็นขบวนใหม่",
+      "เริ่มจากรถที่อยู่ใกล้เส้นชัยที่สุด แล้วเทียบเวลาถึงของรถคันถัดไป ถ้าตามขบวนหน้าไม่ทันจะเกิดขบวนใหม่",
       "Sort cars from closest to target and compute arrival times: if a car arrives slower than the fleet ahead, it forms a new fleet.",
     ),
   });

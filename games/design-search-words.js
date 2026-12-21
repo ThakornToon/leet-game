@@ -286,7 +286,7 @@ export function mount(container) {
   const shell = createGameShell(container, {
     title: t("พจนานุกรมแบบ wildcard", "Design Add and Search Words Data Structure"),
     description: t(
-      "เพิ่มคำลงใน trie แล้วค้นหาได้ทั้งตัวอักษรปกติและ . ซึ่งแทนหนึ่งตัวอักษรใดก็ได้ ดูทีละขั้นและเห็นเซตโ่นที่เป็นไปได้",
+      "เก็บคำใน Trie แล้วลองค้นหา โดยจุด (.) ใช้แทนตัวอักษรใดก็ได้หนึ่งตัว",
       "Add words to a trie, then search with literals and . as a single-letter wildcard. Follow one step at a time and watch the frontier of possible nodes.",
     ),
   });

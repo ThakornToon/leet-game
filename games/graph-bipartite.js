@@ -19,7 +19,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("กราฟ Bipartite หรือไม่?", "Is Graph Bipartite?"),
     description: t(
-      "ลองระบายสีโหนดสองสี โดยทุกเส้นเชื่อมต้องต่อโหนดคนละสี แล้วดู BFS ตรวจกราฟทีละขั้น",
+      "ลองระบายสีโหนดด้วยสองสี ทุกคู่ที่มีเส้นเชื่อมกันต้องได้สีต่างกัน",
       "Color the nodes with two colors so every edge joins different colors, then follow BFS as it checks the graph.",
     ),
   });

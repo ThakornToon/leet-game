@@ -42,7 +42,7 @@ export function mount(root) {
     t("นับพื้นที่", "Count land areas"),
     t("มีกี่เกาะ?", "How many islands?"),
     t(
-      "แตะแผ่นดินที่ยังไม่เคยสำรวจเพื่อเปิดเผยทั้งกลุ่ม จากนั้นส่งจำนวนเกาะที่คุณคิดว่ามี",
+      "แตะแผ่นดินที่ยังไม่เคยสำรวจเพื่อสำรวจทั้งกลุ่ม จากนั้นส่งจำนวนเกาะที่คุณคิดว่ามี",
       "Select an unexplored land cell to reveal its whole island, then submit your total.",
     ),
   );

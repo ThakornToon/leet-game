@@ -631,7 +631,7 @@ function mountMapSum(root) {
     "p",
     "map-sum-panel-hint",
     t(
-      "กดคำสั่งเพื่อกระโดดไปยังจุดนั้น · กด 'เล่นอัตโนมัติ' เพื่อเริ่มเดินขั้น",
+      "เลือกคำสั่งเพื่อดูขั้นนั้น · กด 'เล่นอัตโนมัติ' เพื่อเริ่มเล่นทีละขั้น",
       "Select an operation to jump to it. Press Auto play to run the steps.",
     ),
   );

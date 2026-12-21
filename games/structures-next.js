@@ -7,7 +7,7 @@ const MAX_DECODE_OUTPUT=5000;
 function mountDecodeString(root){
   const shell=createGameShell(root,{
     title:t("Decode String — แก้ทีละอักขระ","Decode String — process one character at a time"),
-    description:t("ถอดรหัสรูปแบบ k[ข้อความ] โดยใช้ stack เก็บข้อความก่อนหน้าและจำนวนรอบ กดทีละขั้นเพื่อดูการทำงาน","Decode k[encoded] using a stack of previous text and repeat counts. Advance one character at a time to see how it works."),
+    description:t("ถอดข้อความรูปแบบ k[ข้อความ] โดยใช้ stack เก็บข้อความและจำนวนซ้ำก่อนเข้าวงเล็บแต่ละชั้น","Decode k[encoded] using a stack of previous text and repeat counts. Advance one character at a time to see how it works."),
   });
   let source="3[a2[c]]";
   let cursor=0;

@@ -17,7 +17,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("คำนวณน้ำฝนที่ขัง", "Trapping rain water"),
     description: t(
-      "ปรับความสูงของภูมิประเทศ แล้วหาปริมาณน้ำที่กักอยู่ระหว่างแท่ง",
+      "ปรับความสูงของแท่งแล้วดูว่าน้ำขังระหว่างแท่งได้มากเท่าไร",
       "Adjust the terrain heights, then find how much water is trapped between the bars.",
     ),
   });

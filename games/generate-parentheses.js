@@ -20,7 +20,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("สร้างวงเล็บที่ถูกต้อง", "Generate valid parentheses"),
     description: t(
-      "ตั้งจำนวนคู่ n แล้วสร้างลำดับวงเล็บที่สมดุลให้ครบทุกแบบโดยไม่ซ้ำ",
+      "กำหนดจำนวนคู่ n แล้วลองเติมวงเล็บทีละตัว โดยรักษาให้ทุกคู่ปิดได้ถูกต้อง",
       "Choose n and generate every distinct balanced-parentheses combination.",
     ),
   });

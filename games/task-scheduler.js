@@ -32,7 +32,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Task Scheduler", "Task Scheduler"),
     description: t(
-      "จัดตารางงาน CPU ทีละรอบเวลา งานชนิดเดียวกันต้องพักอย่างน้อย n รอบก่อนทำซ้ำ ดูการเลือกงานที่เหลือมากที่สุดแบบ Greedy ทีละขั้น",
+      "จัดงานลงในแต่ละช่วงเวลา โดยเว้นระยะอย่างน้อย n ช่วงระหว่างงานชนิดเดียวกัน",
       "Schedule CPU tasks one tick at a time with cooldown n between identical tasks. Watch the greedy scheduler pick the most frequent ready task step by step.",
     ),
   });

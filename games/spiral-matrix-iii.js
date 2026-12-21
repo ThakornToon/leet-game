@@ -32,7 +32,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Spiral Matrix III", "Spiral Matrix III"),
     description: t(
-      "เริ่มเดินจาก (rStart, cStart) เป็นเกลียวตามเข็มนาฬิกา (→ ↓ ← ↑) ด้วยระยะก้าว 1, 1, 2, 2, 3, 3... และบันทึกเฉพาะช่องที่อยู่ในกระดาน",
+      "เริ่มที่ (rStart, cStart) เดินวนเป็นเกลียวด้วยระยะ 1, 1, 2, 2, 3, 3, … และบันทึกเฉพาะช่องในกระดาน",
       "Walk clockwise in a spiral (→ ↓ ← ↑) with leg lengths 1, 1, 2, 2, 3, 3... from (rStart, cStart), recording cells inside the grid.",
     ),
   });

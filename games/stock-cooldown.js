@@ -22,7 +22,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ซื้อขายหุ้นพร้อมวันพัก", "Best Time to Buy and Sell Stock with Cooldown"),
     description: t(
-      "คำนวณสถานะถือหุ้น ขายวันนี้ และพัก ทีละวัน เพื่อดูว่าทำไมต้องเว้นหนึ่งวันก่อนซื้อใหม่",
+      "ไล่ดูราคาทีละวัน เปรียบเทียบการถือหุ้น ขาย และพัก โดยเว้นหนึ่งวันหลังขายก่อนซื้อใหม่",
       "Compute the holding, sold-today, and resting states one day at a time to see why a sale requires a cooldown before buying again."
     )
   });

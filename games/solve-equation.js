@@ -31,7 +31,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Solve the Equation", "Solve the Equation"),
     description: t(
-      "แก้สมการเชิงเส้นตัวแปรเดียวทีละขั้น: รวมพจน์ฝั่งซ้าย รวมพจน์ฝั่งขวา ย้ายข้าง แล้วหาค่า x",
+      "รวมพจน์ที่มี x และค่าคงที่ของสมการแต่ละข้าง แล้วจัดรูปเพื่อหาคำตอบ",
       "Solve a linear equation step by step: simplify the left side, simplify the right side, isolate x, and compute the answer.",
     ),
   });

@@ -464,7 +464,7 @@ export function mount(container) {
   const shell = createGameShell(container, {
     title: t("ค้นหาคำหลายคำบนกระดาน", "Word Search II"),
     description: t(
-      "ค้นหาคำเป้าหมายทั้งหมดบนกระดานโดยเดินผ่านตัวอักษรที่อยู่ติดกันแนวตั้ง/แนวนอน ไม่ใช้ช่องเดิมซ้ำในคำเดียว ดูการท่องต้นไม้คำ (trie) และ DFS ทีละขั้น",
+      "ค้นหาคำในรายการโดยเดินผ่านช่องข้างเคียง ใช้ Trie ช่วยตัดเส้นทางที่ไม่ตรงกับคำ และไม่ใช้ช่องเดิมซ้ำ",
       "Find every target word on the board by moving through adjacent letters horizontally or vertically, without reusing a cell in one word. Follow a trie of the target words and the DFS one step at a time.",
     ),
   });

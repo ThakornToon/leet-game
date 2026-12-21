@@ -26,7 +26,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Target Sum", "Target Sum"),
     description: t(
-      "กำหนดเครื่องหมาย + หรือ − ให้ตัวเลขทุกตัวแล้วนับวิธีที่ได้ผลรวมเป้า แสดง DP การนับ subset-sum ทีละตัวเลข พร้อมการสุ่มเพดาน",
+      "ใส่เครื่องหมาย + หรือ − หน้าตัวเลขแต่ละตัว แล้วนับว่ามีกี่วิธีที่รวมได้ target",
       "Assign + or − to every number and count the ways to reach the target, with a step-by-step subset-sum counting DP and randomized ceilings.",
     ),
   });

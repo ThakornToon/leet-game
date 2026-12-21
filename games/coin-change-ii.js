@@ -33,7 +33,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Coin Change II — นับ combination", "Coin Change II — count combinations"),
     description: t(
-      "ดูตาราง DP ที่เติมทีละแถว: dp[i][a] ใช้เหรียญ i ตัวแรก (ใช้ซ้ำได้) แล้วอ่าน cell ซ้ายแถวเดียวกันเมื่อใช้เหรียญนี้ — ดูการคำนวณและคำตอบทีละขั้น",
+      "เติมตาราง DP ทีละชนิดเหรียญ แต่ละช่องรวมวิธีที่ไม่ใช้เหรียญชนิดนี้กับวิธีที่ใช้แล้วเหลือยอดให้จัดต่อ",
       "Watch the DP table fill row by row: dp[i][a] uses the first i coin types (unlimited), and the current row's left cell supplies the extra uses of this coin. Follow each calculation to the answer.",
     ),
   });
@@ -110,7 +110,7 @@ export function mount(root) {
   );
   const restartButton = actionButton(t("เริ่มใหม่", "Restart"), restart, "button-outline");
   randomizeButton.title = t(
-    "สร้างปัญหาใหม่ด้วยพารามิเตอร์สุ่ม",
+    "สุ่มโจทย์ใหม่",
     "Build a new problem with random parameters",
   );
   restartButton.title = t("เริ่มใหม่บนปัญหาเดิม", "Restart the same problem");

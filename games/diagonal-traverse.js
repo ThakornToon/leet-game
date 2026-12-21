@@ -27,7 +27,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Diagonal Traverse", "Diagonal Traverse"),
     description: t(
-      "เดินผ่านเมทริกซ์ตามแนวทแยงที่สลับทิศ ขึ้นบนและลงล่าง แล้วคืนค่าเป็นลำดับช่องทั้งหมด พร้อมการสุ่มขนาดเมทริกซ์และค่า",
+      "อ่านเมทริกซ์ทีละแนวทแยง โดยสลับทิศทางในแต่ละแนว ลองสุ่มขนาดและค่าของเมทริกซ์เพื่อดูผลได้",
       "Traverse a matrix in alternating diagonal order, up and down, and return the full cell sequence, with randomized matrix size and values.",
     ),
   });

@@ -19,7 +19,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("บังคับหุ่นยนต์เดิน", "Guide the walking robot"),
     description: t(
-      "สั่งหุ่นยนต์เลี้ยวและเดินทีละคำสั่ง ระวังสิ่งกีดขวาง แล้วส่งระยะห่างกำลังสองที่ไกลที่สุดจากจุดเริ่ม",
+      "ให้หุ่นยนต์ทำตามคำสั่งทีละคำสั่ง โดยหยุดก่อนสิ่งกีดขวาง แล้วหาระยะกำลังสองที่ไกลที่สุดจากจุดเริ่ม",
       "Turn and move the robot through each command, avoiding obstacles. Submit the greatest squared distance from the origin.",
     ),
   });

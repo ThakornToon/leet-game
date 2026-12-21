@@ -22,7 +22,7 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("ทอนเหรียญให้น้อยที่สุด", "Coin Change"),
     description: t(
-      "เติม dp ทีละยอด โดยลองใช้เหรียญแต่ละชนิดเป็นเหรียญสุดท้าย แล้วเก็บจำนวนเหรียญที่น้อยที่สุด",
+      "หาจำนวนเหรียญน้อยที่สุดสำหรับแต่ละยอด โดยลองว่าเหรียญชนิดใดเหมาะจะเป็นเหรียญสุดท้าย",
       "Build dp one amount at a time. Try each coin as the last coin and keep the fewest-coin option."
     )
   });
