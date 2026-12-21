@@ -1,8 +1,8 @@
 import { problemCatalog } from "./catalog.js?v=355";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
-import { applyStickyActionBar } from "./games/sticky-actions.js?v=5";
+import { applyStickyActionBar } from "./games/sticky-actions.js?v=7";
 
-import { gameLoaders } from "./game-loaders.js";
+import { gameLoaders } from "./game-loaders.js?v=3";
 
 function showError(message) {
   const playError = document.querySelector("#play-error");
@@ -42,6 +42,7 @@ function initializePlayPage() {
   initializeLanguage();
   const language = getLanguage();
   const requestedNumber = Number(new URLSearchParams(location.search).get("problem"));
+  document.body.classList.toggle("reading-layout", requestedNumber >= 1 && requestedNumber <= 1074);
   const problem = problemCatalog.find(
     (item) => item.number === requestedNumber && item.status === "ready",
   );

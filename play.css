@@ -21671,3 +21671,67 @@ body.map-sum-modal-open {
     grid-template-columns: 52px repeat(auto-fill, minmax(24px, 1fr));
   }
 }
+
+.reading-layout .module-panel,
+.reading-layout .side-panel {
+  min-width: 0;
+}
+
+.reading-layout .module-description,
+.reading-layout .module-status,
+.reading-layout .module-side-description,
+.reading-layout .sw-step-body,
+.reading-layout .result-message {
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+.reading-layout .module-description {
+  max-width: 72ch;
+  margin: 12px 0 0;
+}
+
+.reading-layout .module-board {
+  margin-top: 24px;
+}
+
+.reading-layout .module-side-description {
+  margin: 8px 0 0;
+}
+
+.reading-layout .module-status {
+  margin-top: 18px;
+}
+
+.reading-layout .game-actions {
+  column-gap: 8px;
+  row-gap: 8px;
+}
+
+.reading-layout .side-panel {
+  gap: 16px;
+}
+
+.reading-layout .sw-step-body {
+  margin: 4px 0;
+}
+
+@media (max-width: 640px) {
+  .reading-layout .module-board,
+  .reading-layout .module-board > *,
+  .reading-layout .lsw-board,
+  .reading-layout .lsw-board > *,
+  .reading-layout .tm-log-scroll {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .reading-layout .tm-log-scroll {
+    overflow-x: auto;
+  }
+  .reading-layout .module-board {
+    margin-top: 18px;
+  }
+  .reading-layout .game-actions {
+    gap: 6px;
+  }
+}

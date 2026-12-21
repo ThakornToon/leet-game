@@ -49,7 +49,7 @@ export const gameLoaders = new Map([
   [1001, () => import("./games/grid-interaction.js?v=7")],
   [1162, () => import("./games/grid-interaction.js?v=7")],
   [1034, () => import("./games/color-border.js?v=11")],
-  [1074, () => import("./games/grid-counting.js")],
+  [1074, () => import("./games/submatrix-walkthrough.js?v=4")],
   [1277, () => import("./games/grid-counting.js")],
   [1284, () => import("./games/grid-challenges.js")],
   [1293, () => import("./games/grid-challenges.js")],
