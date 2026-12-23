@@ -17378,6 +17378,35 @@ button.cell-button:disabled {
   }
 }
 
+/* As Far from Land: land is the dark source, water starts pale blue */
+.om-cell.is-land {
+  border-color: #2f6b4f;
+  background: #2f6b4f;
+  color: #ffffff;
+}
+
+.om-cell.is-land.is-frontier {
+  box-shadow: 0 0 0 3px rgba(185, 111, 60, 0.35);
+}
+
+.om-cell.is-water {
+  border-color: #a9c6d2;
+  background: #dcecf2;
+  color: #2b4d5c;
+}
+
+.om-swatch.is-land {
+  border-color: #2f6b4f;
+  background: #2f6b4f;
+  color: #ffffff;
+}
+
+.om-swatch.is-water {
+  border-color: #a9c6d2;
+  background: #dcecf2;
+  color: #2b4d5c;
+}
+
 /* Diameter of Binary Tree: tree, post-order, compact actions */
 .dt-problem-card {
   padding: 12px 14px;
@@ -20278,6 +20307,223 @@ body.map-sum-modal-open {
   opacity: 0.6;
 }
 
+/* #1094 Car Pooling — input format and labeled trip table */
+.cp-format-card {
+  padding: 12px;
+  border: 1px solid #dfe3d9;
+  border-radius: 12px;
+  background: #fbfcf8;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.cp-format-head {
+  display: grid;
+  gap: 2px;
+}
+
+.cp-format-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7266;
+}
+
+.cp-format-head h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #2f362d;
+}
+
+.cp-format-code {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #2f362d;
+  color: #f4f7ec;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.cp-format-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.cp-format-item {
+  padding: 9px 10px;
+  border: 1px solid #d5dcd0;
+  border-radius: 9px;
+  background: #ffffff;
+  display: grid;
+  gap: 1px;
+  font-size: 12px;
+}
+
+.cp-format-item.is-num { border-left: 3px solid #356c54; }
+.cp-format-item.is-from { border-left: 3px solid #b45309; }
+.cp-format-item.is-to { border-left: 3px solid #1d4ed8; }
+
+.cp-format-index {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7a8174;
+}
+
+.cp-format-item strong {
+  font-size: 13px;
+  color: #2f362d;
+}
+
+.cp-format-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f4f3a;
+  line-height: 1.2;
+}
+
+.cp-format-item.is-from .cp-format-value { color: #92400e; }
+.cp-format-item.is-to .cp-format-value { color: #1e40af; }
+
+.cp-format-desc {
+  color: #5b6257;
+  line-height: 1.4;
+}
+
+.cp-format-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #eef2e9;
+  font-size: 13px;
+}
+
+.cp-format-sample-label {
+  font-weight: 700;
+  color: #4f574d;
+}
+
+.cp-format-sample code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #d5dcd0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.cp-format-sample-text {
+  color: #3f463c;
+}
+
+.cp-format-note {
+  margin: 0;
+  font-size: 12px;
+  color: #5b6257;
+  line-height: 1.45;
+}
+
+.cp-trips-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cp-format-pill {
+  padding: 3px 8px;
+  border: 1px solid #d5dcd0;
+  border-radius: 999px;
+  background: #eef2e9;
+  color: #4f574d;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cp-table-scroll {
+  overflow-x: auto;
+}
+
+.cp-trips-table {
+  width: 100%;
+  min-width: 430px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.cp-trips-table th,
+.cp-trips-table td {
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e4e8df;
+}
+
+.cp-trips-table thead th {
+  background: #f1f4ec;
+  color: #4f574d;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cp-th-sub {
+  display: block;
+  margin-top: 2px;
+  color: #6b7266;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cp-trip-row.is-active td {
+  background: #eaf5ef;
+}
+
+.cp-trip-row.is-done td {
+  opacity: 0.6;
+}
+
+.cp-trip-id {
+  font-weight: 700;
+  color: #2f362d;
+  white-space: nowrap;
+}
+
+.cp-trip-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-trip-from,
+.cp-trip-to {
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-trip-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #5b6257;
+  line-height: 1.45;
+}
+
+@media (max-width: 520px) {
+  .cp-trips-table {
+    min-width: 390px;
+  }
+
+  .cp-format-value {
+    font-size: 16px;
+  }
+}
+
 /* #1103 Distribute Candies to People */
 .dc-pool-wrap {
   padding: 10px 12px;
@@ -21735,3 +21981,76 @@ body.map-sum-modal-open {
     gap: 6px;
   }
 }
+
+/* Shortest Path in Binary Matrix walkthrough */
+.bfs-card {
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--border, #64748b55);
+  border-radius: 16px;
+  display: grid;
+  gap: 12px;
+}
+.bfs-card > p, .bfs-card > h3 { margin: 0; }
+.bfs-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 480px);
+  margin: 8px auto;
+}
+.bfs-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #94a3b8;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: clamp(12px, 2vw, 22px);
+  background: #f1f5f9;
+  color: #334155;
+}
+.bfs-wall { background: #475569; color: white; }
+.bfs-queued { background: #bfdbfe; color: #1e3a8a; }
+.bfs-seen { background: #dbeafe; color: #334155; }
+.bfs-current { background: #fdba74; color: #431407; outline: 2px solid #ea580c; }
+.bfs-path { background: #86efac; color: #14532d; }
+.bfs-legend { font-size: .9rem; }
+.bfs-queue {
+  padding: 12px;
+  border-radius: 8px;
+  background: #64748b18;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}
+
+.bookcase-visual { display: grid; gap: 12px; }
+.bookcase-row { display: grid; gap: 6px; }
+.bookcase-track { display: flex; align-items: flex-end; border-bottom: 4px solid #92704d; border-left: 2px solid #92704d; border-right: 2px solid #92704d; max-width: 100%; min-height: 30px; }
+.bookcase-book { box-sizing: border-box; flex-shrink: 1; display: grid; place-items: center; background: #236b8c; color: white; border: 1px solid #ffffff88; border-radius: 3px 3px 0 0; font-weight: 700; }
+.bookcase-book:nth-child(3n+2) { background: #74509c; }
+.bookcase-book:nth-child(3n) { background: #39714d; }
+.bookcase-dp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bookcase-value { padding: 4px 8px; border: 1px solid #8193a5; border-radius: 6px; }
+.bookcase-step { padding: 14px; border: 1px solid #94a3b8; border-radius: 12px; }
+.bookcase-step h3, .bookcase-step > p:last-child { margin: 8px 0 0; }
+.bookcase-visual { overflow-x: auto; padding: 8px 4px; }
+.bookcase-track { box-sizing: border-box; }
+.bookcase-book { background: #126b60; }
+.bookcase-book:nth-child(3n+2), .bookcase-book:nth-child(3n) { background: #126b60; }
+.bookcase-book.bookcase-overflow { background: #b45309; }
+.bookcase-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.bookcase-item { display: grid; gap: 4px; padding: 10px 14px; border: 1px solid #94a3b8; border-radius: 10px; }
+.bookcase-item span { font-size: .9rem; }
+.bookcase-track-overflow { border-color: #b45309; }
+
+/* Bookcase shelves */
+.bookcase-visual { gap: 12px; padding: 12px 0; }
+.bookcase-row { padding: 12px 16px; border: 1px solid #94a3b866; border-radius: 14px; background: #64748b0b; }
+.bookcase-row > strong { color: inherit; }
+.bookcase-row > small { opacity: .8; }
+.bookcase-row.is-trial { border-color: #168477; background: #1684770c; }
+.bookcase-row.is-overflow { border-color: #b45309; background: #b453090c; }
+.bookcase-track { border-radius: 4px 4px 0 0; background: #92704d0b; }
+.bookcase-book { border: 1px solid #ffffff66; background: #126b60; }
+.bookcase-item { background: #64748b0b; }
+.bookcase-dimensions { overflow-wrap: anywhere; }
