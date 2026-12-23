@@ -1,0 +1,285 @@
+.dice-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 9px;
+}
+
+.dice-metric {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid #e1e2d9;
+  border-radius: 12px;
+  background: #fbfbf7;
+  color: #73766d;
+  font-size: 12px;
+}
+
+.dice-metric strong {
+  color: #292e28;
+  font-size: 18px;
+}
+
+.dice-tracker-label {
+  margin: 12px 0 0;
+  color: #6b7064;
+  font-size: 13px;
+}
+
+.dice-tracker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.dice-chip {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #d7dbd0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #5d6358;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dice-chip.is-done {
+  border-color: #b6d3bd;
+  background: #e6f1e7;
+  color: #285c39;
+}
+
+.dice-chip.is-current {
+  border-color: #c87848;
+  background: #fff1c9;
+  color: #7a4a1d;
+  box-shadow: 0 0 0 3px rgba(200, 120, 72, 0.16);
+}
+
+.dice-table-wrap {
+  max-height: 420px;
+  margin-top: 12px;
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid #e3e6dc;
+  border-radius: 14px;
+  background: #fbfcf8;
+}
+
+.dice-table {
+  display: grid;
+  grid-template-columns: 72px repeat(12, minmax(30px, 1fr));
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 4px auto 0;
+}
+
+.dice-corner,
+.dice-sum-head,
+.dice-row-head {
+  position: sticky;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 4px;
+  border: 1px solid #d9ddd2;
+  border-radius: 8px;
+  background: #f3f4ec;
+  color: #596054;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.dice-corner {
+  z-index: 3;
+  left: 0;
+  top: 0;
+}
+
+.dice-sum-head {
+  z-index: 2;
+  top: 0;
+}
+
+.dice-row-head {
+  z-index: 2;
+  left: 0;
+}
+
+.dice-cell {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 2px;
+  border: 1px solid #dfe3d9;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #4b5146;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dice-cell.is-computed {
+  background: #f7f8f2;
+}
+
+.dice-cell.is-current {
+  border-color: #c87848;
+  background: #fff1c9;
+  box-shadow: 0 0 0 2px rgba(200, 120, 72, 0.18);
+  outline: 2px solid #c87848;
+  outline-offset: 1px;
+}
+
+.dice-cell.is-contributing {
+  border-color: #6f9770;
+  background: #e4efe2;
+}
+
+.dice-cell.is-answer {
+  border-color: #2f6b45;
+  background: #d9ebd8;
+  box-shadow: 0 0 0 3px rgba(47, 107, 69, 0.18);
+  font-weight: 800;
+}
+
+.dice-cell.is-pending {
+  border-style: dashed;
+  background: #f7f7f1;
+  color: #a8ada2;
+}
+
+.dice-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.dice-card {
+  padding: 14px;
+  border: 1px solid #e3e6dc;
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.dice-card-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.dice-equation-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dice-equation,
+.dice-term {
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: #f3f4ec;
+  color: #344b38;
+  overflow-wrap: anywhere;
+}
+
+.dice-term {
+  background: #e9efe6;
+}
+
+.dice-operator {
+  color: #7b8074;
+}
+
+.dice-result {
+  color: #285c39;
+  font-weight: 800;
+}
+
+.dice-note {
+  margin: 8px 0 0;
+  color: #5f655b;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.dice-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 6px;
+}
+
+.dice-face {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid #dce2d7;
+  border-radius: 10px;
+  background: #f7f9f4;
+  text-align: center;
+}
+
+.dice-face span {
+  color: #777c72;
+  font-size: 11px;
+}
+
+.dice-face strong {
+  color: #35483a;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dice-face.is-used {
+  border-color: #8caf91;
+  background: #edf5ed;
+}
+
+.dice-face.is-unused {
+  border-color: #e3e5dc;
+  background: #f7f7f1;
+  opacity: 0.45;
+}
+
+.dice-answer {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #edf4ec;
+  color: #39583e;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.dice-answer[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .dice-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .dice-table {
+    grid-template-columns: 62px repeat(12, minmax(30px, 1fr));
+  }
+
+  .dice-cell {
+    min-width: 30px;
+    min-height: 32px;
+    font-size: 11px;
+  }
+}
