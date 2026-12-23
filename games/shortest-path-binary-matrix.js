@@ -1,184 +1,144 @@
 import {
-  actionButton,
-  clearFeedback,
-  createGameShell,
-  element,
-  randomSize,
-  randomSizeLimitControl,
-  setStatus,
-  showFeedback,
-  sidePanel,
-  t,
+  actionButton, createGameShell, element, randomSizeLimitControl,
+  sidePanel, t,
 } from "./shared.js";
 
-const directions = [
-  [-1, -1], [-1, 0], [-1, 1], [0, -1],
-  [0, 1], [1, -1], [1, 0], [1, 1],
-];
+const directions = [-1, 0, 1].flatMap(dr =>
+  [-1, 0, 1].filter(dc => dr !== 0 || dc !== 0).map(dc => [dr, dc]));
+const example = [[0,1,0],[0,0,0],[1,0,0]];
+
+export function buildSteps(grid) {
+  const n = grid.length;
+  const distance = Array.from({length:n}, () => Array(n).fill(0));
+  const parent = new Map();
+  const queue = [];
+  const steps = [];
+  function snapshot(kind, current, added = [], path = []) {
+    steps.push({kind, current, added, path, queue: queue.map(p => [...p]),
+      distance: distance.map(row => [...row])});
+  }
+  if (grid[0][0] || grid[n-1][n-1]) {
+    snapshot("blocked", null);
+    return steps;
+  }
+  distance[0][0] = 1;
+  queue.push([0,0]);
+  snapshot("start", null, [[0,0]]);
+  while (queue.length) {
+    const current = queue.shift();
+    const [r,c] = current;
+    if (r === n-1 && c === n-1) {
+      const path = [];
+      let p = current;
+      while (p) {
+        path.unshift(p);
+        p = parent.get(p.join(","));
+      }
+      snapshot("goal", current, [], path);
+      return steps;
+    }
+    const added = [];
+    for (const [dr,dc] of directions) {
+      const nr = r+dr, nc = c+dc;
+      if (nr < 0 || nc < 0 || nr >= n || nc >= n ||
+          grid[nr][nc] || distance[nr][nc]) continue;
+      distance[nr][nc] = distance[r][c]+1;
+      parent.set(`${nr},${nc}`, current);
+      queue.push([nr,nc]);
+      added.push([nr,nc]);
+    }
+    snapshot("expand", current, added);
+  }
+  snapshot("unreachable", null);
+  return steps;
+}
 
 export function mount(root) {
   const shell = createGameShell(root, {
-    title: t("หาเส้นทางสั้นที่สุด", "Find the shortest path"),
-    description: t(
-      "พาตัวละครจากมุมซ้ายบนไปมุมขวาล่างผ่านช่องว่าง เดินได้ทั้ง 8 ทิศทางและห้ามผ่านกำแพง",
-      "Guide the player from the top-left to the bottom-right through open cells. Move in all eight directions; walls block the way.",
-    ),
+    title: "Shortest Path in Binary Matrix",
+    description: t("หาเส้นทางสั้นที่สุดจากซ้ายบนไปขวาล่างด้วย BFS เดินได้ 8 ทิศทาง",
+      "Find the shortest path from top-left to bottom-right using BFS in eight directions."),
   });
-  let grid = [];
-  let path = [];
-  let size = 5;
-  let shortest = 0;
-  let maxDimension = 20;
-  const board = element("div", "cell-grid");
-  const pathCount = element("span", "stat-chip");
-  shell.board.append(board);
-  shell.actions.append(
-    actionButton(t("ย้อนหนึ่งก้าว", "Undo one step"), undo, "button-outline"),
-    actionButton(t("ตรวจเส้นทาง", "Check path"), checkAnswer, "button-primary"),
-    actionButton(t("สุ่มเขาวงกตใหม่", "Randomize maze"), newRound, "button-secondary"),
-  );
-  const panel = sidePanel(
-    shell.sidebar,
-    t("หาเส้นทาง", "Path challenge"),
-    t("ไปถึงมุมตรงข้าม", "Reach the opposite corner"),
-    t("เริ่มที่มุมซ้ายบน แตะช่องว่างที่ติดกันเพื่อเดินต่อ เส้นทางต้องจบที่มุมขวาล่างและสั้นที่สุด", "Start at the top-left. Select an adjacent open cell to move. Reach the bottom-right using the shortest path."),
-  );
-  panel.append(pathCount);
-  const guide = element("section", "module-guide");
-  guide.append(
-    element("p", "section-label", t("การเคลื่อนที่", "Movement")),
-    element("h3", "", t("เดินทแยงได้", "Diagonal moves count")),
-    element("p", "", t("ช่องที่แตะกันตรงมุมก็ถือว่าอยู่ติดกัน แต่ห้ามเดินผ่านช่องทึบ", "Cells touching at a corner are adjacent, but blocked cells cannot be crossed.")),
-  );
-  shell.sidebar.append(guide);
+  let grid = example.map(row => [...row]);
+  let steps = buildSteps(grid), index = 0, timer = null, limit = 6;
+  const card = element("section", "bfs-card");
+  const progress = element("p", "section-label");
+  const title = element("h3");
+  const explanation = element("p");
+  const board = element("div", "bfs-grid");
+  const legend = element("p", "bfs-legend", t("เทา: กำแพง · ฟ้า: ในคิว · ส้ม: กำลังตรวจ · เขียว: เส้นทาง",
+    "Gray: wall · Blue: queued · Orange: current · Green: path"));
+  const queueView = element("div", "bfs-queue");
+  card.append(progress, title, explanation, board, legend, queueView);
+  shell.board.append(card);
+  sidePanel(shell.sidebar, t("วิธีแก้", "Approach"), "BFS",
+    t("เริ่มระยะทางที่ 1 แล้วนำช่องหน้าคิวออก ตรวจเพื่อนบ้าน 8 ทิศ เพิ่มเฉพาะช่องว่างที่ยังไม่เคยพบ คิวทำให้ตรวจระยะใกล้ก่อน ถ้าจุดเริ่มหรือจุดสุดท้ายเป็น 1 ให้ตอบ -1 ทันทีโดยไม่ต้อง BFS",
+      "Start at distance 1. Remove the front cell, inspect eight neighbors and enqueue unseen open cells; the queue visits nearer cells first. If either endpoint is 1, return -1 immediately without BFS."));
   randomSizeLimitControl(shell.sidebar, {
-    label: t("ความยาวด้านสูงสุด", "Maximum side length"),
-    min: 6,
-    max: 20,
-    onApply: (value) => {
-      maxDimension = value;
-      newRound();
-    },
+    label: t("ความยาวด้านสูงสุด", "Maximum side length"), min: 2, max: 10, initial: limit,
+    onApply(value) { limit = value; randomize(); },
   });
+  const prev = actionButton(t("ขั้นก่อนหน้า", "Previous step"), () => go(index-1), "button-outline");
+  const next = actionButton(t("ขั้นถัดไป", "Next step"), () => go(index+1), "button-primary");
+  const auto = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggle, "button-secondary");
+  const result = actionButton(t("ไปที่ผลลัพธ์", "Jump to result"), () => go(steps.length-1), "button-outline");
+  shell.actions.append(prev, next, auto, result,
+    actionButton(t("เริ่มใหม่", "Restart"), () => go(0), "button-outline"),
+    actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomize, "button-outline"));
 
+  function stop() { if (timer !== null) clearInterval(timer); timer = null; }
+  function go(i) { stop(); index = Math.max(0, Math.min(steps.length-1, i)); render(); }
+  function toggle() {
+    if (timer !== null) { stop(); render(); return; }
+    if (index === steps.length-1) return;
+    timer = setInterval(() => {
+      index++;
+      if (index >= steps.length-1) stop();
+      render();
+    }, 900);
+    render();
+  }
+  function randomize() {
+    stop();
+    const n = 2 + Math.floor(Math.random()*(limit-1));
+    // Keep endpoints random: the problem allows 1 at either end and expects -1.
+    grid = Array.from({length:n}, () => Array.from({length:n}, () => Math.random()<0.25 ? 1 : 0));
+    steps = buildSteps(grid); index = 0; render();
+  }
   function render() {
-    board.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+    const s = steps[index], n = grid.length;
+    progress.textContent = t(`ขั้นที่ ${index+1} / ${steps.length}`, `Step ${index+1} / ${steps.length}`);
+    const labels = {
+      start: [t("เริ่ม BFS", "Start BFS"), t("ใส่จุดเริ่มลงคิว ระยะทางนับรวมช่องเริ่ม", "Enqueue the start with distance 1, counting the starting cell.")],
+      expand: [t("ตรวจเพื่อนบ้าน", "Explore neighbors"), t("นำช่องสีส้มออกจากคิว ใส่ช่องว่างที่ยังไม่พบด้วยระยะทาง + 1", "Remove the orange cell and enqueue unseen open neighbors with distance + 1.")],
+      goal: [t("ถึงเป้าหมาย", "Goal reached"), t("BFS พบเป้าหมายด้วยระยะทางสั้นที่สุด เส้นสีเขียวคือเส้นทางคำตอบ", "BFS reached the goal at the shortest distance. Green marks the answer path.")],
+      blocked: [t("จุดเริ่มหรือเป้าหมายถูกปิด", "Endpoint blocked"), t("เดินทางไม่ได้", "No path is possible.")],
+      unreachable: [t("คิวว่าง", "Queue exhausted"), t("ไม่พบเส้นทางถึงเป้าหมาย คำตอบคือ -1", "The goal is unreachable. Answer: -1.")],
+    };
+    [title.textContent, explanation.textContent] = labels[s.kind];
+    board.style.setProperty("--n", n);
     board.replaceChildren();
-    const visited = new Map(path.map(([row, column], index) => [`${row},${column}`, index]));
-    grid.forEach((row, rowIndex) => row.forEach((open, columnIndex) => {
-      const key = `${rowIndex},${columnIndex}`;
-      const index = visited.get(key);
-      const isStart = rowIndex === 0 && columnIndex === 0;
-      const isEnd = rowIndex === size - 1 && columnIndex === size - 1;
-      const atGoal = path.length > 0 &&
-        path[path.length - 1][0] === size - 1 &&
-        path[path.length - 1][1] === size - 1;
-      const canMove = open && index === undefined && !atGoal && (path.length === 0
-        ? isStart
-        : directions.some(([dr, dc]) => `${rowIndex + dr},${columnIndex + dc}` === `${path[path.length - 1]?.[0]},${path[path.length - 1]?.[1]}`));
-      const cell = actionButton(
-        !open ? "■" : index !== undefined ? (index === 0 ? "S" : index === path.length - 1 && isEnd ? "★" : "•") : isEnd ? "G" : "·",
-        () => visit(rowIndex, columnIndex),
-        `cell-button${open ? " cell-land" : " cell-water"}${index !== undefined ? " is-selected" : ""}`,
-      );
-      cell.disabled = !canMove;
-      cell.setAttribute("aria-label", t(
-        `แถว ${rowIndex + 1} คอลัมน์ ${columnIndex + 1}: ${!open ? "กำแพง" : isStart ? "จุดเริ่ม" : isEnd ? "เป้าหมาย" : index !== undefined ? `ลำดับ ${index + 1}` : "ช่องว่าง"}`,
-        `Row ${rowIndex + 1}, column ${columnIndex + 1}: ${!open ? "wall" : isStart ? "start" : isEnd ? "goal" : index !== undefined ? `path step ${index + 1}` : "open"}`,
-      ));
+    const has = (list,r,c) => list.some(([a,b]) => a===r && b===c);
+    grid.forEach((row,r) => row.forEach((wall,c) => {
+      const d = s.distance[r][c];
+      const state = wall ? "wall" : has(s.path,r,c) ? "path" :
+        s.current?.[0]===r && s.current?.[1]===c ? "current" :
+        has(s.queue,r,c) ? "queued" : d ? "seen" : "open";
+      const cell = element("div", `bfs-cell bfs-${state}`, wall ? "1" : d ? String(d) : "0");
+      cell.setAttribute("aria-label", t(`แถว ${r+1} คอลัมน์ ${c+1} ค่า ${wall} ระยะ ${d}`,
+        `Row ${r+1}, column ${c+1}, value ${wall}, distance ${d}`));
       board.append(cell);
     }));
-    pathCount.replaceChildren(
-      document.createTextNode(t("ระยะทางของคุณ", "Your path")),
-      element("strong", "", path.length ? String(path.length) : "—"),
-      document.createTextNode(t(" ช่อง", " cells")),
-    );
-    shell.actions.children[0].disabled = path.length <= 1;
-    shell.actions.children[1].disabled = !path.length;
+    const q = s.queue.map(([r,c]) => `(${r},${c}) : ${s.distance[r][c]}`).join(" → ");
+    queueView.textContent = t("คิว (แถว, คอลัมน์ เริ่มที่ 0): ", "Queue (zero-based row, column): ") + (q || "—");
+    shell.status.textContent = s.kind === "goal"
+      ? t(`คำตอบ = ${s.path.length} ช่อง`, `Answer = ${s.path.length} cells`)
+      : s.kind === "unreachable" || s.kind === "blocked" ? t("คำตอบ = -1", "Answer = -1")
+      : s.current ? t(`ตรวจ (${s.current.join(",")}) เพิ่ม ${s.added.length} ช่อง`,
+        `Exploring (${s.current.join(",")}), added ${s.added.length} cells.`) : t("พร้อมเริ่ม", "Ready");
+    prev.disabled = index === 0;
+    next.disabled = result.disabled = auto.disabled = index === steps.length-1;
+    auto.textContent = timer !== null ? t("หยุดอัตโนมัติ", "Stop auto") : t("เล่นอัตโนมัติ", "Auto play");
   }
-
-  function visit(row, column) {
-    if (!grid[row]?.[column]) return;
-    if (!path.length) {
-      if (row !== 0 || column !== 0) return;
-      path = [[row, column]];
-    } else {
-      const [lastRow, lastColumn] = path[path.length - 1];
-      if (!directions.some(([dr, dc]) => row === lastRow + dr && column === lastColumn + dc)) return;
-      if (path.some(([r, c]) => r === row && c === column)) return;
-      path.push([row, column]);
-    }
-    clearFeedback(shell);
-    setStatus(shell, row === size - 1 && column === size - 1
-      ? t("ถึงเป้าหมายแล้ว ตรวจว่าเส้นทางสั้นที่สุดหรือไม่", "Goal reached. Check whether your path is shortest.")
-      : t(`เดินถึงช่อง ${row + 1}, ${column + 1}`, `Moved to cell ${row + 1}, ${column + 1}.`));
-    render();
-  }
-
-  function undo() {
-    if (path.length <= 1) return;
-    path.pop();
-    clearFeedback(shell);
-    setStatus(shell, t("ย้อนกลับหนึ่งช่องแล้ว", "Moved back one cell."));
-    render();
-  }
-
-  function checkAnswer() {
-    if (!path.length || path[path.length - 1][0] !== size - 1 || path[path.length - 1][1] !== size - 1) {
-      setStatus(shell, t("เดินไปถึงมุมขวาล่างก่อนตรวจคำตอบ", "Reach the bottom-right corner before checking."), "error");
-      showFeedback(shell, "error", t("เส้นทางยังไปไม่ถึงเป้าหมาย", "Your path has not reached the goal."));
-      return;
-    }
-    if (path.length === shortest) {
-      setStatus(shell, t(`ถูกต้อง เส้นทางสั้นที่สุดยาว ${shortest} ช่อง`, `Correct! The shortest path is ${shortest} cells long.`), "success");
-      showFeedback(shell, "success", t("พาตัวละครไปถึงเป้าหมายด้วยเส้นทางสั้นที่สุด", "You reached the goal using a shortest path."));
-    } else {
-      setStatus(shell, t(`เส้นทางนี้ยาว ${path.length} ช่อง แต่สั้นที่สุดคือ ${shortest}`, `Your path is ${path.length} cells; the shortest is ${shortest}.`), "error");
-      showFeedback(shell, "error", t("ลองย้อนกลับแล้วหาทางที่สั้นกว่า", "Undo a step and look for a shorter route."));
-    }
-  }
-
-  function shortestPath() {
-    const queue = [[0, 0, 1]];
-    const seen = new Set(["0,0"]);
-    for (let index = 0; index < queue.length; index += 1) {
-      const [row, column, distance] = queue[index];
-      if (row === size - 1 && column === size - 1) return distance;
-      for (const [dr, dc] of directions) {
-        const nr = row + dr;
-        const nc = column + dc;
-        const key = `${nr},${nc}`;
-        if (nr < 0 || nr >= size || nc < 0 || nc >= size || !grid[nr][nc] || seen.has(key)) continue;
-        seen.add(key);
-        queue.push([nr, nc, distance + 1]);
-      }
-    }
-    return -1;
-  }
-
-  function newRound() {
-    size = randomSize(6, maxDimension);
-    grid = Array.from({ length: size }, () =>
-      Array.from({ length: size }, () => Math.random() > 0.28),
-    );
-    grid[0][0] = true;
-    grid[size - 1][size - 1] = true;
-    let row = 0;
-    let column = 0;
-    while (row < size - 1 || column < size - 1) {
-      grid[row][column] = true;
-      if (row === size - 1) column += 1;
-      else if (column === size - 1) row += 1;
-      else if (Math.random() < 0.5) row += 1;
-      else column += 1;
-    }
-    grid[size - 1][size - 1] = true;
-    path = [];
-    shortest = shortestPath();
-    clearFeedback(shell);
-    setStatus(shell, t("แตะจุดเริ่ม แล้วเลือกช่องว่างที่ติดกันเพื่อเดิน", "Select the start, then move through adjacent open cells."));
-    render();
-  }
-
-  newRound();
+  render();
 }
