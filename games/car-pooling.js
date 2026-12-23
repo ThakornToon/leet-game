@@ -64,7 +64,60 @@ export function mount(root) {
   const logList = element("div", "obp-log-list");
   logSection.append(logTitle, logList);
 
-  shell.board.append(statsRow, stepCard, busCard, tripsCard, logSection);
+  const formatCard = element("section", "cp-format-card");
+  const formatHead = element("div", "cp-format-head");
+  formatHead.append(
+    element("span", "cp-format-kicker", t("ข้อมูลเข้า", "Input")),
+    element("h3", "", t("แต่ละทริปเป็น array ความยาว 3", "Each trip is a length-3 array")),
+  );
+  const formatCode = element("code", "cp-format-code", "trips[i] = [numPassengers_i, from_i, to_i]");
+  const formatGrid = element("div", "cp-format-grid");
+  const formatItems = [
+    {
+      index: "[0]",
+      name: "numPassengers",
+      value: "2",
+      desc: t("จำนวนผู้โดยสารในทริป i (คน)", "passengers on trip i"),
+      cls: "is-num",
+    },
+    {
+      index: "[1]",
+      name: "from",
+      value: "1",
+      desc: t("จุดขึ้นรถ เป็น km จากจุดเริ่มต้นทางตะวันออก", "pickup location in km east of the start"),
+      cls: "is-from",
+    },
+    {
+      index: "[2]",
+      name: "to",
+      value: "5",
+      desc: t("จุดลงรถ เป็น km และต้องมากกว่า from", "dropoff location in km; must be greater than from"),
+      cls: "is-to",
+    },
+  ];
+  formatItems.forEach((item) => {
+    const box = element("div", `cp-format-item ${item.cls}`);
+    box.append(
+      element("span", "cp-format-index", item.index),
+      element("strong", "", item.name),
+      element("span", "cp-format-value", item.value),
+      element("span", "cp-format-desc", item.desc),
+    );
+    formatGrid.append(box);
+  });
+  const formatSample = element("div", "cp-format-sample");
+  formatSample.append(
+    element("span", "cp-format-sample-label", t("ตัวอย่าง", "Example")),
+    element("code", "", "[2, 1, 5]"),
+    element("span", "cp-format-sample-text",
+      t("= 2 คน · ขึ้น km 1 · ลง km 5", "= 2 passengers · pickup km 1 · dropoff km 5")),
+  );
+  const formatNote = element("p", "cp-format-note",
+    t("i คือลำดับทริป · from < to · รถขับไปทางตะวันออกเท่านั้น · ที่ป้ายเดียวกัน ลงก่อนขึ้น",
+      "i is the trip index · from < to · the car only goes east · drop off before picking up at the same stop"));
+  formatCard.append(formatHead, formatCode, formatGrid, formatSample, formatNote);
+
+  shell.board.append(formatCard, statsRow, stepCard, busCard, tripsCard, logSection);
 
   const previousButton = actionButton(t("ขั้นก่อนหน้า", "Previous step"), previousStep, "button-outline");
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");
@@ -79,8 +132,8 @@ export function mount(root) {
     t("แนวคิด", "Approach"),
     t("Sweep Line / Difference Array", "Sweep line / difference map"),
     t(
-      "บันทึกการเปลี่ยนแปลงจำนวนคน (+num ที่จุดขึ้น, -num ที่จุดลง) แล้วไล่รวมทีละป้ายจากน้อยไปมากเพื่อเช็คว่าเกิน capacity หรือไม่",
-      "Record net passenger changes (+num at pickup, -num at drop-off), then sweep through stops in order to see if load exceeds capacity.",
+      "แต่ละทริปเป็น [numPassengers, from, to] — จำนวนคน, km ที่ขึ้น, km ที่ลง บันทึกการเปลี่ยนแปลง (+num ที่จุดขึ้น, -num ที่จุดลง) แล้วไล่รวมทีละป้ายจากน้อยไปมากเพื่อเช็คว่าเกิน capacity หรือไม่",
+      "Each trip is [numPassengers, from, to] — passengers, pickup km, dropoff km. Record net changes (+num at pickup, -num at drop-off), then sweep through stops in order to see if load exceeds capacity.",
     ),
   );
 
@@ -202,7 +255,9 @@ export function mount(root) {
         `มีทั้งหมด ${data.trips.length} ทริป กด "ขั้นถัดไป" เพื่อเดินรถไปทีละจุดจอด`,
         `${data.trips.length} trips scheduled. Press "Next step" to visit each stop in order.`,
       );
-      stepMath.textContent = data.trips.map(([num, from, to], i) => `T${i + 1}: ${num}คน [${from}→${to}]`).join("  |  ");
+      stepMath.textContent = data.trips
+        .map(([num, from, to], i) => `T${i + 1} [${num}, ${from}, ${to}] = ${num} ${t("คน", "pax")} · ${t("ขึ้น", "pickup")} km ${from} · ${t("ลง", "dropoff")} km ${to}`)
+        .join("   |   ");
     } else if (step.kind === "stop") {
       const sign = step.delta >= 0 ? `+${step.delta}` : String(step.delta);
       stepKicker.textContent = t(`จุดจอด #${step.stop}`, `Stop #${step.stop}`);
@@ -247,25 +302,64 @@ export function mount(root) {
       seatsWrap,
     );
 
-    // Visual trips list
-    const tripsGrid = element("div", "cp-trips-grid");
+    // Visual trips list as a labeled table: each row is one [num, from, to] trip
+    const tripsHead = element("div", "cp-trips-head");
+    tripsHead.append(
+      element("h3", "cp-section-title", t("รายการทริปทั้งหมด", "All trips")),
+      element("span", "cp-format-pill", t("trips[i] = [คน, km ขึ้น, km ลง]", "trips[i] = [pax, pickup km, dropoff km]")),
+    );
+
+    const tripsTable = element("table", "cp-trips-table");
+    const thead = element("thead");
+    const headRow = element("tr");
+    const thTrip = element("th", "", t("ทริป", "Trip"));
+    const thNum = element("th");
+    thNum.append(
+      document.createTextNode("numPassengers"),
+      element("span", "cp-th-sub", t("(คนในทริป)", "(passengers on trip)")),
+    );
+    const thFrom = element("th");
+    thFrom.append(
+      document.createTextNode("from"),
+      element("span", "cp-th-sub", t("(จุดขึ้น, km)", "(pickup, km)")),
+    );
+    const thTo = element("th");
+    thTo.append(
+      document.createTextNode("to"),
+      element("span", "cp-th-sub", t("(จุดลง, km)", "(dropoff, km)")),
+    );
+    headRow.append(thTrip, thNum, thFrom, thTo);
+    thead.append(headRow);
+
+    const tbody = element("tbody");
     data.trips.forEach(([num, from, to], idx) => {
       const isActive = step.stop !== null && step.stop >= from && step.stop < to;
       const isDone = step.stop !== null && step.stop >= to;
-      const row = element(
-        "div",
-        `cp-trip-chip${isActive ? " is-active" : ""}${isDone ? " is-done" : ""}`,
+      const tr = element(
+        "tr",
+        `cp-trip-row${isActive ? " is-active" : ""}${isDone ? " is-done" : ""}`,
       );
-      row.append(
-        element("strong", "", `T${idx + 1}: ${num} ${t("คน", "pax")}`),
-        element("span", "", `${from} → ${to}`),
+      tr.append(
+        element("td", "cp-trip-id", `T${idx + 1}`),
+        element("td", "cp-trip-num", `${num} ${t("คน", "pax")}`),
+        element("td", "cp-trip-from", `km ${from}`),
+        element("td", "cp-trip-to", `km ${to}`),
       );
-      tripsGrid.append(row);
+      tbody.append(tr);
     });
-    tripsCard.replaceChildren(
-      element("h3", "cp-section-title", t("รายการทริปทั้งหมด", "All trips")),
-      tripsGrid,
+    tripsTable.append(thead, tbody);
+
+    const tableScroll = element("div", "cp-table-scroll");
+    tableScroll.append(tripsTable);
+
+    const tripHint = element(
+      "p",
+      "cp-trip-hint",
+      t("from < to เสมอ · รถขับไปทางตะวันออกเท่านั้น · ที่ป้ายเดียวกัน ลงก่อนขึ้น",
+        "from < to always · the car only goes east · drop off before picking up at the same stop"),
     );
+
+    tripsCard.replaceChildren(tripsHead, tableScroll, tripHint);
 
     logList.replaceChildren(
       ...steps.map((s, idx) => {

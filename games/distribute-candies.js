@@ -14,9 +14,8 @@ import {
   comparePanel,
   createGameShell,
   element,
-  labelledInput,
   setStatus,
-  settingsPanel,
+  randomSizeLimitControl,
   showFeedback,
   sidePanel,
   t,
@@ -41,6 +40,8 @@ export function mount(root) {
 
   let candies = DEFAULT_CANDIES;
   let numPeople = DEFAULT_PEOPLE;
+  let candiesLimit = 36;
+  let peopleLimit = MAX_PEOPLE;
   let steps = buildDistributeCandiesSteps(candies, numPeople);
   let stepIndex = 0;
   let autoTimer = null;
@@ -93,55 +94,18 @@ export function mount(root) {
     ],
   );
 
-  const settings = settingsPanel(
-    shell.sidebar,
-    t("ตั้งค่าขนาด", "Size settings"),
-    t("กำหนดจำนวนขนมและจำนวนคน", "Set candies and people"),
-  );
-  const candiesField = labelledInput(t(`ขนม (${MIN_CANDIES}–${MAX_CANDIES})`, `Candies (${MIN_CANDIES}–${MAX_CANDIES})`), {
-    type: "number",
-    value: candies,
-    min: MIN_CANDIES,
-    max: MAX_CANDIES,
-    step: 1,
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนขนมสูงสุด", "Maximum candies"), min: MIN_CANDIES, max: MAX_CANDIES, initial: candiesLimit,
+    onApply: value => { candiesLimit = value; randomize(); },
   });
-  const peopleField = labelledInput(t(`จำนวนคน (${MIN_PEOPLE}–${MAX_PEOPLE})`, `People (${MIN_PEOPLE}–${MAX_PEOPLE})`), {
-    type: "number",
-    value: numPeople,
-    min: MIN_PEOPLE,
-    max: MAX_PEOPLE,
-    step: 1,
+  randomSizeLimitControl(shell.sidebar, {
+    label: t("จำนวนคนสูงสุด", "Maximum people"), min: MIN_PEOPLE, max: MAX_PEOPLE, initial: peopleLimit,
+    onApply: value => { peopleLimit = value; randomize(); },
   });
-  const applyButton = actionButton(t("ใช้ค่าและเริ่มใหม่", "Apply & restart"), applySettings, "button-outline");
-  candiesField.input.addEventListener("input", () => candiesField.input.setCustomValidity(""));
-  peopleField.input.addEventListener("input", () => peopleField.input.setCustomValidity(""));
-  settings.append(candiesField.label, peopleField.label, applyButton);
-
-  function applySettings() {
-    const c = candiesField.input.valueAsNumber;
-    const p = peopleField.input.valueAsNumber;
-    candiesField.input.setCustomValidity(
-      Number.isInteger(c) && c >= MIN_CANDIES && c <= MAX_CANDIES
-        ? ""
-        : t(`ใส่ ${MIN_CANDIES}–${MAX_CANDIES}`, `Enter ${MIN_CANDIES}–${MAX_CANDIES}`),
-    );
-    peopleField.input.setCustomValidity(
-      Number.isInteger(p) && p >= MIN_PEOPLE && p <= MAX_PEOPLE
-        ? ""
-        : t(`ใส่ ${MIN_PEOPLE}–${MAX_PEOPLE}`, `Enter ${MIN_PEOPLE}–${MAX_PEOPLE}`),
-    );
-    if (!candiesField.input.reportValidity() || !peopleField.input.reportValidity()) return;
-    stopAuto();
-    candies = c;
-    numPeople = p;
-    rebuild();
-  }
 
   function rebuild() {
     steps = buildDistributeCandiesSteps(candies, numPeople);
     stepIndex = 0;
-    candiesField.input.value = String(candies);
-    peopleField.input.value = String(numPeople);
     clearFeedback(shell);
     render();
   }
@@ -207,7 +171,7 @@ export function mount(root) {
 
   function randomize() {
     stopAuto();
-    const next = randomizeDistributeParams(36, numPeople);
+    const next = randomizeDistributeParams(candiesLimit, peopleLimit);
     candies = next.candies;
     numPeople = next.people;
     rebuild();

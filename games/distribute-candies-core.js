@@ -6,10 +6,11 @@ export const MIN_PEOPLE = 2;
 export const MAX_PEOPLE = 8;
 export const DEFAULT_PEOPLE = 3;
 
-export function randomizeDistributeParams(candiesLimit = MAX_CANDIES, peopleCount = DEFAULT_PEOPLE) {
-  const people = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, Number(peopleCount) || DEFAULT_PEOPLE));
-  const maxC = Math.max(MIN_CANDIES, Math.min(MAX_CANDIES, Number(candiesLimit) || MAX_CANDIES));
+export function randomizeDistributeParams(candiesLimit = MAX_CANDIES, peopleLimit = MAX_PEOPLE) {
+  const maxC = Math.max(MIN_CANDIES, Math.min(MAX_CANDIES, Math.floor(Number(candiesLimit) || MAX_CANDIES)));
+  const maxP = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, Math.floor(Number(peopleLimit) || MAX_PEOPLE)));
   const candies = Math.floor(Math.random() * (maxC - MIN_CANDIES + 1)) + MIN_CANDIES;
+  const people = Math.floor(Math.random() * (maxP - MIN_PEOPLE + 1)) + MIN_PEOPLE;
   return { candies, people };
 }
 
