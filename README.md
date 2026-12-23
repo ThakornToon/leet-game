@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 192 problems with IDs from 1 to 1049.
+Work in progress: The problems I've check is 207 problems with IDs from 1 to 1249.
 
 ## Run locally
 
@@ -242,7 +242,7 @@ Fonts are not loaded from an external network.
 | #1103 Distribute Candies to People | Medium | Distribute candies in order, increasing the amount each round |
 | #1105 Filling Bookcase Shelves | Medium | Arrange books on shelves to minimize the total height |
 | #1140 Stone Game II | Medium | Choose how many piles to take based on the current value of M |
-| #1155 Number of Dice Rolls With Target Sum | Medium | Roll dice to reach the target sum |
+| #1155 Number of Dice Rolls With Target Sum | Medium | Roll n dice with faces 1–f and count ordered outcomes summing to a target with a step-by-step DP table |
 | #1162 As Far from Land as Possible | Medium | Choose a water cell farthest from its nearest land |
 | #1219 Path with Maximum Gold | Medium | Collect gold without revisiting cells |
 | #1222 Queens That Can Attack the King | Medium | Place pieces and identify the queens that can attack the king |
