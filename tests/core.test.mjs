@@ -12,6 +12,7 @@ import { solveDivisorGame } from '../games/divisor-game-core.js';
 import { solveCanIWin } from '../games/can-i-win-core.js';
 import { solvePredictWinner } from '../games/predict-winner-core.js';
 import { solveTeemo } from '../games/teemo-core.js';
+import { buildDiceRollSteps } from '../games/dice-rolls-target-sum-core.js';
 
 test('decimal addition agrees with BigInt, including carries and leading zeros', () => {
   for (const a of ['0','1','9','99','999999999999999999','000123']) {
@@ -171,4 +172,89 @@ test('subset table agrees with exhaustive subset sums', () => {
 test('diagonal traversal covers each cell once', () => {
   const matrix=[[1,2,3],[4,5,6],[7,8,9]];
   assert.deepEqual(diagonalOrder(matrix).order.map(cell=>cell.value),[1,2,4,7,5,3,6,8,9]);
+});
+
+test('shortest path in binary matrix rejects blocked endpoints', async () => {
+  globalThis.location = new URL("http://localhost/play.html");
+  globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const { buildSteps } = await import("../games/shortest-path-binary-matrix.js");
+
+  for (const grid of [
+    [[1,0],[0,0]],
+    [[0,0],[0,1]],
+    [[1,1],[1,1]],
+    [[1,0,0],[1,1,0],[1,1,0]],
+  ]) {
+    const steps = buildSteps(grid);
+    assert.equal(steps.length, 1);
+    assert.equal(steps[0].kind, "blocked");
+  }
+
+  const unreachable = buildSteps([[0,1,0],[1,1,1],[0,1,0]]);
+  assert.equal(unreachable.at(-1).kind, "unreachable");
+
+  const example = buildSteps([[0,1,0],[0,0,0],[1,0,0]]);
+  assert.equal(example.at(-1).path.length, 3);
+});
+
+test('dice roll DP agrees with exhaustive outcome counting', () => {
+  function brute(dice, faces, target) {
+    let ways = 0;
+    const walk = (remaining, sum) => {
+      if (remaining === 0) {
+        if (sum === target) ways += 1;
+        return;
+      }
+      for (let face = 1; face <= faces; face += 1) walk(remaining - 1, sum + face);
+    };
+    walk(dice, 0);
+    return ways;
+  }
+
+  for (let dice = 1; dice <= 5; dice += 1) {
+    for (let faces = 2; faces <= 6; faces += 1) {
+      for (let target = 0; target <= dice * faces; target += 1) {
+        const { steps, answer } = buildDiceRollSteps({ dice, faces, target });
+        assert.equal(answer, brute(dice, faces, target));
+        assert.equal(steps.at(-1).value, answer);
+        assert.equal(steps.at(-1).final, true);
+        assert.equal(steps.length, 1 + dice * (target + 1));
+      }
+    }
+  }
+
+  assert.equal(buildDiceRollSteps({ dice: 0, faces: 6, target: 0 }).answer, 1);
+  assert.throws(() => buildDiceRollSteps({ dice: 0, faces: 6, target: 1 }), RangeError);
+  assert.equal(buildDiceRollSteps({ dice: 2, faces: 8, target: 9 }).answer, 8);
+  assert.equal(buildDiceRollSteps({ dice: 6, faces: 8, target: 48 }).answer, 1);
+  assert.equal(buildDiceRollSteps({ dice: 6, faces: 8, target: 27 }).answer, brute(6, 8, 27));
+});
+
+test('dice roll steps expose one contribution per face and stable row snapshots', () => {
+  const { rows, steps } = buildDiceRollSteps({ dice: 3, faces: 6, target: 8 });
+  assert.equal(rows.length, 4);
+  assert.equal(rows[0][0], 1);
+  for (const step of steps) {
+    if (step.kind === 'base') {
+      assert.equal(step.value, 1);
+      assert.equal(step.contributions.length, 0);
+      continue;
+    }
+    if (step.sum === 0) {
+      assert.equal(step.value, 0);
+      assert.equal(step.contributions.length, 0);
+      continue;
+    }
+    assert.equal(step.value, step.contributions.reduce((sum, contribution) => sum + contribution.value, 0));
+    assert.equal(step.contributions.length, Math.min(6, step.sum));
+    assert.equal(step.row[step.sum], step.value);
+    assert.equal(step.row[step.sum], rows[step.dice][step.sum]);
+    if (step.sum < 8) assert.equal(step.row[step.sum + 1], null);
+  }
+
+  const die1Sum8 = steps.find((step) => step.kind === 'cell' && step.dice === 1 && step.sum === 8);
+  const die3Start = steps.find((step) => step.kind === 'cell' && step.dice === 3 && step.sum === 0);
+  assert.equal(rows[1][8], die1Sum8.value);
+  assert.equal(die3Start.row[0], 0);
+  assert.equal(die3Start.row[8], null);
 });
