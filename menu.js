@@ -1,4 +1,4 @@
-import { problemCatalog } from "./catalog.js?v=343";
+import { problemCatalog } from "./catalog.js?v=360";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
 
 initializeLanguage();
