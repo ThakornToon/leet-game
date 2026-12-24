@@ -411,6 +411,7 @@ export function answerPanel(shell, {
       message.dataset.kind = "error";
       message.textContent = result.message;
       field.input.setAttribute("aria-invalid", "true");
+      showFeedback(shell, "error", result.message);
       setStatus(shell, result.message, "error");
     }
   }
@@ -430,6 +431,9 @@ export function answerPanel(shell, {
     input: field.input,
     check,
     message,
+    isSolved() {
+      return solved;
+    },
     reset() {
       solved = false;
       check.disabled = false;
