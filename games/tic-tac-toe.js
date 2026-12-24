@@ -20,8 +20,8 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("เล่นเกม XO", "Play tic-tac-toe"),
     description: t(
-      "คุณเล่น X และแข่งกับคู่ต่อสู้ O เลือกช่องว่างทีละตาเพื่อสร้างแถวสามตัว ตรวจผลเมื่อเกมจบ",
-      "You play X against an O opponent. Choose an empty cell each turn to make a line of three, then check the result when the game ends.",
+      "คุณเล่น X และแข่งกับคู่ต่อสู้ O เลือกช่องว่างเพื่อสร้างแถวสามตัว และตรวจสถานะเกมได้ทุกตา",
+      "You play X against an O opponent. Choose an empty cell to make a line of three and check the game status at any turn.",
     ),
   });
   let board = Array(9).fill("");
@@ -54,7 +54,7 @@ export function mount(root) {
   function render() {
     cells.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
     cells.replaceChildren(...board.map((mark, index) => {
-      const cell = actionButton(mark || "·", () => makeMove(index), `cell-button${mark ? " is-selected" : ""}`);
+      const cell = actionButton(mark || "·", () => makeMove(index), `cell-button${mark ? ` is-selected tic-mark-${mark.toLowerCase()}` : ""}`);
       cell.disabled = finished || turn !== "X" || Boolean(mark);
       cell.setAttribute("aria-label", t(`ช่อง ${index + 1}: ${mark || "ว่าง"}`, `Cell ${index + 1}: ${mark || "empty"}`));
       return cell;
@@ -63,7 +63,6 @@ export function mount(root) {
       document.createTextNode(t("สถานะ", "Status")),
       element("strong", "", finished ? outcome : t(`ตา ${turn}`, `${turn}'s turn`)),
     );
-    checkButton.disabled = !finished;
   }
 
   function makeMove(index) {
@@ -121,7 +120,13 @@ export function mount(root) {
   }
 
   function checkResult() {
-    if (!finished) return;
+    if (!finished) {
+      const emptyCells = board.filter((mark) => !mark).length;
+      const message = t(`ยังไม่มีผู้ชนะ · เหลือ ${emptyCells} ช่อง`, `No winner yet · ${emptyCells} empty cells`);
+      setStatus(shell, message);
+      showFeedback(shell, "info", message);
+      return;
+    }
     const won = outcome === t("X ชนะ", "X wins");
     setStatus(shell, t(`ยืนยันผล: ${outcome}`, `Confirmed result: ${outcome}.`), won ? "success" : "");
     showFeedback(shell, won ? "success" : "info", won
