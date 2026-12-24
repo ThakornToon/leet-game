@@ -1,0 +1,361 @@
+/* Shortest Path in a Grid with Obstacles Elimination (#1293)
+   Step card, live grid with BFS states, queue chips, legend, and guide. */
+
+.spo-board {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.spo-step-card {
+  padding: 16px 18px 18px;
+  border: 1px solid #e1e2d9;
+  border-radius: 16px;
+  background: #fffefa;
+}
+
+.spo-kicker {
+  margin: 0;
+  color: #8a8d82;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.spo-step-title {
+  margin: 6px 0 0;
+  color: #2f352d;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.spo-step-body {
+  margin: 8px 0 0;
+  color: #5d6258;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.spo-step-math {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f1f4ec;
+  color: #3b5140;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.spo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.spo-stat {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  border: 1px solid #e3e5db;
+  border-radius: 11px;
+  background: #fbfbf6;
+}
+
+.spo-stat-label {
+  color: #7c8075;
+  font-size: 11px;
+}
+
+.spo-stat strong {
+  color: #30362e;
+  font-family: var(--mono);
+  font-size: 16px;
+}
+
+.spo-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--spo-cols, 6), minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.spo-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid #e1e3d8;
+  border-radius: 9px;
+  background: #fbfbf6;
+  color: #3d443b;
+  font-family: var(--mono);
+  font-size: clamp(12px, 1.6vw, 18px);
+  font-weight: 700;
+  line-height: 1;
+  transition: background 0.18s ease, outline-color 0.18s ease;
+}
+
+.spo-cell.is-open {
+  background: #fbfbf6;
+}
+
+.spo-cell.is-visited {
+  background: #eaf0e6;
+  color: #35513d;
+}
+
+.spo-cell.is-queue {
+  background: #dce8f3;
+  color: #2b4a63;
+  outline: 2px solid #7fa6c4;
+  outline-offset: 1px;
+}
+
+.spo-cell.is-current {
+  z-index: 1;
+  background: #fbe6c8;
+  color: #7a4a17;
+  outline: 3px solid #d99a4e;
+  outline-offset: 1px;
+}
+
+.spo-cell.is-path {
+  background: #cfe3c6;
+  color: #2b4a31;
+  outline: 2px dashed #4c7a52;
+  outline-offset: 1px;
+}
+
+.spo-cell.is-path-wall {
+  background: #b9d6ae;
+  color: #24402a;
+}
+
+.spo-cell.is-cleared {
+  background: #dce8d3;
+  color: #3b5a3e;
+}
+
+.spo-cell.is-queue-wall {
+  background: #dce8f3;
+  color: #2b4a63;
+}
+
+.spo-cell.is-current-wall {
+  background: #f3d9b8;
+  color: #6d4418;
+  outline: 3px solid #d99a4e;
+  outline-offset: 1px;
+}
+
+.spo-cell.is-wall {
+  background: #3b4038;
+  border-color: #33382f;
+  color: #f2f0e6;
+}
+
+.spo-cell.is-start {
+  box-shadow: inset 0 0 0 2px #355a43;
+}
+
+.spo-cell.is-goal {
+  background: #f6e7c9;
+  color: #6b4d1c;
+  box-shadow: inset 0 0 0 2px #b98b3e;
+}
+
+.spo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px;
+  color: #6b7066;
+  font-size: 11px;
+}
+
+.spo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spo-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #d8dbd0;
+  border-radius: 6px;
+  background: #fbfbf6;
+  font-size: 11px;
+}
+
+.spo-swatch.is-wall {
+  border-color: #33382f;
+  background: #3b4038;
+  color: #f2f0e6;
+}
+
+.spo-swatch.is-open {
+  background: #fbfbf6;
+}
+
+.spo-swatch.is-queue {
+  border-color: #9dbcda;
+  background: #dce8f3;
+}
+
+.spo-swatch.is-current {
+  border-color: #d99a4e;
+  background: #fbe6c8;
+}
+
+.spo-swatch.is-path {
+  border-color: #8fb18a;
+  background: #cfe3c6;
+}
+
+.spo-swatch.is-goal {
+  border-color: #b98b3e;
+  background: #f6e7c9;
+}
+
+.spo-queue-card {
+  padding: 12px 14px;
+  border: 1px solid #e1e2d9;
+  border-radius: 16px;
+  background: #fffefa;
+}
+
+.spo-queue-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.spo-queue-label {
+  margin: 0;
+  color: #4b5248;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spo-queue-count {
+  color: #7b8076;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.spo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  margin-top: 9px;
+}
+
+.spo-chip {
+  padding: 4px 8px;
+  border: 1px solid #c9d9e6;
+  border-radius: 999px;
+  background: #eef4fa;
+  color: #31546c;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.spo-chip-empty {
+  border-color: #e0e2d8;
+  background: #f4f5ef;
+  color: #9a9e93;
+}
+
+.spo-queue-note {
+  margin: 8px 0 0;
+  color: #7b8076;
+  font-size: 11px;
+}
+
+.spo-guide {
+  display: grid;
+  gap: 8px;
+}
+
+.spo-guide-title {
+  margin: 0;
+  color: #3f463d;
+  font-size: 13px;
+}
+
+.spo-guide-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #6b7066;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.spo-guide-list li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 520px) {
+  .spo-step-card {
+    padding: 14px;
+  }
+
+  .spo-step-title {
+    font-size: 17px;
+  }
+
+  .spo-grid {
+    gap: 4px;
+  }
+
+  .spo-cell {
+    border-radius: 7px;
+  }
+}
+.spo-decisions:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.spo-decision {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #e1e3d8;
+  border-radius: 10px;
+  background: #f7f8f1;
+  color: #50574d;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.spo-decision strong {
+  color: #30382f;
+}
+
+.spo-decision.is-queued {
+  border-color: #b6ccdf;
+  background: #edf4fa;
+}
+
+.spo-decision.is-budget {
+  border-color: #e3c79e;
+  background: #fcf2e2;
+}
+
+.spo-decision.is-outside,
+.spo-decision.is-visited {
+  background: #f3f4ee;
+}

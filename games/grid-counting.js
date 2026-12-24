@@ -1,3 +1,4 @@
+// Legacy shared entry: the app's #1277 game is games/count-square-submatrices.js; the old worksheet branch remains here only for reference.
 import { actionButton, clearFeedback, createGameShell, element, gridDimensionsControl, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 const problem=Number(new URLSearchParams(location.search).get("problem"));
 export function mount(root){return problem===1074?mountTargetSubmatrices(root):mountSquareCount(root);}
