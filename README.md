@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 216 problems with IDs from 1 to 1380.
+Work in progress: The problems I've check is 234 problems with IDs from 1 to 1605.
 
 ## Run locally
 
@@ -262,7 +262,7 @@ Fonts are not loaded from an external network.
 | #1388 Pizza With 3n Slices | Medium | Choose non-adjacent pizza slices to maximize your score |
 | #1389 Create Target Array in the Given Order | Medium | Insert cards at their specified positions |
 | #1391 Check if There Is a Valid Path in a Grid | Medium | Follow street tiles whose ends connect |
-| #1406 Stone Game III | Medium | Take one to three piles of stones and compare the players' scores |
+| #1406 Stone Game III | Medium | Take 1–3 consecutive piles from the front each turn and compare totals — Alice, Bob, or Tie (both play optimally) |
 | #1409 Queries on a Permutation With Key | Medium | Retrieve values from a row and move them to the front |
 | #1441 Build an Array With Stack Operations | Medium | Choose push and pop operations to build the target sequence |
 | #1503 Last Moment Before All Ants Fall Out of a Plank | Medium | Predict when the last ant falls off the plank |
@@ -273,7 +273,7 @@ Fonts are not loaded from an external network.
 | #1560 Most Visited Sector in a Circular Track | Medium | Travel around a track and count the most visited sectors |
 | #1563 Stone Game V | Medium | Choose a split point in the stone row and keep the higher-scoring side |
 | #1572 Matrix Diagonal Sum | Easy | Add both diagonals and count their overlap once |
-| #1575 Count All Possible Routes | Medium | Drive between cities with a limited amount of fuel |
+| #1575 Count All Possible Routes | Medium | Drive between cities with limited fuel and count all routes, including revisits |
 | #1582 Special Positions in a Binary Matrix | Easy | Count cells that are unique ones in their row and column |
 | #1599 Maximum Profit of Operating a Centennial Wheel | Medium | Decide whether to run each ride rotation to maximize profit |
 | #1605 Find Valid Matrix Given Row and Column Sums | Medium | Allocate cell values to satisfy row and column totals |
