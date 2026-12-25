@@ -38,7 +38,9 @@ export function initializeLanguage() {
     toggle.title = accessibleLabel;
     toggle.addEventListener("click", () => {
       localStorage.setItem(LANGUAGE_KEY, nextLanguage);
-      location.reload();
+      const url = new URL(window.location.href);
+      url.searchParams.set("_language_reload", String(Date.now()));
+      window.location.replace(url.toString());
     });
   }
 
