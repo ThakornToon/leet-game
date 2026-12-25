@@ -1,0 +1,335 @@
+.sgv-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sgv-step-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 14px;
+  background: var(--card, #fffdf7);
+}
+
+.sgv-kicker {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sgv-step-title {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 24px);
+  line-height: 1.25;
+}
+
+.sgv-step-body,
+.sgv-step-math {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.sgv-step-body {
+  color: var(--foreground, #22201b);
+}
+
+.sgv-step-math {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #2f6f4e) 9%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: pre-line;
+}
+
+.sgv-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.sgv-stat {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--foreground, #22201b) 4%, transparent);
+}
+
+.sgv-stat span {
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+}
+
+.sgv-stat strong {
+  font-size: 16px;
+}
+
+.sgv-pile-panel,
+.sgv-dp-panel,
+.sgv-candidates-panel,
+.sgv-log-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 14px;
+  background: var(--card, #fffdf7);
+}
+
+.sgv-pile-head,
+.sgv-dp-head,
+.sgv-candidates-head,
+.sgv-log-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sgv-pile-title,
+.sgv-dp-title,
+.sgv-candidates-title,
+.sgv-log-title {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sgv-pile-summary,
+.sgv-dp-hint,
+.sgv-log-count {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 12px;
+}
+
+.sgv-stones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sgv-stone {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.sgv-stone.is-filled {
+  border-color: #2f6f4e;
+  background: color-mix(in srgb, #2f6f4e 18%, transparent);
+}
+
+.sgv-stone.is-removed {
+  border-style: dashed;
+  color: var(--muted, #6b675c);
+  background: color-mix(in srgb, var(--foreground, #22201b) 3%, transparent);
+}
+
+.sgv-dp-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.sgv-dp-table {
+  display: grid;
+  grid-template-columns: repeat(var(--sgv-dp-cols, 12), minmax(44px, 1fr));
+  min-width: calc(var(--sgv-dp-cols, 12) * 48px);
+  gap: 5px;
+}
+
+.sgv-dp-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--foreground, #22201b) 3%, transparent);
+  text-align: center;
+}
+
+.sgv-dp-index {
+  color: var(--muted, #6b675c);
+  font-size: 10px;
+}
+
+.sgv-dp-cell strong {
+  font-size: 15px;
+}
+
+.sgv-dp-cell.is-current {
+  border-color: #c77b18;
+  background: color-mix(in srgb, #c77b18 22%, transparent);
+}
+
+.sgv-dp-cell.is-answer {
+  border-color: #2f6f4e;
+  background: color-mix(in srgb, #2f6f4e 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #2f6f4e 25%, transparent);
+}
+
+.sgv-dp-cell.is-pending {
+  opacity: 0.62;
+}
+
+.sgv-candidates {
+  display: grid;
+  gap: 6px;
+}
+
+.sgv-candidate {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.sgv-candidate.is-best {
+  border-color: #2f6f4e;
+  background: color-mix(in srgb, #2f6f4e 14%, transparent);
+  font-weight: 700;
+}
+
+.sgv-best-badge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #2f6f4e;
+  color: #fff;
+  font-size: 11px;
+}
+
+.sgv-log {
+  display: grid;
+  gap: 4px;
+  max-height: 210px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.sgv-log-row {
+  display: grid;
+  grid-template-columns: 2rem auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.sgv-log-row.is-current {
+  background: color-mix(in srgb, #c77b18 14%, transparent);
+  font-weight: 700;
+}
+
+.sgv-log-index {
+  color: var(--muted, #6b675c);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.sgv-log-row > span:nth-child(3) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sgv-empty {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 13px;
+}
+
+.sgv-guide {
+  display: grid;
+  gap: 8px;
+}
+
+.sgv-guide-title {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sgv-guide-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .sgv-board {
+    gap: 10px;
+  }
+
+  .sgv-dp-table {
+    grid-template-columns: repeat(var(--sgv-dp-cols, 12), minmax(40px, 1fr));
+    min-width: calc(var(--sgv-dp-cols, 12) * 44px);
+  }
+}
+
+@media (max-width: 560px) {
+  .sgv-step-card,
+  .sgv-pile-panel,
+  .sgv-dp-panel,
+  .sgv-candidates-panel,
+  .sgv-log-panel {
+    padding: 12px;
+  }
+
+  .sgv-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sgv-candidate {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .sgv-candidate > span:nth-child(2),
+  .sgv-candidate > span:nth-child(3),
+  .sgv-candidate > span:nth-child(4) {
+    display: none;
+  }
+
+  .sgv-log-row {
+    grid-template-columns: 1.6rem auto minmax(0, 1fr);
+  }
+
+  .sgv-log-row > span:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .game-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .game-actions > .button {
+    width: auto;
+    min-width: 0;
+  }
+}
