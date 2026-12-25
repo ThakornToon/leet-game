@@ -1,0 +1,540 @@
+/* Pizza With 3n Slices — scoped pizza, DP table, and step card. */
+.pz-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.pz-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e6e5dc;
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.pz-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pz-card-title {
+  margin: 0;
+  color: #343a32;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pz-card-meta {
+  color: #7b8075;
+  font-size: 12px;
+  text-align: right;
+}
+
+.pz-pizza-wrap {
+  display: grid;
+  place-items: center;
+}
+
+.pz-pizza {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+}
+
+.pz-slice-group .pz-slice {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.pz-slice-group.is-neutral .pz-slice {
+  fill: #f4f5ef;
+}
+
+.pz-slice-group.is-excluded .pz-slice {
+  fill: #f4dddd;
+  stroke: #d98b86;
+}
+
+.pz-slice-group.is-best-excluded .pz-slice {
+  fill: #f0c9c4;
+  stroke: #c96f68;
+  stroke-width: 2.5;
+}
+
+.pz-slice-group.is-chosen .pz-slice {
+  fill: #bfe3c0;
+  stroke: #6f9f78;
+}
+
+.pz-slice-group.is-current .pz-slice {
+  fill: #ffe0b0;
+  stroke: #e07b39;
+}
+
+.pz-slice-group.is-adjacent .pz-slice {
+  stroke: #c96f68;
+  stroke-width: 3;
+}
+
+.pz-slice-text {
+  fill: #343a32;
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.pz-slice-number {
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.pz-slice-group.is-chosen .pz-slice-text {
+  fill: #2f5438;
+  font-weight: 800;
+}
+
+.pz-slice-group.is-excluded .pz-slice-text,
+.pz-slice-group.is-best-excluded .pz-slice-text {
+  fill: #7a3f38;
+}
+
+.pz-slice-group.is-current .pz-slice-text {
+  fill: #8a4a12;
+  font-weight: 800;
+}
+
+.pz-slice-group.is-adjacent .pz-slice-text {
+  fill: #9b4a42;
+}
+
+.pz-seam {
+  stroke: #c96f68;
+  stroke-width: 3;
+  stroke-dasharray: 4 3;
+}
+
+.pz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin-top: 10px;
+  color: #5e6459;
+  font-size: 12px;
+}
+
+.pz-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pz-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #c9cbc0;
+  border-radius: 4px;
+  background: #f4f5ef;
+}
+
+.pz-swatch.is-excluded {
+  background: #f4dddd;
+  border-color: #d98b86;
+}
+
+.pz-swatch.is-chosen {
+  background: #bfe3c0;
+  border-color: #6f9f78;
+}
+
+.pz-swatch.is-current {
+  background: #ffe0b0;
+  border-color: #e07b39;
+}
+
+.pz-cases {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pz-cases[hidden],
+.pz-result-chips[hidden],
+.pz-table-card[hidden] {
+  display: none;
+}
+
+.pz-case {
+  border: 1px solid #e2e4d9;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: #fafbf7;
+}
+
+.pz-case.is-best {
+  border-color: #d9a400;
+  background: #fff8e6;
+}
+
+.pz-case.is-active {
+  border-color: #8bab88;
+  background: #edf5e9;
+}
+
+.pz-case-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #4b5147;
+}
+
+.pz-case-max {
+  color: #343a32;
+  font-weight: 800;
+}
+
+.pz-case-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ffe6a3;
+  color: #6b4a00;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pz-case-array {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.pz-chip {
+  display: inline-grid;
+  gap: 1px;
+  justify-items: center;
+  min-width: 28px;
+  padding: 3px 6px;
+  border: 1px solid #dde0d4;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #343a32;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-chip small {
+  color: #7b8075;
+  font-size: 10px;
+}
+
+.pz-chip.is-excluded {
+  background: #fbecea;
+  border-color: #e4b3ae;
+  color: #7a3f38;
+}
+
+.pz-step-card {
+  padding: 16px 18px;
+  border: 1px solid #dfe3d8;
+  border-radius: 14px;
+  background: #f7f9f4;
+}
+
+.pz-kicker {
+  margin: 0 0 6px;
+  color: #4d6b52;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pz-step-card h3 {
+  margin: 0 0 8px;
+  color: #2f352d;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.pz-body {
+  margin: 0;
+  color: #4b5147;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.pz-math {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #e9efe6;
+  color: #344b38;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pz-choice-details {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pz-choice-details:empty {
+  display: none;
+}
+
+.pz-choice {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #dce3d6;
+  border-radius: 10px;
+  background: #fffefa;
+  color: #4b5147;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.pz-choice-result {
+  color: #31573b;
+}
+
+.pz-result-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pz-result-chip {
+  display: inline-grid;
+  gap: 2px;
+  justify-items: start;
+  min-width: 74px;
+  padding: 7px 10px;
+  border: 1px solid #d9a400;
+  border-radius: 10px;
+  background: #fff2cf;
+  color: #6b4a00;
+}
+
+.pz-result-chip strong {
+  font-size: 18px;
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+.pz-result-chip small {
+  color: #7d5c17;
+  font-size: 11px;
+}
+
+.pz-result-chip.is-max {
+  background: #e9efe6;
+  border-color: #7fa984;
+  color: #2f5438;
+}
+
+.pz-result-chip.is-max small {
+  color: #4b6b52;
+}
+
+.pz-table-card {
+  margin-top: 14px;
+}
+
+.pz-linear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 10px;
+  color: #4b5147;
+  font-size: 12.5px;
+}
+
+.pz-linear-label {
+  color: #343a32;
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+.pz-linear-note {
+  color: #7a3f38;
+}
+
+.pz-table-wrap {
+  max-height: 380px;
+  overflow: auto;
+  border: 1px solid #e2e4d9;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.pz-dp-table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.pz-dp-table th,
+.pz-dp-table td {
+  border: 1px solid #e2e4d9;
+  padding: 6px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-dp-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f0f3ec;
+  color: #343a32;
+}
+
+.pz-dp-table tbody th {
+  background: #f7f9f4;
+  color: #343a32;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pz-dp-table tbody th small {
+  display: block;
+  color: #7b8075;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.pz-dp-table tr.is-current-row th,
+.pz-dp-table tr.is-current-row td {
+  background: #fff2cf;
+}
+
+.pz-dp-table td.is-current-cell {
+  outline: 3px solid #e07b39;
+  outline-offset: -3px;
+  background: #ffe6a3;
+}
+
+.pz-dp-table td.is-best-cell {
+  background: #ffe6a3;
+  font-weight: 800;
+}
+
+.pz-dp-table td.is-source-cell {
+  background: #dcecd7;
+  outline: 2px solid #71946d;
+  outline-offset: -2px;
+}
+
+.pz-dp-table td.is-empty {
+  color: #a8ab9f;
+}
+
+.pz-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.pz-stats {
+  align-content: start;
+}
+
+.pz-log-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pz-log {
+  flex: 1 1 auto;
+  max-height: 250px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pz-log li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f8f8f3;
+  color: #4f564b;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.pz-log li.is-done {
+  background: #fff2cf;
+  color: #6b4a00;
+}
+
+.pz-log-index {
+  color: #7b8075;
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+.pz-log-empty {
+  padding: 4px 2px;
+  background: transparent !important;
+  color: #82877b !important;
+  font-size: 13px;
+}
+
+.pz-idea-list {
+  margin: 9px 0 0;
+  padding-left: 18px;
+  color: #4f564b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .pz-stage,
+  .pz-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .pz-card {
+    padding: 12px;
+  }
+
+  .pz-step-card {
+    padding: 14px;
+  }
+
+  .pz-step-card h3 {
+    font-size: 17px;
+  }
+
+  .pz-pizza {
+    max-width: 280px;
+  }
+
+  .pz-dp-table {
+    min-width: 390px;
+    font-size: 12px;
+  }
+}

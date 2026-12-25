@@ -29,14 +29,25 @@ export function buildCreateTargetSteps(nums, index) {
   for (let i = 0; i < nums.length; i += 1) {
     const val = nums[i];
     const pos = index[i];
+    const before = [...target];
     const shiftedCount = target.length - pos;
+    const moves = [];
+    for (let from = target.length - 1; from >= pos; from -= 1) {
+      moves.push({ value: target[from], from, to: from + 1 });
+    }
+    const shifted = [...target];
+    if (shiftedCount > 0) {
+      shifted.push(null);
+      for (const move of moves) shifted[move.to] = shifted[move.from];
+      shifted[pos] = null;
+    }
+    const operation = { stepIdx: i, val, pos, shiftedCount, before, shifted, moves };
+    steps.push({ ...operation, kind: "select", target: [...before] });
+    if (shiftedCount > 0) steps.push({ ...operation, kind: "shift", target: [...shifted] });
     target.splice(pos, 0, val);
     steps.push({
+      ...operation,
       kind: "insert",
-      stepIdx: i,
-      val,
-      pos,
-      shiftedCount,
       target: [...target],
     });
   }

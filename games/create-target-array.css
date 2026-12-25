@@ -1,0 +1,97 @@
+.cta-walk-pairs,
+.cta-walk-array {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cta-walk-pair,
+.cta-walk-slot {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid #d9ded2;
+  border-radius: 10px;
+  background: #fffefa;
+  color: #364237;
+}
+
+.cta-walk-pair {
+  font-family: var(--mono, monospace);
+  font-size: 13px;
+}
+
+.cta-walk-pair small,
+.cta-walk-slot small {
+  color: #687365;
+  font-size: 11px;
+}
+
+.cta-walk-pair.is-current,
+.cta-walk-slot.is-position {
+  border-color: #c68d3d;
+  background: #fff4dc;
+}
+
+.cta-walk-pair.is-done {
+  border-color: #b9d2b7;
+  background: #edf5e9;
+}
+
+.cta-walk-slot {
+  min-width: 48px;
+  justify-items: center;
+  text-align: center;
+}
+
+.cta-walk-slot strong {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.cta-walk-slot span {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cta-walk-slot.is-gap {
+  border-style: dashed;
+}
+
+.cta-walk-slot.is-moved {
+  border-color: #d5b070;
+  background: #fff4dc;
+}
+
+.cta-walk-slot.is-placed {
+  border-color: #649061;
+  background: #e2efdc;
+  color: #294a2d;
+}
+
+.cta-walk-label {
+  margin: 0;
+  color: #687365;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cta-walk-moves:not([hidden]) {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #dfe3d9;
+  border-radius: 12px;
+  background: #fbfcf8;
+}
+
+.cta-walk-move {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff4dc;
+  color: #694a24;
+  font-size: 13px;
+}
