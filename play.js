@@ -1,8 +1,8 @@
-import { problemCatalog } from "./catalog.js?v=361";
+import { problemCatalog } from "./catalog.js?v=372";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
 import { applyStickyActionBar } from "./games/sticky-actions.js?v=7";
 
-import { gameLoaders } from "./game-loaders.js?v=60";
+import { gameLoaders } from "./game-loaders.js?v=118";
 
 function showError(message) {
   const playError = document.querySelector("#play-error");
