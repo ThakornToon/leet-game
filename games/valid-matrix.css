@@ -1,0 +1,290 @@
+.vm-board {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vm-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.vm-matrix-panel,
+.vm-step-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 16px;
+  background: var(--card, #fffdf7);
+}
+
+.vm-matrix-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.vm-matrix-head {
+  display: grid;
+  gap: 2px;
+}
+
+.vm-matrix-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.vm-matrix-hint {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.vm-matrix-scroll {
+  min-width: 0;
+  overflow: auto;
+  padding-bottom: 2px;
+}
+
+.vm-matrix {
+  --vm-cell-max: 52px;
+  display: grid;
+  grid-template-columns: 42px repeat(var(--vm-cols, 3), minmax(0, 1fr));
+  grid-template-rows: 40px repeat(var(--vm-rows, 3), auto);
+  gap: 4px;
+  max-width: calc(42px + var(--vm-cols, 3) * (var(--vm-cell-max) + 4px));
+  min-width: 0;
+}
+
+.vm-corner,
+.vm-row-head,
+.vm-col-head {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #f2f4ea;
+  color: #4b5548;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.vm-corner {
+  background: #e6e9db;
+}
+
+.vm-head-label {
+  display: block;
+}
+
+.vm-head-values {
+  display: block;
+  color: #6b7366;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.vm-row-head,
+.vm-col-head {
+  min-width: 0;
+}
+
+.vm-row-head.is-active,
+.vm-col-head.is-active {
+  background: #eaf3ea;
+  outline: 2px solid #2f7d4f;
+  outline-offset: -1px;
+}
+
+.vm-row-head.is-complete,
+.vm-col-head.is-complete {
+  opacity: 0.65;
+}
+
+.vm-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 1px solid #dde2d4;
+  border-radius: 8px;
+  background: #f7f8f2;
+  color: #a8afa1;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-cell.is-filled {
+  background: #eaf3ea;
+  border-color: #c9dccb;
+  color: #245f3d;
+}
+
+.vm-cell.is-row-active:not(.is-current),
+.vm-cell.is-col-active:not(.is-current) {
+  box-shadow: inset 0 0 0 2px rgba(217, 164, 0, 0.65);
+}
+
+.vm-cell.is-current {
+  outline: 3px solid #2f7d4f;
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.vm-cell.is-answer {
+  border: 2px dashed #d9a400;
+}
+
+.vm-cell.is-solved {
+  background: #fff8e6;
+  border-color: #d9a400;
+}
+
+.vm-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vm-target {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 12px;
+  background: #fbfbf6;
+}
+
+.vm-target-name {
+  color: var(--muted, #6b675c);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.vm-target-values {
+  color: #243d2b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.vm-step-card {
+  display: grid;
+  gap: 8px;
+  border-top: 4px solid #2f7d4f;
+}
+
+.vm-step-card[data-kind="done"] {
+  border-top-color: #b34a4a;
+}
+
+.vm-kicker {
+  margin: 0;
+  color: #2f7d4f;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vm-step-card[data-kind="done"] .vm-kicker {
+  color: #b34a4a;
+}
+
+.vm-step-title {
+  margin: 0;
+  font-size: clamp(18px, 2.1vw, 23px);
+  line-height: 1.25;
+}
+
+.vm-step-body {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.vm-step-math {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid #2f7d4f;
+  border-radius: 10px;
+  background: #f2f4ea;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.vm-step-card[data-kind="done"] .vm-step-math {
+  border-left-color: #b34a4a;
+  background: #fbf0ef;
+}
+
+.vm-ideas {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted, #6b675c);
+  font-size: 13px;
+}
+
+.vm-algorithm {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted, #6b675c);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .vm-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .vm-matrix-panel,
+  .vm-step-card {
+    padding: 12px;
+  }
+
+  .vm-matrix {
+    --vm-cell-max: 32px;
+    grid-template-columns: 36px repeat(var(--vm-cols, 3), minmax(0, 1fr));
+    grid-template-rows: 36px repeat(var(--vm-rows, 3), auto);
+  }
+
+  .vm-corner,
+  .vm-row-head,
+  .vm-col-head {
+    font-size: 8px;
+  }
+
+  .vm-head-values {
+    font-size: 8px;
+  }
+
+  .vm-cell {
+    font-size: 14px;
+  }
+
+  .vm-step-title {
+    font-size: 19px;
+  }
+
+  .vm-targets {
+    grid-template-columns: 1fr;
+  }
+}
