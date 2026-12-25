@@ -30,8 +30,8 @@ export function mount(root) {
   const shell = createGameShell(root, {
     title: t("Last Moment Before All Ants Fall Out of a Plank", "Last Moment Before All Ants Fall Out of a Plank"),
     description: t(
-      "มดเดินด้วยความเร็ว 1 หน่วย/วินาที เมื่อชนกันจะหันกลับ (ซึ่งเทียบเท่ากับเดินทะลุผ่านกัน!) ติดตามเวลาที่มดตัวสุดท้ายตกจากไม้",
-      "Ants walk at 1 unit/sec and bounce on collision (equivalent to passing right through!). Track when the last ant falls off.",
+      "มดเดินด้วยความเร็ว 1 หน่วย/วินาที เมื่อชนกันจะหันกลับ (ซึ่งเทียบเท่ากับเดินทะลุผ่านกัน!) ติดตามวินาทีสุดท้ายที่มดยังอยู่บนไม้",
+      "Ants walk at 1 unit/sec and bounce on collision (equivalent to passing right through!). Track the last second any ant is still on the plank.",
     ),
   });
 
@@ -72,15 +72,15 @@ export function mount(root) {
     t("แนวคิด", "Approach"),
     t("การชนกันเทียบเท่ากับเดินผ่านกัน", "Collisions equal passing through"),
     t(
-      "เมื่อมดสองตัวชนกันแล้วกลับทิศ หากไม่สนใจชื่อตัวตน ภาพรวมจะเหมือนมดเดินทะลุผ่านกันตรงๆ เวลาตกจึงเป็น max(left) และ max(n - right)",
-      "When two ants collide and reverse, ignoring identities makes it identical to passing through each other: answer = max(max(left), max(n - right)).",
+      "เมื่อมดสองตัวชนกันแล้วกลับทิศ หากไม่สนใจชื่อตัวตน ภาพรวมจะเหมือนมดเดินทะลุผ่านกันตรงๆ วินาทีสุดท้ายที่ยังมีมดอยู่บนไม้จึงเป็น max(left) และ max(n - right)",
+      "When two ants collide and reverse, ignoring identities makes it identical to passing through each other: the last second with ants on the plank is max(max(left), max(n - right)).",
     ),
   );
 
   comparePanel(
     shell.sidebar,
     t("ความซับซ้อน", "Complexity"),
-    t("หาค่าเวลาตกสูงสุดใน 1 รอบ", "Single-pass max fall time"),
+    t("หาวินาทีสุดท้ายที่มดอยู่บนไม้ใน 1 รอบ", "Find the last second an ant is on the plank in one pass"),
     t("ตรวจตำแหน่งเริ่มต้นของมดทุกตัวเพียงครั้งเดียว", "Checks each ant's starting coordinate once."),
     [
       [t("เวลา", "Time"), "O(L + R)", t("จำนวนมดทั้งหมด", "Total number of ants")],
@@ -178,6 +178,7 @@ export function mount(root) {
   function render() {
     const step = steps[stepIndex];
     const done = stepIndex === steps.length - 1;
+    const fallTime = step.maxTime + 1;
 
     statsRow.replaceChildren(
       statBox(t("ความยาวไม้ (n)", "Plank (n)"), String(n)),
@@ -204,13 +205,19 @@ export function mount(root) {
       stepMath.textContent = `left@${step.time}s = [${step.activeLeft.join(", ")}]  |  right@${step.time}s = [${step.activeRight.join(", ")}]`;
     } else {
       stepKicker.textContent = t("สรุปผลลัพธ์", "Final result");
-      stepTitle.textContent = t(`มดตัวสุดท้ายตกจากไม้ที่วินาทีที่ ${step.maxTime}`, `Last ant falls at t = ${step.maxTime}s`);
+      stepTitle.textContent = t(
+        `มดตัวสุดท้ายตกจากไม้ที่วินาทีที่ ${fallTime} (วินาทีสุดท้ายบนไม้: ${step.maxTime})`,
+        `Last ant falls at second ${fallTime} (last second on plank: ${step.maxTime})`,
+      );
       stepBody.textContent = t(
-        `สูตรลัด: max(ตำแหน่งเดินซ้าย, n - ตำแหน่งเดินขวา) = ${step.maxTime}`,
-        `Formula: max(max(left), max(n - right)) = ${step.maxTime}.`,
+        `สูตรลัด: max(ตำแหน่งเดินซ้าย, n - ตำแหน่งเดินขวา) = ${step.maxTime} (วินาทีสุดท้ายที่ยังมีมดอยู่บนไม้); มดตกที่วินาที ${fallTime}`,
+        `Short formula: max(...) = ${step.maxTime} (last second any ant is still on the plank); the ants fall at second ${fallTime}.`,
       );
       stepMath.textContent = `lastMoment = ${step.maxTime}`;
-      showFeedback(shell, "success", t(`วินาทีที่ ${step.maxTime}`, `${step.maxTime} second(s)`));
+      showFeedback(shell, "success", t(
+        `วินาทีสุดท้ายบนไม้: ${step.maxTime} · ตกที่ ${fallTime}`,
+        `Last second on plank: ${step.maxTime} · falls at ${fallTime}`,
+      ));
     }
 
     const plankRow = element("div", "cta-target-row");
@@ -254,7 +261,10 @@ export function mount(root) {
     setStatus(
       shell,
       done
-        ? t(`มดตัวสุดท้ายตกที่ t = ${step.maxTime}s`, `Last moment: ${step.maxTime}s`)
+        ? t(
+          `มดตัวสุดท้ายตกที่ t = ${fallTime}s (วินาทีสุดท้ายบนไม้: ${step.maxTime}s)`,
+          `Last moment: ${step.maxTime}s; falls at t = ${fallTime}s`,
+        )
         : t(`เวลา t = ${step.time}s / ${step.maxTime}s`, `Time t = ${step.time}s / ${step.maxTime}s`),
       done ? "success" : "",
     );

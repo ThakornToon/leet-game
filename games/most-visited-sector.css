@@ -1,0 +1,262 @@
+.mvs-board {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mvs-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.mvs-stat {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--foreground, #22201b) 4%, transparent);
+}
+
+.mvs-stat-label {
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+}
+
+.mvs-stat-value {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mvs-stat.is-accent .mvs-stat-value {
+  color: #2f5539;
+}
+
+.mvs-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 8px;
+}
+
+.mvs-sector {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border: 2px solid var(--border, #d8d4c8);
+  border-radius: 12px;
+  background: #fbfbf6;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.mvs-sector-number {
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+}
+
+.mvs-sector-count {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mvs-sector.is-added {
+  border-color: #d97706;
+  background: #fff7ed;
+}
+
+.mvs-sector.is-leader {
+  border-color: #3e6946;
+  background: #eef5ec;
+}
+
+.mvs-path-label {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mvs-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.mvs-path-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border: 2px solid var(--border, #d8d4c8);
+  border-radius: 999px;
+  background: #fbfbf6;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mvs-path-chip.is-added {
+  border-color: #d97706;
+  background: #fff7ed;
+}
+
+.mvs-path-chip.is-leader {
+  border-color: #3e6946;
+  background: #eef5ec;
+}
+
+.mvs-path-chip.is-past {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.mvs-path-chip.is-start {
+  border-color: #1d4ed8;
+}
+
+.mvs-path-chip.is-end {
+  border-color: #7c3aed;
+}
+
+.mvs-path-sep {
+  color: var(--muted, #6b675c);
+}
+
+.mvs-step-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 14px;
+  background: var(--card, #fffdf7);
+}
+
+.mvs-kicker {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mvs-step-title {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 24px);
+  line-height: 1.25;
+}
+
+.mvs-step-body {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.mvs-detail {
+  display: grid;
+  gap: 4px;
+}
+
+.mvs-delta {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 10px;
+  background: #fbfbf6;
+}
+
+.mvs-delta-sector {
+  font-weight: 700;
+}
+
+.mvs-delta-flow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.mvs-delta-plus {
+  color: #2f5539;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mvs-note {
+  margin: 0;
+  color: var(--muted, #6b675c);
+}
+
+.mvs-step-math {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #2f6f4e) 9%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mvs-log-section {
+  display: grid;
+  gap: 6px;
+}
+
+.mvs-log-title {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 12px;
+}
+
+.mvs-log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mvs-log-chip {
+  padding: 5px 9px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 999px;
+  background: #fbfbf6;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mvs-log-chip:hover {
+  background: #f1f1ea;
+}
+
+.mvs-log-chip.is-current {
+  border-color: #467d57;
+  background: #e6f1e7;
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .mvs-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mvs-sector {
+    min-height: 56px;
+  }
+
+  .mvs-step-card {
+    padding: 12px;
+  }
+
+  .mvs-delta {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+}
