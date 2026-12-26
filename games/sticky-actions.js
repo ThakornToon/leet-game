@@ -1,6 +1,6 @@
 const TOP_STICKY = new Set([
   122, 123, 188, 198, 213, 230, 289, 303, 304, 310, 329, 337, 399, 460,
-  463, 542, 733, 874, 1091, 1575, 1706,
+  463, 542, 733, 874, 1091, 1575, 1706, 1727, 1765, 1770,
 ]);
 
 // Games with an input use a fixed bottom bar so a top bar never covers the
