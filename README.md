@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 234 problems with IDs from 1 to 1605.
+Work in progress: The problems I've check is 265 problems with IDs from 1 to 1770.
 
 ## Run locally
 
@@ -277,8 +277,8 @@ Fonts are not loaded from an external network.
 | #1582 Special Positions in a Binary Matrix | Easy | Count cells that are unique ones in their row and column |
 | #1599 Maximum Profit of Operating a Centennial Wheel | Medium | Decide whether to run each ride rotation to maximize profit |
 | #1605 Find Valid Matrix Given Row and Column Sums | Medium | Allocate cell values to satisfy row and column totals |
-| #1606 Find Servers That Handled Most Number of Requests | Medium | Assign requests to servers and track their workloads |
-| #1631 Path With Minimum Effort | Medium | Minimize the steepest elevation change on a route |
+| #1606 Find Servers That Handled Most Number of Requests | Medium | Simulate assigning requests to k servers (start at i % k, wrap around, drop if all busy) and return the busiest server(s) |
+| #1631 Path With Minimum Effort | Medium | Dijkstra/minimax over a grid to minimize the largest adjacent height difference |
 | #1646 Get Maximum in Generated Array | Medium | Generate a number array by the rules and find its maximum |
 | #1686 Stone Game VI | Medium | Choose stones with different values for each player |
 | #1688 Count of Matches in Tournament | Medium | Simulate tournament rounds until a winner remains |
