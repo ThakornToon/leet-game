@@ -1,0 +1,355 @@
+/* Map of Highest Peak (#1765) — BFS layer walkthrough, height grid, queue. */
+.mh-board {
+  display: grid;
+  gap: 12px;
+}
+
+.mh-step-card {
+  padding: 15px 17px;
+  border: 1px solid #e1e4da;
+  border-radius: 13px;
+  background: #fffefa;
+}
+
+.mh-step-kicker {
+  margin: 0;
+  color: #7b6a52;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mh-step-title {
+  margin: 5px 0;
+  color: #344536;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.mh-step-body {
+  margin: 0;
+  color: #555b50;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.mh-math {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f1f3ed;
+  color: #344536;
+  font: 700 13px var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.mh-step-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mh-stat {
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 9px;
+  background: #f1f3ed;
+  text-align: center;
+}
+
+.mh-stat-label {
+  color: #6d7368;
+  font-size: 11px;
+}
+
+.mh-stat strong {
+  color: #344536;
+  font: 700 15px var(--mono);
+}
+
+.mh-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mh-cols, 6), minmax(0, 1fr));
+  gap: 5px;
+  width: min(100%, calc(var(--mh-cols, 6) * 72px + (var(--mh-cols, 6) - 1) * 5px));
+  max-width: 520px;
+  margin: 4px auto 0;
+}
+
+.mh-grid .matrix-cell {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  font-size: clamp(14px, 2.6vw, 22px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  user-select: none;
+}
+
+.mh-cell.is-water,
+.mh-cell.is-d0 {
+  border-color: #174a47;
+  background: #1f5f5b;
+  color: #ffffff;
+}
+
+.mh-cell.is-land-input {
+  border-color: #d8d5c7;
+  border-style: dashed;
+  background: #f4f1e8;
+  color: #6b6f64;
+}
+
+.mh-cell.is-unknown {
+  border-color: #dedfcc;
+  border-style: dashed;
+  background: #f7f7f2;
+  color: #b7b9ae;
+}
+
+.mh-cell.is-d1 {
+  border-color: #b9cfad;
+  background: #dcecd6;
+  color: #2c4430;
+}
+
+.mh-cell.is-d2 {
+  border-color: #c8d8a1;
+  background: #e6efd2;
+  color: #41502a;
+}
+
+.mh-cell.is-d3 {
+  border-color: #dcc995;
+  background: #f3e6bf;
+  color: #5b4a22;
+}
+
+.mh-cell.is-d4 {
+  border-color: #dcae92;
+  background: #f6d6b8;
+  color: #6b3d22;
+}
+
+.mh-cell.is-d5 {
+  border-color: #cf9b93;
+  background: #e9c7c2;
+  color: #6b2b22;
+}
+
+.mh-cell.is-d6 {
+  border-color: #b98fc0;
+  background: #dcb8d9;
+  color: #45244a;
+}
+
+.mh-cell.is-d7 {
+  border-color: #a992cf;
+  background: #c9b8e0;
+  color: #3b2459;
+}
+
+.mh-cell.is-d8 {
+  border-color: #92a9d0;
+  background: #b8c8e0;
+  color: #243b6b;
+}
+
+.mh-cell.is-d9 {
+  border-color: #92c2cb;
+  background: #b8dce0;
+  color: #224b59;
+}
+
+.mh-cell.is-d10 {
+  border-color: #bbb99c;
+  background: #d8d8c0;
+  color: #4a4a35;
+}
+
+.mh-cell.is-frontier {
+  border-color: #b96f3c;
+  box-shadow: 0 0 0 3px rgba(185, 111, 60, 0.28);
+}
+
+.mh-cell.is-new {
+  border-color: #2f6f8f;
+  box-shadow: 0 0 0 3px rgba(47, 111, 143, 0.35);
+}
+
+.mh-cell.is-max {
+  box-shadow: 0 0 0 3px #b45b3c;
+}
+
+.mh-queue {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid #e1e4da;
+  border-radius: 12px;
+  background: #fbfbf7;
+}
+
+.mh-queue-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.mh-queue-label {
+  min-width: 170px;
+  margin: 0;
+  color: #61665c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mh-chip {
+  display: inline-grid;
+  min-width: 34px;
+  min-height: 28px;
+  place-items: center;
+  padding: 3px 7px;
+  border: 1px solid #cbd4c8;
+  border-radius: 7px;
+  background: #f0f3ed;
+  color: #374337;
+  font: 700 12px var(--mono);
+}
+
+.mh-chip-empty {
+  color: #a3a69d;
+  border-style: dashed;
+}
+
+.mh-legend {
+  display: grid;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.mh-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4e554b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mh-swatch {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid #d9ddd2;
+  border-radius: 6px;
+  font: 700 12px var(--mono);
+}
+
+.mh-swatch.is-water,
+.mh-swatch.is-d0 {
+  border-color: #174a47;
+  background: #1f5f5b;
+  color: #ffffff;
+}
+
+.mh-swatch.is-land-input {
+  border-color: #d8d5c7;
+  border-style: dashed;
+  background: #f4f1e8;
+  color: #6b6f64;
+}
+
+.mh-swatch.is-d1 {
+  border-color: #b9cfad;
+  background: #dcecd6;
+  color: #2c4430;
+}
+
+.mh-swatch.is-d3 {
+  border-color: #dcc995;
+  background: #f3e6bf;
+  color: #5b4a22;
+}
+
+.mh-swatch.is-frontier {
+  border-color: #b96f3c;
+  background: #fff0dc;
+  color: #683a22;
+  box-shadow: 0 0 0 2px rgba(185, 111, 60, 0.2);
+}
+
+.mh-swatch.is-new {
+  border-color: #2f6f8f;
+  background: #e5eef5;
+  color: #244152;
+}
+
+.mh-swatch.is-max {
+  border-color: #b45b3c;
+  background: #f6d6b8;
+  color: #6b3d22;
+  box-shadow: 0 0 0 2px rgba(180, 91, 60, 0.25);
+}
+
+.mh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mh-actions > .button {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.mh-actions > .button-primary {
+  flex: 0 0 auto;
+}
+
+.mh-actions > .button-outline {
+  width: auto;
+}
+
+@media (max-width: 700px) {
+  .mh-step-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mh-queue-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mh-queue-label {
+    min-width: 0;
+  }
+
+  .mh-grid {
+    max-width: 100%;
+  }
+
+  .mh-actions > .button {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+}
