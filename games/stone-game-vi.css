@@ -1,0 +1,476 @@
+[hidden] {
+  display: none !important;
+}
+
+.sgvi-board {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sgvi-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.sgvi-stat {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--foreground, #22201b) 4%, transparent);
+}
+
+.sgvi-stat-label {
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+}
+
+.sgvi-stat-value {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgvi-stat.is-accent .sgvi-stat-value {
+  color: #2f5539;
+}
+
+.sgvi-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 14px;
+  background: var(--card, #fffdf7);
+  min-width: 0;
+}
+
+.sgvi-panel-title {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sgvi-stones-note,
+.sgvi-queue-note,
+.sgvi-candidates-caption {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sgvi-stones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sgvi-stone {
+  display: grid;
+  gap: 2px;
+  min-width: 82px;
+  padding: 6px 8px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 10px;
+  background: #fbfbf6;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgvi-stone-index {
+  color: var(--muted, #6b675c);
+  font-size: 10px;
+}
+
+.sgvi-stone-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  font-size: 12px;
+}
+
+.sgvi-stone-a {
+  color: #2f5539;
+}
+
+.sgvi-stone-b {
+  color: #8a4b1f;
+  font-style: normal;
+}
+
+.sgvi-stone-sum {
+  color: var(--muted, #6b675c);
+  font-size: 10px;
+}
+
+.sgvi-stone.is-available {
+  background: #fbfbf6;
+}
+
+.sgvi-stone.is-current {
+  border-color: #c87848;
+  background: #fff1dc;
+  box-shadow: 0 0 0 2px rgba(200, 120, 72, 0.18);
+  transform: translateY(-1px);
+}
+
+.sgvi-stone.is-alice {
+  border-color: #3e6946;
+  background: #e4efe2;
+}
+
+.sgvi-stone.is-bob {
+  border-color: #b06a35;
+  background: #fff1dc;
+}
+
+.sgvi-queue {
+  display: grid;
+  gap: 4px;
+}
+
+.sgvi-queue-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto auto auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.sgvi-queue-row.is-past {
+  border-color: var(--border, #d8d4c8);
+  background: #f7f7f0;
+}
+
+.sgvi-queue-row.is-current {
+  border-color: #c87848;
+  background: #fff1dc;
+  box-shadow: inset 0 0 0 1px #c87848;
+  font-weight: 600;
+}
+
+.sgvi-queue-rank {
+  color: var(--muted, #6b675c);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sgvi-queue-stone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.sgvi-queue-stone strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.sgvi-queue-stone small {
+  color: var(--muted, #6b675c);
+  font-size: 10px;
+}
+
+.sgvi-queue-sum,
+.sgvi-queue-scores {
+  color: var(--muted, #6b675c);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sgvi-queue-scores {
+  min-width: 92px;
+  text-align: right;
+}
+
+.sgvi-queue-player {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sgvi-queue-player.is-alice {
+  background: #dfeadb;
+  color: #24452c;
+}
+
+.sgvi-queue-player.is-bob {
+  background: #f6dfca;
+  color: #74401c;
+}
+
+.sgvi-step-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 14px;
+  background: var(--card, #fffdf7);
+}
+
+.sgvi-kicker {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sgvi-step-title {
+  margin: 0;
+  font-size: clamp(17px, 2.2vw, 22px);
+  line-height: 1.3;
+}
+
+.sgvi-step-body {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.sgvi-step-math {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #2f6f4e) 9%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.sgvi-result {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #cfe0d1;
+  border-radius: 10px;
+  background: #eef5ec;
+  color: #2f4a31;
+}
+
+.sgvi-result.is-tie {
+  border-color: #e6c9a4;
+  background: #fff1dc;
+  color: #74401c;
+}
+
+.sgvi-result-line {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sgvi-result-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sgvi-result-scores > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.sgvi-result-scores strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgvi-result-answer,
+.sgvi-result-note,
+.sgvi-result-proof {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.sgvi-result-proof {
+  opacity: 0.9;
+}
+
+.sgvi-candidates {
+  display: grid;
+  gap: 4px;
+}
+
+.sgvi-candidate {
+  display: grid;
+  grid-template-columns: 24px auto minmax(0, 1fr) auto auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 5px 8px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 8px;
+  background: #fbfbf6;
+  font-size: 12px;
+}
+
+.sgvi-candidate.is-best {
+  border-color: #3e6946;
+  background: #eef5ec;
+  font-weight: 600;
+}
+
+.sgvi-candidate-rank,
+.sgvi-candidate-sum {
+  color: var(--muted, #6b675c);
+  font-variant-numeric: tabular-nums;
+}
+
+.sgvi-candidate-stone {
+  font-variant-numeric: tabular-nums;
+}
+
+.sgvi-candidate-badge {
+  justify-self: end;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #dfeadb;
+  color: #24452c;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.sgvi-candidate.is-best .sgvi-candidate-badge {
+  background: #cfe0d1;
+}
+
+.sgvi-empty {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 12px;
+}
+
+.sgvi-log-section {
+  display: grid;
+  gap: 6px;
+}
+
+.sgvi-log-title {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 12px;
+}
+
+.sgvi-log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sgvi-log-chip {
+  padding: 5px 9px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 999px;
+  background: #fbfbf6;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sgvi-log-chip:hover {
+  background: #f1f1ea;
+}
+
+.sgvi-log-chip.is-current {
+  border-color: #467d57;
+  background: #e6f1e7;
+  font-weight: 700;
+}
+
+.sgvi-guide {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border, #d8d4c8);
+  border-radius: 14px;
+  background: var(--card, #fffdf7);
+}
+
+.sgvi-guide-title {
+  margin: 0;
+  color: var(--muted, #6b675c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sgvi-guide-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted, #6b675c);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.sgvi-guide-list li + li {
+  margin-top: 3px;
+}
+
+@media (max-width: 560px) {
+  .sgvi-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sgvi-panel,
+  .sgvi-step-card,
+  .sgvi-guide {
+    padding: 10px;
+  }
+
+  .sgvi-stone {
+    min-width: 72px;
+    padding: 5px 7px;
+  }
+
+  .sgvi-queue-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 8px;
+  }
+
+  .sgvi-queue-rank {
+    text-align: left;
+  }
+
+  .sgvi-queue-sum,
+  .sgvi-queue-scores {
+    margin-left: auto;
+  }
+
+  .sgvi-queue-scores {
+    min-width: 0;
+  }
+
+  .sgvi-candidate {
+    grid-template-columns: 22px auto minmax(0, 1fr) auto;
+  }
+
+  .sgvi-candidate-badge {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .sgvi-step-math {
+    font-size: 11.5px;
+  }
+}
