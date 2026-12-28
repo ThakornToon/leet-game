@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 265 problems with IDs from 1 to 1770.
+Work in progress: The problems I've check is 256 problems with IDs from 1 to 2161.
 
 ## Run locally
 
@@ -293,8 +293,8 @@ Fonts are not loaded from an external network.
 | #1861 Rotating the Box | Medium | Apply gravity around obstacles before rotating a box |
 | #1871 Jump Game VII | Medium | Move across a string of open positions within the allowed jump range |
 | #1872 Stone Game VIII | Medium | Choose when to merge piles and decide when to stop |
-| #1914 Cyclically Rotating a Grid | Medium | Rotate each grid layer one position at a time |
-| #1927 Sum Game | Medium | Fill in missing digits to balance the sums of both halves |
+| #1914 Cyclically Rotating a Grid | Medium | Rotate each ring k positions |
+| #1927 Sum Game | Medium | Check 2×(left sum − right sum) = 9×(right ? − left ?) with an even total ?; Alice wins if ? count is odd or the condition is false |
 | #2022 Convert 1D Array Into 2D Array | Medium | Distribute values from a list into a grid |
 | #2029 Stone Game IX | Medium | Choose stones based on the sum modulo 3 |
 | #2075 Decode the Slanted Ciphertext | Medium | Read the message along its diagonals |
