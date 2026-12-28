@@ -61,8 +61,8 @@ export const gameLoaders = new Map([
   [1765, () => import("./games/map-highest-peak.js?v=4")],
   [1631, () => import("./games/path-effort.js?v=3")],
   [1727, () => import("./games/largest-submatrix-with-rearrangements.js?v=17")],
-  [1861, () => import("./games/matrix-advanced2.js")],
-  [1914, () => import("./games/matrix-advanced2.js")],
+  [1861, () => import("./games/rotating-box.js?v=2")],
+  [1914, () => import("./games/cyclic-grid.js?v=12")],
   [2946, () => import("./games/matrix-shift-check.js")],
   [116, () => import("./games/tree-games.js")],
   [199, () => import("./games/tree-games.js")],
@@ -155,7 +155,7 @@ export const gameLoaders = new Map([
   [1688, () => import("./games/tournament-matches.js")],
   [1701, () => import("./games/average-waiting.js")],
   [2022, () => import("./games/convert-1d-2d.js")],
-  [2161, () => import("./games/partition-pivot.js")],
+  [2161, () => import("./games/partition-pivot.js?v=2")],
   [2243, () => import("./games/digit-sum-string.js")],
   [2553, () => import("./games/separate-digits.js")],
 
@@ -194,7 +194,7 @@ export const gameLoaders = new Map([
   [1606, () => import("./games/server-load.js?v=10")],
   [1535, () => import("./games/find-the-winner-of-an-array-game.js?v=1")],
   [1700, () => import("./games/students-lunch.js?v=6")],
-  [2075, () => import("./games/simulation-next.js")],
+  [2075, () => import("./games/decode-slanted-ciphertext.js?v=5")],
 
   // Search, graphs and scheduling
   [212, () => import("./games/word-search-ii.js?v=226")],
@@ -218,9 +218,9 @@ export const gameLoaders = new Map([
   [1406, () => import("./games/stone-game-iii.js?v=9")],
   [1686, () => import("./games/stone-game-vi.js?v=7")],
   [1690, () => import("./games/stone-game-vii.js?v=6")],
-  [2029, () => import("./games/advanced-dp-next.js?v=280")],
+  [2029, () => import("./games/stone-game-ix.js?v=11")],
   [1696, () => import("./games/jump-game-vi.js?v=3")],
-  [1871, () => import("./games/advanced-dp-next.js?v=280")],
+  [1871, () => import("./games/jump-game-vii.js?v=2")],
   [2770, () => import("./games/advanced-dp-next.js?v=281")],
   [337, () => import("./games/house-robber-iii.js?v=337")],
   [473, () => import("./games/matchsticks-to-square.js?v=479")],
@@ -233,7 +233,7 @@ export const gameLoaders = new Map([
   [3652, () => import("./games/advanced-dp2-next.js")],
   [1563, () => import("./games/stone-game-v.js?v=4")],
   [1686, () => import("./games/stone-game-vi.js?v=7")],
-  [1872, () => import("./games/advanced-dp2-next.js")],
+  [1872, () => import("./games/stone-game-viii.js?v=13")],
 
   // Grid and probability dynamic programming
   [174, () => import("./games/dungeon-game.js?v=226")],
@@ -249,7 +249,7 @@ export const gameLoaders = new Map([
   [1335, () => import("./games/minimum-difficulty-job-schedule.js?v=2")],
   [1388, () => import("./games/pizza-3n-slices.js?v=4")],
   [1547, () => import("./games/minimum-cost-to-cut-a-stick.js?v=9")],
-  [1927, () => import("./games/advanced-dp2-next.js")],
+  [1927, () => import("./games/sum-game.js?v=18")],
 
   // Additional standalone games
   [374, () => import("./games/guess-number.js")],
