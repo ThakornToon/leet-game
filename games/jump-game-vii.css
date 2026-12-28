@@ -1,0 +1,371 @@
+/* Jump Game VII (#1871) — string/reachable strip and step-card result bits. */
+
+.jvii-rows {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  min-width: 0;
+}
+
+.jvii-rows-inner {
+  display: grid;
+  gap: 8px;
+  min-width: 420px;
+}
+
+.jvii-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.jvii-row-head {
+  color: #4f544a;
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.jvii-cells,
+.jvii-reach {
+  display: grid;
+  grid-template-columns: repeat(var(--jvii-cols, 8), minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.jvii-token {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 4px 7px;
+  border: 1.5px solid #d5d6ca;
+  border-radius: 10px;
+  background: #fbfbf6;
+  color: #24261f;
+  font: inherit;
+  text-align: center;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.jvii-token:hover {
+  filter: saturate(1.06);
+}
+
+.jvii-token:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: -3px;
+}
+
+.jvii-token-index {
+  color: #5b6056;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.jvii-token-char {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.jvii-token-status {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.jvii-token-status.is-reachable {
+  color: #14532d;
+}
+
+.jvii-token-status.is-unreachable {
+  color: #7a2533;
+}
+
+.jvii-token-status.is-pending {
+  color: #8a8f84;
+}
+
+.jvii-token-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.jvii-token-badge {
+  display: inline-block;
+  padding: 1px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.jvii-token-badge.is-start {
+  background: #1f6f3b;
+  border-color: #1f6f3b;
+  color: #fff;
+}
+
+.jvii-token-badge.is-target {
+  background: #8a4b5c;
+  border-color: #8a4b5c;
+  color: #fff;
+}
+
+.jvii-token-badge.is-current {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.jvii-token-badge.is-source {
+  background: #b97d14;
+  border-color: #b97d14;
+  color: #fff;
+}
+
+.jvii-token-badge.is-window {
+  background: #fff8e6;
+  border-color: #b97d14;
+  color: #7a4a00;
+}
+
+.jvii-token-badge.is-answer {
+  background: #1f2937;
+  border-color: #1f2937;
+  color: #fff;
+}
+
+/* Reachability is carried by fill + symbol, not by the role colours. */
+.jvii-token.is-reachable {
+  background: #eaf5ec;
+}
+
+.jvii-token.is-unreachable {
+  background: #fbecef;
+}
+
+.jvii-token.is-pending {
+  background: #fbfbf6;
+}
+
+/* Roles use a different edge/ring so combinations stay readable:
+   start/end/window = left border, source = top border, current/answer = ring. */
+.jvii-token.is-start {
+  border-left: 3px solid #1f6f3b;
+}
+
+.jvii-token.is-target {
+  border-left: 3px solid #8a4b5c;
+}
+
+.jvii-token.is-window {
+  border-left: 3px dashed #b97d14;
+}
+
+.jvii-token.is-source {
+  border-top: 3px solid #b97d14;
+}
+
+.jvii-token.is-current {
+  box-shadow: inset 0 0 0 3px #1d4ed8;
+}
+
+.jvii-token.is-answer {
+  box-shadow: inset 0 0 0 3px #1f2937;
+}
+
+.jvii-reach-chip {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 7px 2px;
+  border: 1px solid #d5d6ca;
+  border-radius: 9px;
+  background: #fbfbf6;
+  color: #24261f;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.jvii-reach-chip.is-reachable {
+  border-color: #b7d0b6;
+  background: #eaf5ec;
+  color: #14532d;
+}
+
+.jvii-reach-chip.is-unreachable {
+  border-color: #d9a3ad;
+  background: #fbecef;
+  color: #7a2533;
+}
+
+.jvii-reach-chip.is-pending {
+  color: #8a8f84;
+}
+
+.jvii-reach-chip.is-current {
+  border-color: #1d4ed8;
+  box-shadow: inset 0 0 0 2px #1d4ed8;
+}
+
+.jvii-reach-chip.is-answer {
+  box-shadow: inset 0 0 0 2px #1f2937;
+}
+
+.jvii-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e6e7de;
+}
+
+.jvii-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #4f544a;
+  font-size: 11px;
+}
+
+.jvii-legend-swatch {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #d5d6ca;
+  border-radius: 4px;
+  background: #fbfbf6;
+}
+
+.jvii-legend-swatch.is-start {
+  border-left: 3px solid #1f6f3b;
+}
+
+.jvii-legend-swatch.is-target {
+  border-left: 3px solid #8a4b5c;
+}
+
+.jvii-legend-swatch.is-current {
+  box-shadow: inset 0 0 0 2px #1d4ed8;
+}
+
+.jvii-legend-swatch.is-window {
+  border-left: 3px dashed #b97d14;
+}
+
+.jvii-legend-swatch.is-source {
+  border-top: 3px solid #b97d14;
+}
+
+.jvii-legend-swatch.is-reachable {
+  border-color: #b7d0b6;
+  background: #eaf5ec;
+}
+
+.jvii-legend-swatch.is-unreachable {
+  border-color: #d9a3ad;
+  background: #fbecef;
+}
+
+.jvii-legend-swatch.is-pending {
+  border-color: #b9bcc0;
+  background: #f2f3ec;
+}
+
+.jvii-legend-swatch.is-answer {
+  box-shadow: inset 0 0 0 2px #1f2937;
+}
+
+.jvii-window-line {
+  margin: 6px 0 0;
+  color: #4f544a;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.jvii-result-box {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.jvii-result-line {
+  margin: 0;
+  color: #24261f;
+  font-weight: 700;
+}
+
+.jvii-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.jvii-result-item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #dfe2d7;
+  border-radius: 11px;
+  background: #fbfbf6;
+}
+
+.jvii-result-label {
+  color: #5b6056;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.jvii-result-value {
+  color: #24261f;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.jvii-result-item.is-accent {
+  border-color: #b7d0b6;
+  background: #eef6ec;
+}
+
+.jvii-result-item.is-accent .jvii-result-value {
+  color: #234b2f;
+}
+
+@media (max-width: 520px) {
+  .jvii-rows-inner {
+    min-width: 360px;
+  }
+
+  .jvii-row {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+
+  .jvii-token {
+    padding: 5px 3px 6px;
+  }
+
+  .jvii-token-char {
+    font-size: 16px;
+  }
+
+  .jvii-token-badge {
+    font-size: 8px;
+    padding: 1px 3px;
+  }
+}
