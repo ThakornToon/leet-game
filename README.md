@@ -9,7 +9,7 @@ The site is a static web app: no package installation or external services are
 required. The interface is available in Thai and English.
 
 ## Status
-Work in progress: The problems I've check is 256 problems with IDs from 1 to 2161.
+All existing problems have been reviewed; further updates and new problems will be added in the future.
 
 ## Run locally
 
@@ -305,6 +305,6 @@ Fonts are not loaded from an external network.
 | #2596 Check Knight Tour Configuration | Medium | Move a knight and verify that it visits every cell in order |
 | #2770 Maximum Number of Jumps to Reach the Last Index | Medium | Choose jumps whose value differences are within the allowed range |
 | #2946 Matrix Similarity After Cyclic Shifts | Easy | Compare a matrix with its alternating shifted rows |
-| #3418 Maximum Amount of Money Robot Can Earn | Medium | Guide a robot to collect money and use shields against traps |
+| #3418 Maximum Amount of Money Robot Can Earn | Medium | Walk top-left to bottom-right, collect coins, and shield at most 2 negative cells |
 | #3573 Best Time to Buy and Sell Stock V | Medium | Open long or short positions while staying within the transaction limit |
 | #3652 Best Time to Buy and Sell Stock using Strategy | Medium | Adjust a buy, hold, or sell strategy interval to increase profit |
