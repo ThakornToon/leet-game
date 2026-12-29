@@ -32,15 +32,15 @@ const readyCount = problemCatalog.filter((problem) => problem.status === "ready"
 const plannedCount = problemCatalog.length - readyCount;
 if (plannedCount === 0) {
   document.querySelector("#catalog-copy").textContent = t(
-    "ทุกโจทย์ในคลังเล่นได้แล้ว ลองค้นหาและเลือกเกมที่อยากฝึกได้เลย",
-    "Every problem in the catalog is ready to play. Search and choose one to get started.",
+    "เลือกโจทย์ที่อยากฝึก แล้วลองเล่นทีละขั้นพร้อมสุ่มข้อมูลใหม่ได้ตลอด",
+    "Pick a problem to practice, step through the logic, and randomize new inputs anytime.",
   );
   document.querySelector(".stats-divider").hidden = true;
   document.querySelector("#planned-stat").parentElement.hidden = true;
 } else {
   document.querySelector("#catalog-copy").textContent = t(
-    `มีเกมให้เล่นแล้ว ${readyCount} ข้อ และคัดโจทย์น่าสนใจไว้อีก ${plannedCount} ข้อ`,
-    `${readyCount} games are ready to play, with ${plannedCount} more planned.`,
+    `เล่นได้แล้ว ${readyCount} ข้อ พร้อมโจทย์ในคิวอีก ${plannedCount} ข้อ — เลือกเล่นทีละขั้นและสุ่มข้อมูลใหม่ได้`,
+    `${readyCount} games ready to play and ${plannedCount} more planned — step through and randomize inputs anytime.`,
   );
 }
 document.querySelector("#playable-count").textContent = readyCount;
@@ -150,7 +150,7 @@ function renderProblem(problem, selectedTopic) {
   const concept = document.createElement("p");
   concept.className = "game-card-concept";
   const conceptLabel = document.createElement("span");
-  conceptLabel.textContent = t("ไอเดียเกม", "Game idea");
+  conceptLabel.textContent = t("วิธีฝึก", "How to play");
   concept.append(
     conceptLabel,
     document.createTextNode(language === "en" ? problem.gameConceptEn : problem.gameConcept),

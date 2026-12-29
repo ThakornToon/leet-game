@@ -12,7 +12,30 @@
   --green-dark: #294936;
   --line: #e8e7df;
   --paper: #fffefa;
+  --border: #d8d4c8;
+  --foreground: #24261f;
+  --muted-foreground: #6b675c;
+  --surface: #fffefa;
+  --surface-soft: #f5f4ef;
+  --card: #fffefa;
+  --state-active: #c77b18;
+  --state-success: #2f6f4e;
+  --state-error: #9c493b;
+  --state-warning: #b87527;
+  --cell-size-sm: clamp(34px, 4.4vw, 40px);
+  --cell-size-md: clamp(38px, 5.2vw, 48px);
+  --cell-size-lg: clamp(44px, 6vw, 56px);
+  --cell-size: var(--cell-size-md);
   --mono: "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 * {
@@ -151,7 +174,50 @@ button {
 }
 
 .intro {
-  padding: 48px 0 34px;
+  padding: 40px 0 28px;
+}
+
+.difficulty-pill {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.difficulty-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.difficulty-easy {
+  background: #e8f4ea;
+  border-color: #b8dabf;
+  color: #275a35;
+}
+
+.difficulty-medium {
+  background: #fdf3de;
+  border-color: #ebd096;
+  color: #835812;
+}
+
+.difficulty-hard {
+  background: #fbeae6;
+  border-color: #eabcb2;
+  color: #8f382b;
 }
 
 .eyebrow,
@@ -189,12 +255,17 @@ button {
   color: var(--green);
 }
 
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
 .intro-copy {
-  max-width: 540px;
+  max-width: 66ch;
   margin: 0;
-  color: #73756b;
+  color: #5c6057;
   font-size: 16px;
   line-height: 1.8;
+  text-wrap: pretty;
 }
 
 .intro-copy strong {
@@ -205,7 +276,7 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
   align-items: start;
-  gap: 18px;
+  gap: 22px;
 }
 
 .game-panel,
@@ -219,7 +290,7 @@ button {
 
 .game-panel {
   min-height: 474px;
-  padding: 26px 28px 22px;
+  padding: 28px 30px 24px;
 }
 
 .panel-heading,
@@ -307,7 +378,7 @@ button {
   overflow: hidden;
   color: #86887e;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -448,7 +519,7 @@ select:focus-visible {
 
 .side-panel {
   display: grid;
-  gap: 13px;
+  gap: 16px;
 }
 
 .answer-card {
@@ -711,7 +782,7 @@ select:focus-visible {
   }
 
   .problem-tag {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .page-shell {
@@ -736,7 +807,7 @@ select:focus-visible {
   }
 
   .card-expression {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .side-panel {

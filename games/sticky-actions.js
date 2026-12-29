@@ -27,15 +27,27 @@ export function applyStickyActionBar(host, problemNumber) {
   if (BOTTOM_FIXED.has(problemNumber) || (!TOP_STICKY.has(problemNumber) && hasBoardInput)) {
     actions.classList.add("game-actions--sticky-bottom-fixed");
     main.classList.add("has-fixed-bottom-actions");
-    const syncHeight = () => {
+    const syncPosition = () => {
       main.style.setProperty("--fixed-bar-height", `${actions.offsetHeight}px`);
+      if (window.innerWidth > 760) {
+        const rect = main.getBoundingClientRect();
+        actions.style.setProperty("--fixed-bar-left", `${Math.max(12, Math.round(rect.left))}px`);
+        actions.style.setProperty("--fixed-bar-width", `${Math.max(280, Math.round(rect.width))}px`);
+        actions.style.setProperty("--fixed-bar-transform", "none");
+      } else {
+        actions.style.removeProperty("--fixed-bar-left");
+        actions.style.removeProperty("--fixed-bar-width");
+        actions.style.removeProperty("--fixed-bar-transform");
+      }
     };
-    syncHeight();
+    syncPosition();
     if ("ResizeObserver" in window) {
-      new ResizeObserver(syncHeight).observe(actions);
-    } else {
-      window.addEventListener("resize", syncHeight, { passive: true });
+      const ro = new ResizeObserver(syncPosition);
+      ro.observe(actions);
+      ro.observe(main);
     }
+    window.addEventListener("resize", syncPosition, { passive: true });
+    window.addEventListener("scroll", syncPosition, { passive: true });
     return;
   }
 
