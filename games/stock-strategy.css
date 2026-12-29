@@ -1,0 +1,502 @@
+/* Best Time to Buy and Sell Stock using Strategy (#3652) — sliding window walkthrough. */
+
+[hidden] {
+  display: none !important;
+}
+
+.ss-board {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ss-card,
+.ss-step-card {
+  min-width: 0;
+  max-width: 100%;
+  padding: 18px 20px;
+  border: 1px solid #e5e4da;
+  border-radius: 16px;
+  background: #fffefa;
+}
+
+.ss-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ss-section-label {
+  margin: 0;
+  color: #6d7367;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ss-card-title {
+  margin: 0;
+  color: #24261f;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.ss-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ss-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid #dfe2d7;
+  border-radius: 999px;
+  background: #f6f7f1;
+  color: #555b50;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ss-chip-meta {
+  font-family: var(--mono);
+}
+
+/* ─── Timeline Strip ─── */
+.ss-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ss-day-card {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid #e2e4da;
+  border-radius: 12px;
+  background: #fafaf5;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ss-day-card.is-hold {
+  background: #f0f4f8;
+  border-color: #7c9fc0;
+  box-shadow: inset 0 3px 0 #4f7ea6;
+}
+
+.ss-day-card.is-sell {
+  background: #edf5ea;
+  border-color: #6f9a73;
+  box-shadow: inset 0 3px 0 #3d6b4d;
+}
+
+.ss-day-card.is-best {
+  box-shadow: inset 0 0 0 2px #c98a1c;
+}
+
+.ss-day-card.is-exit {
+  border-style: dashed;
+  border-color: #b46a5f;
+}
+
+.ss-day-card.is-enter {
+  box-shadow: inset 0 0 0 2px #2f6b3a;
+}
+
+.ss-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.ss-day-idx {
+  color: #6c7166;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ss-ev-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ss-ev-badge.is-exit {
+  background: #f4dcd8;
+  color: #84332a;
+}
+
+.ss-ev-badge.is-enter {
+  background: #dcecd7;
+  color: #214a2e;
+}
+
+.ss-ev-badge.is-shift {
+  background: #fae5b4;
+  color: #63400a;
+}
+
+.ss-day-price {
+  color: #24261f;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ss-day-row {
+  color: #555b50;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.ss-day-mod.is-changed {
+  color: #243e2a;
+  font-weight: 700;
+}
+
+/* ─── Legend ─── */
+.ss-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eceee6;
+}
+
+.ss-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #555b50;
+  font-size: 11.5px;
+}
+
+.ss-swatch {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid #d6d8cc;
+  border-radius: 6px;
+  background: #fffefa;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ss-swatch.is-hold {
+  background: #f0f4f8;
+  border-color: #4f7ea6;
+  color: #2c5b82;
+}
+
+.ss-swatch.is-sell {
+  background: #edf5ea;
+  border-color: #3d6b4d;
+  color: #254d32;
+}
+
+.ss-swatch.is-exit {
+  border-style: dashed;
+  border-color: #b46a5f;
+  background: #fbf1ef;
+  color: #84332a;
+}
+
+.ss-swatch.is-enter {
+  border-color: #2f6b3a;
+  background: #dcecd7;
+  color: #214a2e;
+}
+
+.ss-swatch.is-best {
+  border-color: #c98a1c;
+  background: #fff4db;
+  color: #6b470c;
+}
+
+/* ─── Step Card ─── */
+.ss-step-card {
+  display: grid;
+  gap: 16px;
+}
+
+.ss-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eceee6;
+}
+
+.ss-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #4d7a5c;
+  transition: width 0.2s ease;
+}
+
+.ss-phase-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ss-phase-chip {
+  padding: 4px 10px;
+  border: 1px solid #e1e3d9;
+  border-radius: 999px;
+  background: #f5f6f0;
+  color: #6b7065;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ss-phase-chip.is-done {
+  border-color: #c2d4ba;
+  background: #edf4ea;
+  color: #365a3e;
+}
+
+.ss-phase-chip.is-active {
+  border-color: #3d6b4d;
+  background: #3d6b4d;
+  color: #fffefa;
+}
+
+.ss-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -6px;
+}
+
+.ss-kicker {
+  margin: 0;
+  color: #3d6b4d;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ss-step-counter {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f2f4ed;
+  color: #5d6358;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-step-title {
+  margin: -6px 0 0;
+  color: #24261f;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.ss-step-body {
+  display: grid;
+  gap: 12px;
+  color: #464b42;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.ss-step-lead,
+.ss-step-hint {
+  margin: 0;
+}
+
+.ss-step-hint {
+  color: #4c5a4f;
+  font-weight: 600;
+}
+
+.ss-bullets {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 16px 14px 32px;
+  border: 1px solid #e6e8de;
+  border-radius: 12px;
+  background: #fafaf4;
+}
+
+.ss-bullet-item {
+  line-height: 1.65;
+}
+
+/* ─── Calculation Breakdown ─── */
+.ss-calc-box {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid #dfe4d7;
+  border-radius: 12px;
+  background: #f6f8f2;
+}
+
+.ss-calc-eq {
+  color: #253624;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ss-calc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #fffefa;
+  border: 1px solid #e6e9df;
+}
+
+.ss-calc-row.is-positive {
+  border-color: #9dc09d;
+  background: #f1f7ee;
+}
+
+.ss-calc-row.is-best {
+  border-color: #4d7a5c;
+  background: #e7f2e3;
+  box-shadow: inset 4px 0 0 #3d6b4d;
+}
+
+.ss-calc-label {
+  color: #4f584c;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ss-calc-val {
+  color: #243323;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* ─── Result Box ─── */
+.ss-result {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid #c2d4ba;
+  border-radius: 14px;
+  background: #eef4ea;
+}
+
+.ss-result-label {
+  margin: 0;
+  color: #46614c;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ss-result-answer {
+  margin: -4px 0 2px;
+  color: #23452f;
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-result-sum {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fffefa;
+  border: 1px solid #d1deca;
+  color: #2c3f2e;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ss-result-line {
+  margin: 0;
+  color: #3d5441;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+/* ─── Stats ─── */
+.ss-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.ss-stat {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #dfe2d7;
+  border-radius: 12px;
+  background: #fbfbf6;
+}
+
+.ss-stat.is-accent {
+  border-color: #b4cfb3;
+  background: #edf5ea;
+}
+
+.ss-stat-label {
+  color: #63695e;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ss-stat-value {
+  color: #24261f;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-settings-status {
+  min-height: 18px;
+  margin: 0;
+  color: #9c493b;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 560px) {
+  .ss-card,
+  .ss-step-card {
+    padding: 14px;
+  }
+
+  .ss-strip {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 8px;
+  }
+}
