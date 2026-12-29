@@ -1,0 +1,366 @@
+.ms-board {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ms-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ms-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 92px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+}
+
+.ms-stat-label {
+  font-size: 0.72rem;
+  color: var(--muted-foreground, #64748b);
+}
+
+.ms-stat-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ms-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 2px;
+}
+
+.ms-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--muted-foreground, #475569);
+}
+
+.ms-swatch {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 4px;
+}
+
+.ms-swatch--current {
+  background: #dbeafe;
+  border-color: #1d4ed8;
+}
+
+.ms-swatch--mismatch {
+  background: #fee2e2;
+  border-color: #b91c1c;
+}
+
+.ms-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ms-matrix-panel {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  background: var(--card, #ffffff);
+}
+
+.ms-matrix-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ms-matrix-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ms-matrix-meta {
+  font-size: 0.74rem;
+  color: var(--muted-foreground, #64748b);
+  text-align: right;
+}
+
+.ms-matrix {
+  display: grid;
+  grid-template-columns: repeat(var(--ms-cols, 3), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ms-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--background, #f8fafc);
+  font-size: clamp(0.7rem, 2.2vw, 1rem);
+  font-weight: 600;
+}
+
+.ms-cell--current {
+  border-color: #1d4ed8;
+  background: #dbeafe;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.22);
+}
+
+.ms-cell--mismatch {
+  border-color: #b91c1c;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.ms-step-card {
+  padding: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  background: var(--card, #ffffff);
+}
+
+.ms-kicker {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground, #64748b);
+}
+
+.ms-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.ms-body {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.ms-math {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.ms-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-detail-line {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.ms-log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ms-log-chip {
+  padding: 6px 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 999px;
+  background: var(--card, #ffffff);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.ms-log-chip.is-active {
+  border-color: var(--accent, #2563eb);
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+}
+
+.ms-compare {
+  padding: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  background: var(--card, #ffffff);
+}
+
+.ms-compare-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ms-compare-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.ms-compare-summary {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted-foreground, #64748b);
+  text-align: right;
+}
+
+.ms-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-compare-row {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+
+.ms-compare-row.is-first-mismatch {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.ms-compare-col {
+  color: var(--muted-foreground, #64748b);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ms-compare-value {
+  text-align: center;
+  font-weight: 600;
+}
+
+.ms-compare-badge {
+  justify-self: end;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+}
+
+.ms-compare-badge.is-match {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.ms-compare-badge.is-mismatch {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.ms-compare-note {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.ms-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  background: var(--card, #ffffff);
+}
+
+.ms-result[hidden] {
+  display: none;
+}
+
+.ms-result--true {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.ms-result--false {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.ms-result-label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground, #64748b);
+}
+
+.ms-result-value {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.ms-result-detail,
+.ms-result-meta {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.ms-result-meta {
+  font-size: 0.8rem;
+  color: var(--muted-foreground, #64748b);
+}
+
+@media (max-width: 760px) {
+  .ms-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .ms-stat {
+    flex: 1 1 40%;
+    min-width: 78px;
+  }
+
+  .ms-matrix-panel {
+    padding: 10px;
+  }
+
+  .ms-cell {
+    border-radius: 8px;
+  }
+
+  .ms-compare-row {
+    grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+
+  .ms-compare-badge {
+    padding: 2px 6px;
+    font-size: 0.7rem;
+  }
+}
