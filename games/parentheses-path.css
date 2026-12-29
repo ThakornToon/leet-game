@@ -1,0 +1,499 @@
+/* #2267 Check if There Is a Valid Parentheses String Path — grid DP walkthrough. */
+.pp-board {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pp-step-card,
+.pp-stage,
+.pp-log-panel,
+.pp-log,
+.pp-code,
+.pp-log-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pp-log {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pp-log-row {
+  grid-template-columns: 28px minmax(56px, 1.15fr) 22px minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.pp-log-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.pp-log-empty {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pp-step-card {
+  padding: 15px 17px;
+  border: 1px solid #e1e4da;
+  border-radius: 13px;
+  background: #fffefa;
+}
+
+.pp-step-kicker {
+  margin: 0;
+  color: #7b6a52;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pp-step-title {
+  margin: 5px 0;
+  color: #344536;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.pp-step-body {
+  margin: 0;
+  color: #555b50;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.pp-step-body .pp-line {
+  margin: 0 0 7px;
+}
+
+.pp-step-body .pp-line:last-child {
+  margin-bottom: 0;
+}
+
+.pp-math {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #f1f3ed;
+  color: #344536;
+  font: 700 13px/1.65 var(--mono);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pp-ideas {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: #555b50;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.pp-ideas li {
+  margin: 2px 0;
+}
+
+.pp-step-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pp-stat {
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 9px;
+  background: #f1f3ed;
+  text-align: center;
+}
+
+.pp-stat-label {
+  color: #6d7368;
+  font-size: 11px;
+}
+
+.pp-stat strong {
+  color: #344536;
+  font: 700 15px var(--mono);
+}
+
+.pp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(230px, 0.75fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.pp-grid-panel,
+.pp-state-panel {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e1e4da;
+  border-radius: 13px;
+  background: #fffefa;
+}
+
+.pp-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.pp-panel-title {
+  margin: 0;
+  color: #344536;
+  font-size: 15px;
+}
+
+.pp-panel-hint {
+  margin: 0;
+  color: #6d7368;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pp-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--pp-cols, 4), minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, calc(var(--pp-cols, 4) * 64px + (var(--pp-cols, 4) - 1) * 6px));
+  max-width: 360px;
+  margin: 8px auto 0;
+}
+
+.pp-cell {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d9ddd2;
+  border-radius: 9px;
+  background: #f4f1e8;
+  color: #4b5147;
+  font: 700 clamp(16px, 3vw, 24px)/1 var(--mono);
+  user-select: none;
+}
+
+.pp-cell.is-visited {
+  border-color: #c9d3c1;
+  background: #eef2e8;
+  color: #374337;
+}
+
+.pp-cell.is-current {
+  z-index: 1;
+  border-color: #b45b3c;
+  background: #fff1e2;
+  box-shadow: 0 0 0 3px rgba(180, 91, 60, 0.22);
+  color: #6b3d22;
+}
+
+.pp-cell-tag {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  color: #6d7368;
+  font: 800 10px/1 var(--mono);
+}
+
+.pp-cell.is-start .pp-cell-tag {
+  color: #2f6f4f;
+}
+
+.pp-cell.is-end .pp-cell-tag {
+  color: #b45b3c;
+}
+
+.pp-cell.is-answer {
+  border-color: #2f6f4f;
+  background: #e7f0e4;
+  box-shadow: 0 0 0 3px rgba(47, 111, 79, 0.25);
+}
+
+.pp-cell.is-stack {
+  border-color: #9db694;
+  background: #eef4e9;
+}
+
+.pp-cell.is-dead {
+  border-color: #c98b80;
+  background: #f8e4df;
+  color: #8a3b2f;
+}
+
+.pp-cell.is-current {
+  z-index: 1;
+  border-color: #b45b3c;
+  background: #fff1e2;
+  box-shadow: 0 0 0 3px rgba(180, 91, 60, 0.22);
+  color: #6b3d22;
+}
+
+.pp-cell.is-dead.is-current {
+  border-color: #b4463a;
+  background: #f7ddd8;
+  color: #7c2f26;
+}
+
+.pp-code {
+  max-height: 260px;
+  margin: 9px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #d9ddd2;
+  border-radius: 9px;
+  background: #f4f1e8;
+  color: #344536;
+  font: 11.5px/1.6 var(--mono);
+  white-space: pre;
+  overflow: auto;
+}
+
+.pp-legend-item .pp-swatch.is-stack {
+  border-color: #9db694;
+  background: #eef4e9;
+  color: #2c4430;
+}
+
+.pp-legend-item .pp-swatch.is-dead {
+  border-color: #c98b80;
+  background: #f8e4df;
+  color: #8a3b2f;
+}
+
+.pp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin-top: 9px;
+  color: #5d6459;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pp-swatch {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid #d9ddd2;
+  border-radius: 5px;
+  background: #f4f1e8;
+  color: #4b5147;
+  font: 700 11px var(--mono);
+}
+
+.pp-swatch.is-start {
+  border-color: #2f6f4f;
+  background: #e7f0e4;
+  color: #2c4430;
+}
+
+.pp-swatch.is-end {
+  border-color: #b45b3c;
+  background: #fff1e2;
+  color: #6b3d22;
+}
+
+.pp-swatch.is-current {
+  border-color: #b45b3c;
+  background: #fff1e2;
+  color: #6b3d22;
+}
+
+.pp-swatch.is-answer {
+  border-color: #2f6f4f;
+  background: #2f6f4f;
+  color: #ffffff;
+}
+
+.pp-state-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.pp-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.pp-balance {
+  display: inline-grid;
+  min-width: 34px;
+  height: 30px;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px dashed #d3d7cb;
+  border-radius: 7px;
+  background: #f7f7f2;
+  color: #a3a69d;
+  font: 700 12px var(--mono);
+}
+
+.pp-balance.is-on {
+  border-style: solid;
+  border-color: #9db694;
+  background: #e7f0e4;
+  color: #2c4430;
+}
+
+.pp-balance.is-start-balance {
+  border-color: #2f6f4f;
+  background: #e7f0e4;
+  color: #2c4430;
+  box-shadow: inset 0 0 0 1px #2f6f4f;
+}
+
+.pp-balance.is-answer {
+  border-color: #2f6f4f;
+  background: #2f6f4f;
+  color: #ffffff;
+}
+
+.pp-balance.is-missing {
+  border-color: #c98b80;
+  background: #f8e4df;
+  color: #8a3b2f;
+}
+
+.pp-state-note {
+  margin: 9px 0 0;
+  color: #555b50;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.pp-log-panel {
+  padding: 12px;
+  border: 1px solid #e1e4da;
+  border-radius: 13px;
+  background: #fffefa;
+}
+
+.pp-log-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.pp-log-count {
+  color: #6d7368;
+  font: 700 12px var(--mono);
+}
+
+.pp-log {
+  display: grid;
+  gap: 4px;
+  max-height: 250px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.pp-log-row {
+  display: grid;
+  grid-template-columns: 28px minmax(56px, 1.15fr) 22px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #f7f7f2;
+  color: #4b5147;
+  font: 12px var(--mono);
+}
+
+.pp-log-row.is-current {
+  background: #fff1e2;
+  box-shadow: inset 0 0 0 1px #b45b3c;
+}
+
+.pp-log-row.is-summary {
+  background: #e7f0e4;
+  font-weight: 700;
+}
+
+.pp-log-row.is-invalid-summary {
+  background: #f8e4df;
+  font-weight: 700;
+}
+
+.pp-log-key {
+  color: #6d7368;
+  text-align: right;
+}
+
+.pp-log-cell {
+  font-weight: 700;
+}
+
+.pp-log-char {
+  text-align: center;
+  font-weight: 700;
+}
+
+.pp-log-before,
+.pp-log-after {
+  overflow-wrap: anywhere;
+}
+
+.pp-log-empty {
+  margin: 0;
+  color: #6d7368;
+  font-size: 13px;
+}
+
+.answer-select-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin: 10px 0 8px;
+}
+
+.answer-select-row .module-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .pp-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-step-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .pp-step-card {
+    padding: 13px 14px;
+  }
+
+  .pp-log-row {
+    grid-template-columns: 24px 58px 24px 1fr 1fr;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .pp-panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
