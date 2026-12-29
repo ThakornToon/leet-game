@@ -232,7 +232,6 @@ export const gameLoaders = new Map([
   [3573, () => import("./games/stock-v.js?v=2")],
   [3652, () => import("./games/stock-strategy.js?v=2")],
   [1563, () => import("./games/stone-game-v.js?v=4")],
-  [1686, () => import("./games/stone-game-vi.js?v=7")],
   [1872, () => import("./games/stone-game-viii.js?v=13")],
 
   // Grid and probability dynamic programming
@@ -242,7 +241,7 @@ export const gameLoaders = new Map([
   [935, () => import("./games/knight-dialer.js")],
   [1575, () => import("./games/count-all-possible-routes.js?v=5")],
   [2267, () => import("./games/parentheses-path.js?v=11")],
-  [3418, () => import("./games/money-robot.js?v=14")],
+  [3418, () => import("./games/money-robot.js?v=15")],
   [837, () => import("./games/new-21-game.js?v=1")],
   [1223, () => import("./games/dice-roll-simulation.js?v=7")],
   [1235, () => import("./games/job-scheduling.js?v=12")],

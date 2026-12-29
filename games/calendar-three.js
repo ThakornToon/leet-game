@@ -1,4 +1,4 @@
-import { actionButton, createGameShell, element, labelledInput, setStatus, showFeedback, sidePanel, t } from "./shared.js";
+import { actionButton, createGameShell, element, labelledInput, randomInteger, setStatus, showFeedback, sidePanel, t } from "./shared.js";
 import { calendarTick, renderCalendarBookings } from "./calendar-timeline.js";
 
 export function mount(root) {
@@ -18,6 +18,7 @@ export function mount(root) {
   shell.actions.append(
     actionButton(t("จองช่วงเวลา", "Book"), book, "button-primary"),
     actionButton(t("เริ่มใหม่", "Restart"), () => { bookings=[]; lastBooking=null; render(); setStatus(shell,t("เริ่มปฏิทินว่างแล้ว","Calendar reset.")); }, "button-outline"),
+    actionButton(t("สุ่มพารามิเตอร์", "Randomize parameters"), randomize, "button-outline"),
   );
   sidePanel(shell.sidebar, t("Sweep line", "Sweep line"), t("เริ่ม +1 · จบ −1", "Start +1 · end −1"), t("เรียง event ตามเวลา แล้วบวกค่าการเปลี่ยนแปลงทีละจุด ช่วงที่ active มากที่สุดคือจำนวนจองสูงสุด จุดจบต้องประมวลผลก่อนจุดเริ่มที่เวลาเดียวกัน เพราะช่วงเป็น [start, end)", "Sort events by time and accumulate changes. The highest active count is the maximum overlap. Process an end before a start at the same time because intervals are [start, end)."));
   function scan() {
@@ -48,6 +49,21 @@ export function mount(root) {
     const data=scan();
     render();setStatus(shell,t("รับนัด ["+a+", "+b+") แล้ว · ซ้อนสูงสุด "+data.max,"Accepted ["+a+", "+b+") · maximum overlap "+data.max),"success");
     showFeedback(shell,"success",t("จำนวนจองซ้อนสูงสุดตอนนี้คือ "+data.max,"Current maximum overlap is "+data.max+"."));
+  }
+  function randomize() {
+    const count = randomInteger(3, 6);
+    bookings = Array.from({ length: count }, () => {
+      const a = randomInteger(0, 24);
+      const b = Math.min(30, a + randomInteger(2, 8));
+      return [a, b];
+    }).sort((x, y) => x[0] - y[0]);
+    lastBooking = bookings.at(-1) || null;
+    const ra = randomInteger(0, 24);
+    const rb = Math.min(30, ra + randomInteger(2, 8));
+    start.input.value = String(ra);
+    end.input.value = String(rb);
+    render();
+    setStatus(shell, t("สุ่มชุดนัดหมายใหม่แล้ว", "Generated a new set of bookings."));
   }
   render();
 }
