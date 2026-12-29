@@ -476,8 +476,8 @@ export function mount(root) {
     "p",
     "mr-caption",
     t(
-      "k = จำนวนครั้งที่ใช้ neutralize แล้วพอดี (0, 1, 2) · — = ยังไปไม่ถึง (−∞)",
-      "k = exact number of neutralizes used (0, 1, 2) · — = unreachable (−∞).",
+      "k = จำนวนครั้งที่ใช้ neutralize แล้วพอดี (0, 1, 2)\n— = ยังไปไม่ถึง (−∞)",
+      "k = exact number of neutralizes used (0, 1, 2)\n— = unreachable (−∞)",
     ),
   );
   const dpGridNode = element("div", "mr-grid mr-dp-grid");
@@ -601,10 +601,10 @@ export function mount(root) {
   const how = sidePanel(
     shell.sidebar,
     t("แนวคิดหลัก", "Core idea"),
-    t("4 ขั้นตอนแบบเข้าใจง่าย", "4 clean phases"),
+    t("5 ขั้นตอนแบบเข้าใจง่าย", "5 clean phases"),
     t(
-      "เก็บค่า dp[i][j][k] = เงินสูงสุดเมื่อถึง (i, j) โดยใช้ neutralize ไปแล้ว k ครั้ง (k = 0, 1, 2) ยอดเงินสะสมสามารถติดลบได้",
-      "Store dp[i][j][k] = max money reaching (i, j) using exactly k neutralizes (k = 0, 1, 2). Running totals may be negative.",
+      "เก็บค่า dp[i][j][k] = เงินสูงสุดเมื่อถึง (i, j) โดยใช้ neutralize ไปแล้ว k ครั้ง (k = 0, 1, 2)\nยอดเงินสะสมสามารถติดลบได้",
+      "Store dp[i][j][k] = max money reaching (i, j) using exactly k neutralizes (k = 0, 1, 2).\nRunning totals may be negative.",
     ),
   );
   how.append(

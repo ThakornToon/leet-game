@@ -66,7 +66,7 @@ export function mount(root) {
     element(
       "p",
       "module-side-description",
-      t("ค่าในตารางคือ HP ขั้นต่ำที่ต้องมีก่อนเข้าช่องนั้น · — = ยังไม่เติม", "Each value is the minimum HP needed before entering that cell · — = not filled yet"),
+      t("ค่าในตารางคือ HP ขั้นต่ำที่ต้องมีก่อนเข้าช่องนั้น\n— = ยังไม่เติม", "Each value is the minimum HP needed before entering that cell\n— = not filled yet"),
     ),
     dpGrid,
   );
