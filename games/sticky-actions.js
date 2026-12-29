@@ -1,6 +1,6 @@
 const TOP_STICKY = new Set([
   122, 123, 188, 198, 213, 230, 289, 303, 304, 310, 329, 337, 399, 460,
-  463, 542, 733, 874, 1091, 1575, 1706, 1727, 1765, 1770, 2029, 2075,
+  463, 542, 733, 874, 1091, 1575, 1706, 1727, 1765, 1770, 2029, 2075, 2267, 2596, 2770, 3418, 3573, 3652,
 ]);
 
 // Games with an input use a fixed bottom bar so a top bar never covers the
@@ -36,6 +36,14 @@ export function applyStickyActionBar(host, problemNumber) {
     } else {
       window.addEventListener("resize", syncHeight, { passive: true });
     }
+    return;
+  }
+
+  if (TOP_STICKY.has(problemNumber)) {
+    actions.classList.add("game-actions--sticky-top");
+    // Keep the bar inside the panel above the board, matching the previous
+    // walkthroughs: the panel is the sticky containing block.
+    board.before(actions);
     return;
   }
 
