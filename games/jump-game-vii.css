@@ -31,7 +31,7 @@
 .jvii-cells,
 .jvii-reach {
   display: grid;
-  grid-template-columns: repeat(var(--jvii-cols, 8), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--jvii-cols, 8), minmax(var(--cell-size-sm, 36px), 1fr));
   gap: 6px;
   min-width: 0;
 }
@@ -63,7 +63,7 @@
 
 .jvii-token-index {
   color: #5b6056;
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
@@ -104,7 +104,7 @@
   padding: 1px 4px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1.15;
   white-space: nowrap;
@@ -239,6 +239,7 @@
   gap: 5px;
   color: #4f544a;
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .jvii-legend-swatch {
@@ -365,7 +366,8 @@
   }
 
   .jvii-token-badge {
-    font-size: 8px;
+    font-size: 11px;
     padding: 1px 3px;
+    white-space: nowrap;
   }
 }

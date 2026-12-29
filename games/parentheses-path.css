@@ -161,10 +161,11 @@
 
 .pp-grid {
   display: grid;
-  grid-template-columns: repeat(var(--pp-cols, 4), minmax(0, 1fr));
+  --pp-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
+  grid-template-columns: repeat(var(--pp-cols, 4), var(--pp-cell));
+  grid-auto-rows: var(--pp-cell);
   gap: 6px;
-  width: min(100%, calc(var(--pp-cols, 4) * 64px + (var(--pp-cols, 4) - 1) * 6px));
-  max-width: 360px;
+  width: fit-content;
   margin: 8px auto 0;
 }
 
@@ -200,7 +201,7 @@
   top: 3px;
   left: 5px;
   color: #6d7368;
-  font: 800 10px/1 var(--mono);
+  font: 800 11px/1 var(--mono);
 }
 
 .pp-cell.is-start .pp-cell-tag {
@@ -281,6 +282,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .pp-swatch {
@@ -294,6 +296,7 @@
   background: #f4f1e8;
   color: #4b5147;
   font: 700 11px var(--mono);
+  white-space: nowrap;
 }
 
 .pp-swatch.is-start {

@@ -94,9 +94,11 @@
 
 .mcs-table {
   display: grid;
-  grid-template-columns: repeat(var(--mcs-cols, 4), minmax(42px, 1fr));
+  --mcs-cell: var(--cell-size-md, clamp(42px, 5.2vw, 50px));
+  grid-template-columns: repeat(var(--mcs-cols, 4), var(--mcs-cell));
   gap: 3px;
-  min-width: calc(var(--mcs-cols, 4) * 46px);
+  width: fit-content;
+  margin-inline: auto;
 }
 
 .mcs-corner,

@@ -147,7 +147,7 @@
 
 .plk-stream-index {
   color: #71776c;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -533,6 +533,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .plk-swatch {
@@ -547,6 +548,7 @@
   background: #fbfbf6;
   font-family: var(--mono);
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .plk-swatch.is-zero {

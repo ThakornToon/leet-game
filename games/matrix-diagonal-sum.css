@@ -36,6 +36,7 @@
   background: #eef0e7;
   color: #5f655b;
   font: 700 11px var(--mono, "SF Mono", Menlo, monospace);
+  white-space: nowrap;
 }
 
 .mds-panel-note {
@@ -83,11 +84,10 @@
 
 .mds-grid {
   display: grid;
-  grid-template-columns: 34px repeat(var(--mds-cols, 3), minmax(0, 1fr));
+  --mds-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
+  grid-template-columns: 34px repeat(var(--mds-cols, 3), var(--mds-cell));
   gap: 4px;
-  width: 100%;
-  min-width: 178px;
-  max-width: 460px;
+  width: fit-content;
   margin: 0 auto;
 }
 
@@ -101,7 +101,7 @@
   border-radius: 7px;
   background: #eef0e7;
   color: #4b5145;
-  font: 700 10px var(--mono, "SF Mono", Menlo, monospace);
+  font: 700 11px var(--mono, "SF Mono", Menlo, monospace);
 }
 
 .mds-cell {
@@ -378,7 +378,7 @@
   .mds-head,
   .mds-row-label {
     height: 24px;
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 

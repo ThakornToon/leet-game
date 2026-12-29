@@ -22,10 +22,16 @@
 }
 
 .mf-board {
+  --mf-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
   display: grid;
-  grid-template-columns: repeat(var(--mf-cols, 3), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--mf-cols, 3), var(--mf-cell));
+  grid-auto-rows: var(--mf-cell);
   gap: 6px;
-  width: min(100%, 420px);
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px;
   margin: 0 auto;
 }
 
@@ -233,7 +239,7 @@
 
 .mf-stat-label {
   color: #6b7064;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
@@ -336,6 +342,7 @@
   border-radius: 7px;
   font-size: 12px;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .mf-swatch.is-one {

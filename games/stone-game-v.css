@@ -77,7 +77,7 @@
 
 .sgv-stone-index {
   color: var(--muted, #6b675c);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .sgv-stone-value {
@@ -160,6 +160,7 @@
   gap: 5px;
   color: var(--muted, #6b675c);
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .sgv-legend-swatch {
@@ -204,9 +205,10 @@
 
 .sgv-table {
   display: grid;
-  grid-template-columns: repeat(var(--sgv-cols, 4), minmax(42px, 1fr));
+  grid-template-columns: repeat(var(--sgv-cols, 4), var(--cell-size-md, clamp(42px, 5.2vw, 48px)));
   gap: 3px;
-  min-width: calc(var(--sgv-cols, 4) * 46px);
+  width: fit-content;
+  margin-inline: auto;
 }
 
 .sgv-corner,

@@ -12,6 +12,8 @@
 }
 
 .csm-card {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   min-width: 0;
   padding: 16px;
   border: 1px solid #e1e2d9;
@@ -55,9 +57,12 @@
 
 .csm-grid {
   display: grid;
-  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+  --csm-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
+  grid-template-columns: repeat(var(--cols, 5), var(--csm-cell));
+  grid-auto-rows: var(--csm-cell);
   gap: 6px;
-  width: 100%;
+  width: fit-content;
+  margin-inline: auto;
 }
 
 .csm-cell {
@@ -262,6 +267,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .csm-swatch {
@@ -276,6 +282,7 @@
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .csm-swatch.is-zero {

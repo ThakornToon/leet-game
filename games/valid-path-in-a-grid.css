@@ -113,10 +113,11 @@
 
 .vpa-grid {
   display: grid;
-  grid-template-columns: repeat(var(--vpa-cols, 3), minmax(0, 1fr));
+  --vpa-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
+  grid-template-columns: repeat(var(--vpa-cols, 3), var(--vpa-cell));
+  grid-auto-rows: var(--vpa-cell);
   gap: 5px;
-  width: 100%;
-  max-width: 520px;
+  width: fit-content;
   margin: 0 auto;
 }
 
@@ -283,6 +284,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .vpa-swatch {
@@ -295,6 +297,7 @@
   border-radius: 5px;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .vpa-swatch-street {
@@ -526,7 +529,7 @@
     min-width: 15px;
     height: 15px;
     padding: 0 3px;
-    font-size: 9.5px;
+    font-size: 11px;
   }
 
   .vpa-cell-code {

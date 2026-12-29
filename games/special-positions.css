@@ -43,13 +43,11 @@
 }
 
 .sp-matrix {
-  --sp-cell-max: 52px;
+  --sp-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
   --sp-gap: 4px;
   display: grid;
-  grid-template-columns: 30px repeat(var(--sp-cols, 4), minmax(0, 1fr));
-  width: 100%;
-  max-width: calc(30px + var(--sp-cols, 4) * (var(--sp-cell-max) + var(--sp-gap)));
-  min-width: 0;
+  grid-template-columns: 30px repeat(var(--sp-cols, 4), var(--sp-cell));
+  width: fit-content;
   gap: var(--sp-gap);
   margin: 0 auto;
 }

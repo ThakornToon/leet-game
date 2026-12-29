@@ -57,6 +57,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .mrp-legend-swatch {
@@ -119,7 +120,7 @@
 .mrp-char-index {
   color: #9a9d92;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .mrp-char.is-current .mrp-char-value {

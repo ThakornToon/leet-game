@@ -48,7 +48,7 @@
 .sgi-stone-index {
   grid-area: index;
   color: #5b6056;
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
@@ -65,7 +65,7 @@
 .sgi-stone-residue {
   grid-area: residue;
   color: #4f544a;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -75,9 +75,10 @@
 .sgi-stone-badge {
   grid-area: badge;
   color: #4f544a;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1.15;
+  white-space: nowrap;
 }
 
 .sgi-stone.is-r0 {
@@ -157,6 +158,7 @@
   gap: 5px;
   color: #4f544a;
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .sgi-legend-swatch {
@@ -239,7 +241,7 @@
 
 .sgi-count-state {
   color: #6f746a;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.2;
   text-align: right;
@@ -451,9 +453,10 @@
   border-radius: 999px;
   background: #d5d6ca;
   color: #4f544a;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .sgi-rule-row.is-active .sgi-rule-badge {
@@ -514,9 +517,10 @@
   border-radius: 999px;
   background: #d5d6ca;
   color: #4f544a;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .sgi-candidate.is-best .sgi-candidate-badge {
@@ -578,7 +582,7 @@
 
 .sgi-result-label {
   color: rgba(255, 255, 255, 0.75);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -710,7 +714,8 @@
   }
 
   .sgi-stone-badge {
-    font-size: 8px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .sgi-step-title {
@@ -722,11 +727,11 @@
   }
 
   .sgi-count-residue {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .sgi-count-state {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .sgi-count-value {

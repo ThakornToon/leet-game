@@ -77,10 +77,16 @@
 
 .spo-grid {
   display: grid;
-  grid-template-columns: repeat(var(--spo-cols, 6), minmax(0, 1fr));
+  --spo-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
+  grid-template-columns: repeat(var(--spo-cols, 6), var(--spo-cell));
+  grid-auto-rows: var(--spo-cell);
   gap: 6px;
-  width: 100%;
-  max-width: 640px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 2px 8px;
+  margin-inline: auto;
 }
 
 .spo-cell {
@@ -181,6 +187,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .spo-swatch {
@@ -192,6 +199,7 @@
   border-radius: 6px;
   background: #fbfbf6;
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .spo-swatch.is-wall {

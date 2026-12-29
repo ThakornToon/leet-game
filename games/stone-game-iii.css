@@ -184,7 +184,7 @@
 
 .sgt-dp-index {
   color: var(--muted, #6b675c);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .sgt-dp-cell strong {
@@ -258,6 +258,7 @@
   background: #2f6f4e;
   color: #fff;
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .sgt-moves {

@@ -86,7 +86,7 @@
 
 .sll-cell-index {
   color: var(--muted, #6b675c);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -304,8 +304,9 @@
   border-radius: 999px;
   background: #2f6f4e;
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .sll-candidate-badge.is-alt {
@@ -396,7 +397,7 @@
 .sll-path-head {
   padding: 0 8px;
   color: var(--muted, #6b675c);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;

@@ -80,7 +80,7 @@
   display: block;
   color: #7c8075;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
@@ -361,7 +361,7 @@
   background: #cfe3c6;
   color: #263d29;
   font-family: inherit;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -469,6 +469,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .mds-swatch {
@@ -483,6 +484,7 @@
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .mds-swatch.is-base {

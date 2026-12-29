@@ -44,6 +44,7 @@
   gap: 6px;
   font-size: 0.8rem;
   color: var(--muted-foreground, #475569);
+  white-space: nowrap;
 }
 
 .ms-swatch {
@@ -100,7 +101,11 @@
 
 .ms-matrix {
   display: grid;
-  grid-template-columns: repeat(var(--ms-cols, 3), minmax(0, 1fr));
+  --ms-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
+  grid-template-columns: repeat(var(--ms-cols, 3), var(--ms-cell));
+  grid-auto-rows: var(--ms-cell);
+  width: fit-content;
+  margin-inline: auto;
   gap: 6px;
 }
 
@@ -266,6 +271,7 @@
   padding: 3px 8px;
   border-radius: 999px;
   font-size: 0.74rem;
+  white-space: nowrap;
 }
 
 .ms-compare-badge.is-match {
@@ -362,5 +368,6 @@
   .ms-compare-badge {
     padding: 2px 6px;
     font-size: 0.7rem;
+    white-space: nowrap;
   }
 }

@@ -84,7 +84,7 @@
 
 .sgvi-stone-index {
   color: var(--muted, #6b675c);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .sgvi-stone-values {
@@ -105,7 +105,7 @@
 
 .sgvi-stone-sum {
   color: var(--muted, #6b675c);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .sgvi-stone.is-available {
@@ -177,7 +177,7 @@
 
 .sgvi-queue-stone small {
   color: var(--muted, #6b675c);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .sgvi-queue-sum,
@@ -195,7 +195,7 @@
 .sgvi-queue-player {
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -344,7 +344,7 @@
   border-radius: 999px;
   background: #dfeadb;
   color: #24452c;
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 

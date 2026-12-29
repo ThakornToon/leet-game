@@ -58,7 +58,7 @@
   padding: 1px 6px;
   border: 1px solid #d9ddd2;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -106,7 +106,7 @@
   border-radius: 999px;
   background: #fff0d5;
   color: #7a4a16;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -132,7 +132,9 @@
   max-width: 540px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 34px repeat(var(--lsr-cols, 6), minmax(0, 1fr));
+  grid-template-columns: 34px repeat(var(--lsr-cols, 6), var(--cell-size-md, clamp(38px, 5.2vw, 48px)));
+  width: fit-content;
+  max-width: none;
   gap: 3px;
 }
 
@@ -227,7 +229,9 @@
 .lsr-heights {
   height: 170px;
   display: grid;
-  grid-template-columns: repeat(var(--lsr-cols, 6), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--lsr-cols, 6), var(--cell-size-md, clamp(38px, 5.2vw, 48px)));
+  width: fit-content;
+  margin-inline: auto;
   gap: 6px;
   align-items: end;
 }
@@ -261,7 +265,7 @@
 .lsr-bar-value {
   text-align: center;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   color: #686b60;
 }
 
@@ -294,7 +298,7 @@
 
 .lsr-sorted-rank {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   color: #8a8f82;
 }
 
@@ -305,7 +309,7 @@
 
 .lsr-sorted-math {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   color: #5b6154;
 }
 
@@ -396,7 +400,7 @@
 .lsr-stat span {
   display: block;
   color: #686b60;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lsr-stat strong {
@@ -449,12 +453,13 @@
   }
 
   .lsr-legend-chip {
-    font-size: 9px;
+    font-size: 11px;
     padding: 1px 5px;
   }
 
   .lsr-panel-badge {
-    font-size: 9px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .lsr-matrix-note {

@@ -182,6 +182,7 @@
   color: #4f544a;
   font-size: 11.5px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .pe-swatch {
@@ -193,10 +194,11 @@
   border-radius: 4px;
   background: #fff;
   color: #24261f;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   font-style: normal;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .pe-swatch.is-start {
@@ -243,6 +245,9 @@
 
 /* Grid stage with SVG overlay */
 .pe-grid-wrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 2px 8px;
   position: relative;
   width: 100%;
   max-width: 540px;
@@ -251,10 +256,11 @@
 
 .pe-grid {
   display: grid;
-  grid-template-columns: repeat(var(--pe-cols, 3), minmax(0, 1fr));
+  --pe-cell: clamp(62px, 7vw, 76px);
+  grid-template-columns: repeat(var(--pe-cols, 3), var(--pe-cell));
   gap: 8px;
-  width: 100%;
-  min-width: 0;
+  width: fit-content;
+  margin-inline: auto;
 }
 
 .pe-grid-overlay {
@@ -418,9 +424,10 @@ button.pe-cell:focus-visible {
   left: 6px;
   color: #5d6257;
   font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .pe-cell-badge {
@@ -433,9 +440,10 @@ button.pe-cell:focus-visible {
   height: 19px;
   padding: 0 5px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .pe-cell-badge.is-start {
@@ -467,7 +475,7 @@ button.pe-cell:focus-visible {
 
 .pe-cell-h-label {
   color: #5d6257;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -779,7 +787,7 @@ button.pe-frontier-chip:focus-visible {
   border-radius: 999px;
   background: #c97d1c;
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -936,7 +944,8 @@ button.pe-frontier-chip:focus-visible {
   .pe-cell-coord {
     top: 3px;
     left: 4px;
-    font-size: 8px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .pe-cell-badge {
@@ -945,7 +954,8 @@ button.pe-frontier-chip:focus-visible {
     min-width: 15px;
     height: 15px;
     padding: 0 4px;
-    font-size: 9px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .pe-cell-h-label {
@@ -954,7 +964,7 @@ button.pe-frontier-chip:focus-visible {
 
   .pe-cell-effort {
     padding: 1px 4px;
-    font-size: 8.5px;
+    font-size: 11px;
   }
 
   .pe-path-bar {

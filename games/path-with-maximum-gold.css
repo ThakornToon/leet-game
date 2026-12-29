@@ -190,6 +190,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .pgm-legend-swatch {
@@ -264,7 +265,9 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(var(--pgm-cols, 3), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--pgm-cols, 3), clamp(62px, 7vw, 76px));
+  width: fit-content;
+  margin-inline: auto;
   gap: 8px;
 }
 
@@ -273,7 +276,9 @@
 }
 
 .pgm-grid.is-compact {
-  grid-template-columns: repeat(var(--pgm-cols, 9), minmax(38px, 1fr));
+  grid-template-columns: repeat(var(--pgm-cols, 9), var(--cell-size-sm, clamp(38px, 4.6vw, 44px)));
+  width: fit-content;
+  margin-inline: auto;
   gap: 4px;
 }
 
@@ -382,8 +387,9 @@
   left: 6px;
   color: #8c9085;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .pgm-cell-val {
@@ -399,9 +405,10 @@
 }
 
 .pgm-grid.is-medium .pgm-cell-coord {
-  font-size: 9px;
+  font-size: 11px;
   top: 3px;
   left: 4px;
+  white-space: nowrap;
 }
 
 .pgm-grid.is-medium .pgm-cell-val {
@@ -413,12 +420,13 @@
   right: 3px;
   min-width: 15px;
   height: 15px;
-  font-size: 8.5px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .pgm-grid.is-medium .pgm-cell-temp {
   bottom: 2px;
-  font-size: 8.5px;
+  font-size: 11px;
   padding: 0 4px;
 }
 
@@ -443,8 +451,9 @@
   min-width: 12px;
   height: 12px;
   padding: 0 2px;
-  font-size: 7.5px;
+  font-size: 11px;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .pgm-grid.is-compact .pgm-cell.is-current,
@@ -472,8 +481,9 @@
   background: #355d3d;
   color: #ffffff;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .pgm-cell-badge.is-best {
@@ -494,7 +504,7 @@
   background: rgba(53, 93, 61, 0.14);
   color: #295031;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -564,7 +574,7 @@
 
 .pgm-stack-pill small {
   color: #5b725e;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pgm-stack-pill.is-head {
@@ -649,18 +659,19 @@
 
 .pgm-dir-name {
   color: #62675d;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .pgm-dir-badge {
   color: #343b32;
   font-size: 11.5px;
+  white-space: nowrap;
 }
 
 .pgm-dir-detail {
   grid-column: 2;
   color: #74786e;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pgm-dir-chip.is-trying {

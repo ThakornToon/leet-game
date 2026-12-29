@@ -192,6 +192,7 @@
   color: #4f544a;
   font-size: 11.5px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .gmg-swatch {
@@ -203,10 +204,11 @@
   border-radius: 4px;
   background: #fff;
   color: #24261f;
-  font-size: 9px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .gmg-swatch.is-parent {
@@ -327,7 +329,7 @@ button.gmg-slot:focus-visible {
   top: 2px;
   right: 5px;
   color: #b87308;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 

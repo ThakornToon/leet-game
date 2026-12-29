@@ -72,10 +72,15 @@
 
 .mh-grid {
   display: grid;
-  grid-template-columns: repeat(var(--mh-cols, 6), minmax(0, 1fr));
+  --mh-cell: var(--cell-size-md, clamp(38px, 5.2vw, 48px));
+  grid-template-columns: repeat(var(--mh-cols, 6), var(--mh-cell));
+  grid-auto-rows: var(--mh-cell);
   gap: 5px;
-  width: min(100%, calc(var(--mh-cols, 6) * 72px + (var(--mh-cols, 6) - 1) * 5px));
-  max-width: 520px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 2px 8px;
   margin: 4px auto 0;
 }
 
@@ -259,6 +264,7 @@
   border: 1px solid #d9ddd2;
   border-radius: 6px;
   font: 700 12px var(--mono);
+  white-space: nowrap;
 }
 
 .mh-swatch.is-water,

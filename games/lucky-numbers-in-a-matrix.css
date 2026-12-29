@@ -44,11 +44,10 @@
 
 .lnm-matrix {
   display: grid;
-  grid-template-columns: 34px repeat(var(--lnm-cols, 4), minmax(0, 1fr));
+  --lnm-cell: var(--cell-size-lg, clamp(44px, 6vw, 56px));
+  grid-template-columns: 34px repeat(var(--lnm-cols, 4), var(--lnm-cell));
   gap: 5px;
-  width: 100%;
-  max-width: 590px;
-  min-width: calc(var(--lnm-cols, 4) * 62px + 40px);
+  width: fit-content;
   margin: 0 auto;
 }
 
