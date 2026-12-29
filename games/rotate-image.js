@@ -7,7 +7,9 @@ export function mount(root) {
   });
   let matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
   const board = element("div", "rotate-image-board");
-  shell.board.append(board);
+  const boardScroll = element("div", "matrix-scroll");
+  boardScroll.append(board);
+  shell.board.append(boardScroll);
   shell.actions.append(actionButton(t("หมุน 90° ตามเข็ม", "Rotate 90° clockwise"), rotate, "button-primary"), actionButton(t("สุ่มภาพใหม่", "New image"), newRound, "button-secondary"));
   sidePanel(shell.sidebar, t("การแปลง", "Transformation"), t("แถวกลายเป็นคอลัมน์", "Rows become columns"), t("ช่องแถวบนสุดจะย้ายไปเป็นคอลัมน์ขวาสุด", "Cells from the top row move into the rightmost column."));
   gridDimensionsControl(shell.sidebar,{rows:matrix.length,cols:matrix.length,maxRows:20,maxCols:20,square:true,onApply:size=>{matrix=Array.from({length:size},()=>Array.from({length:size},()=>randomInteger(0,9)));render();}});

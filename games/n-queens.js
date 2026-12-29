@@ -8,7 +8,9 @@ export function mount(root) {
   let n = 5;
   let queens = new Set();
   const board = element("div", "queen-board");
-  shell.board.append(board);
+  const boardScroll = element("div", "matrix-scroll");
+  boardScroll.append(board);
+  shell.board.append(boardScroll);
   shell.actions.append(actionButton(t("ล้างกระดาน", "Clear board"), () => { queens.clear(); clearFeedback(shell); render(); }, "button-outline"));
   sidePanel(shell.sidebar, t("กติกา", "Rules"), t("ห้ามอยู่แถว คอลัมน์ หรือแนวทแยงเดียวกัน", "No shared row, column, or diagonal"), t("แตะช่องเพื่อวางหรือเอาควีนออก วางครบแล้วตรวจความปลอดภัยของทุกคู่", "Click a square to place or remove a queen. Place all queens to check every pair."));
   gridDimensionsControl(shell.sidebar, { rows: n, cols: n, minRows: 1, maxRows: 9, square: true, onApply: (size) => { n = size; queens.clear(); clearFeedback(shell); render(); } });

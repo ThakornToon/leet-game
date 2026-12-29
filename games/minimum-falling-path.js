@@ -4,8 +4,10 @@ export function mount(root) {
   const shell = createGameShell(root, { title: t("เส้นทางตกต้นทุนต่ำสุด", "Minimum Falling Path Sum"), description: t("เติมค่า DP ทีละช่อง: ค่าช่องปัจจุบัน บวกค่าต่ำสุดจากช่องที่อยู่ตรงหรือเฉียงด้านบน", "Fill the DP table one cell at a time: current value plus the minimum of the three cells directly or diagonally above.") });
   let size = 5, matrix, dp, steps, cursor = 0, timer = null;
   const board = element("div", "path-count-grid");
+  const boardScroll = element("div", "matrix-scroll");
+  boardScroll.append(board);
   const explanation = element("p", "target-label");
-  shell.board.append(board, explanation);
+  shell.board.append(boardScroll, explanation);
   const previous = actionButton(t("ขั้นก่อนหน้า", "Previous step"), () => move(-1));
   const next = actionButton(t("ขั้นถัดไป", "Next step"), () => move(1), "button-primary");
   const auto = actionButton(t("เล่นอัตโนมัติ", "Auto play"), toggleAuto, "button-secondary");

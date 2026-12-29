@@ -4,9 +4,11 @@ function mountMagic(root){
   const shell=createGameShell(root,{title:t("ค้นหา Magic Square","Magic Squares In Grid"),description:t("นับช่องย่อย 3×3 ที่ใช้เลข 1–9 ไม่ซ้ำและมีผลรวม 15 ทุกแถว คอลัมน์ และแนวทแยง","Count 3×3 subgrids using 1–9 once each with every row, column, and diagonal summing to 15.")});
   let rows=4,cols=4,grid,walkthrough=[],step=0;
   const board=element("div","path-count-grid magic-board");
+  const boardScroll=element("div","matrix-scroll");
+  boardScroll.append(board);
   const input=element("input","module-input");input.type="number";input.min="0";
   const label=element("label","module-field",t("จำนวน magic square","Number of magic squares"));label.append(input);
-  shell.board.append(board,label);
+  shell.board.append(boardScroll,label);
   shell.actions.append(actionButton(t("ตรวจจำนวน","Check count"),check,"button-primary"),actionButton(t("สุ่มกระดานใหม่","New board"),reset,"button-secondary"));
   sidePanel(shell.sidebar,t("เงื่อนไข","Conditions"),t("ผลรวมทุกแนวเท่ากับ 15","Every line sums to 15"),t("ช่องย่อยต้องมีตัวเลข 1 ถึง 9 ครบโดยไม่ซ้ำ","A valid subgrid contains each digit from 1 to 9 exactly once."));
 

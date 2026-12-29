@@ -4,7 +4,7 @@ export function mount(root){if(problem===934)return mountBridge(root);if(problem
 function mountBridge(root){
   const shell=createGameShell(root,{title:t("สะพานสั้นที่สุด","Shortest Bridge"),description:t("ขยาย BFS ทีละชั้นจากเกาะ A เมื่อถึงเกาะ B ให้นับช่องน้ำในเส้นทางที่พบ","Expand BFS one layer at a time from island A. When it reaches island B, count the water cells on that path.")});
   let n=6,startIsland,goalIsland,steps=[],step=0,solution=new Set(),answer=0;
-  const board=element("div","path-count-grid"),explain=element("p","target-label"),legend=element("p","bridge-legend");shell.board.append(legend,board,explain);
+  const board=element("div","path-count-grid"),boardScroll=element("div","matrix-scroll"),explain=element("p","target-label"),legend=element("p","bridge-legend");boardScroll.append(board);shell.board.append(legend,boardScroll,explain);
   const prev=actionButton(t("ขั้นก่อนหน้า","Previous step"),()=>move(-1),"button-outline"),next=actionButton(t("ขั้นถัดไป","Next step"),()=>move(1),"button-primary"),resultButton=actionButton(t("ไปที่ผลลัพธ์","Jump to result"),()=>{step=steps.length-1;render();},"button-outline");
   shell.actions.append(prev,next,resultButton,actionButton(t("เริ่มใหม่","Restart"),()=>{step=0;clearFeedback(shell);render();},"button-outline"),actionButton(t("สุ่มพารามิเตอร์","Randomize parameters"),reset,"button-outline"));
   sidePanel(shell.sidebar,t("สัญลักษณ์","Legend"),t("A เกาะเริ่มต้น · B เกาะเป้าหมาย · ฟ้า ช่องน้ำที่ BFS กำลังสำรวจ · เหลือง เส้นทางสั้นสุด","A start island · B target island · Blue water explored by BFS · Yellow shortest path"),t("จำนวนช่องพลิกนับจากเส้นทางสั้นสุดที่ BFS พบ ไม่ใช่จำนวนช่องที่สำรวจ","The flip count comes from the shortest path found by BFS, not all explored cells."));
@@ -188,10 +188,12 @@ function mountDistanceOrder(root){
   const shell=createGameShell(root,{title:t("เรียงช่องตามระยะ","Matrix Cells in Distance Order"),description:t("เลือกช่องทุกช่องในกระดานตามระยะ Manhattan ที่เพิ่มขึ้นจากจุดเริ่ม แต่ช่องที่ระยะเท่ากันให้เรียงตามลำดับแถว-คอลัมน์; กดปุ่มถัดไปเพื่อแสดงผลทีละชั้นระยะ","Pick every cell in the board in increasing Manhattan distance from the start. Cells at the same distance come in row-then-column order, and Next shows one distance layer at a time.")});
   let rows=5,cols=6,start,cells=[],layers=[],step=0,distanceTimer=null,startCell;
   const board=element("div","path-count-grid");
+  const boardScroll=element("div","matrix-scroll");
+  boardScroll.append(board);
   const info=element("p","target-label","");
   const detail=element("p","module-side-description","");
   const showRow=element("div","dg-chips");
-  shell.board.append(board,showRow,detail,info);
+  shell.board.append(boardScroll,showRow,detail,info);
   const prev=actionButton(t("ขั้นก่อนหน้า","Previous step"),()=>distanceMove(-1),"button-outline");
   const next=actionButton(t("ขั้นถัดไป","Next step"),()=>distanceMove(1),"button-primary");
   const autoButton=actionButton(t("เล่นอัตโนมัติ","Auto play"),distanceAuto,"button-secondary");

@@ -50,7 +50,10 @@ export function mount(root) {
   const board = element("div", "path-count-grid pa-grid");
   board.setAttribute("role", "grid");
   board.setAttribute("aria-label", t("แผนที่ความสูงและสถานะการไหล", "Height map and water-flow reachability"));
-  map.append(oceanTop, oceanLeft, board, oceanRight, oceanBottom);
+  const boardScroll = element("div", "matrix-scroll pa-board-scroll");
+  boardScroll.style.gridArea = "board";
+  boardScroll.append(board);
+  map.append(oceanTop, oceanLeft, boardScroll, oceanRight, oceanBottom);
 
   const legend = element("div", "pa-legend");
   legend.append(

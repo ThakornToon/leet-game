@@ -31,9 +31,11 @@ export function mount(root) {
   const explanation = element("section", "ip-step-panel");
   explanation.setAttribute("aria-live", "polite");
   const matrixView = element("div", "path-count-grid");
+  const matrixScroll = element("div", "matrix-scroll");
+  matrixScroll.append(matrixView);
   const comparison = element("div", "tm-comparison");
   const result = element("div", "tm-result");
-  shell.board.append(progress, explanation, matrixView, comparison, result);
+  shell.board.append(progress, explanation, matrixScroll, comparison, result);
 
   const previousButton = actionButton(t("ขั้นก่อนหน้า", "Previous step"), previousStep, "button-outline");
   const nextButton = actionButton(t("ขั้นถัดไป", "Next step"), nextStep, "button-primary");

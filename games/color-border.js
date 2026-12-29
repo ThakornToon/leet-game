@@ -37,9 +37,11 @@ export function mount(root) {
   let stepIndex = 0;
 
   const board = element("div", "path-count-grid");
+  const boardScroll = element("div", "matrix-scroll");
+  boardScroll.append(board);
   const stats = element("div", "dg-chips");
   const detail = element("p", "target-label", "");
-  shell.board.append(board, stats, detail);
+  shell.board.append(boardScroll, stats, detail);
 
   const prev = actionButton(t("ขั้นก่อนหน้า", "Previous step"), () => move(-1), "button-outline");
   const next = actionButton(t("ขั้นถัดไป", "Next step"), () => move(1), "button-primary");
@@ -105,8 +107,8 @@ export function mount(root) {
   gridDimensionsControl(shell.sidebar, {
     rows: n,
     cols: n,
-    maxRows: 50,
-    maxCols: 50,
+    maxRows: 20,
+    maxCols: 20,
     square: true,
     onApply: (size) => {
       n = size;

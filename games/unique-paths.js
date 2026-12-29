@@ -8,14 +8,16 @@ export function mount(root) {
   let rows = 4;
   let cols = 5;
   let work = [];
-  const board = element("div", "path-count-grid");
+  const board = element("div", "path-count-grid is-prefix-cell");
+  const boardScroll = element("div", "matrix-scroll");
+  boardScroll.append(board);
   const answer = element("p", "target-label");
   const field = element("input", "module-input");
   field.type = "number";
   field.min = "1";
   const label = element("label", "module-field", t("จำนวนเส้นทางทั้งหมด", "Total number of paths"));
   label.append(field);
-  shell.board.append(board, label, answer);
+  shell.board.append(boardScroll, label, answer);
   shell.actions.append(actionButton(t("ตรวจจำนวน", "Check count"), check, "button-primary"), actionButton(t("สุ่มกริดใหม่", "New grid"), newRound, "button-secondary"));
   sidePanel(shell.sidebar, t("เครื่องช่วยนับ", "Counting helper"), t("เติมช่องจากซ้ายไปขวา บนลงล่าง", "Fill cells left to right, top to bottom"), t("แตะช่องเพื่อคำนวณ: ขอบมีค่า 1 ส่วนช่องด้านในเท่ากับค่าด้านบนบวกด้านซ้าย แตะช่องที่เติมแล้วเพื่อล้างช่องนั้นและช่องถัดไป", "Tap a cell to calculate it: edge cells are 1; each inner cell is the sum above and to the left. Tap a filled cell to clear it and all later cells."));
   gridDimensionsControl(shell.sidebar, { rows, cols, maxRows: 20, maxCols: 20, onApply: (r, c) => { rows = r; cols = c; field.value = ""; resetWork(); clearFeedback(shell); render(); } });
