@@ -26,7 +26,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         self._strip_conditionals()
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/play.html" and "problem=1914" in parsed.query and "cb=" not in parsed.query:
+        params = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+        if parsed.path == "/play.html" and "1914" in params.get("problem", ()) and "cb" not in params:
             query = parsed.query + ("&" if parsed.query else "") + f"cb={CACHE_BUSTER}"
             self.send_response(302)
             self.send_header("Location", f"/play.html?{query}")
