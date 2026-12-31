@@ -105,22 +105,25 @@ export function buildSteps(grid, k) {
     return steps;
   }
 
-  while (queue.length > 0) {
-    const [row, column, used] = queue.shift();
-    const currentDistance = stateDistances.get(stateKey(row, column, used));
+  let head = 0;
+  while (head < queue.length) {
+    const [row, column, used] = queue[head++];
+    const currentKey = stateKey(row, column, used);
+    const currentDistance = stateDistances.get(currentKey);
     maxUsed = Math.max(maxUsed, used);
     if (row === rows - 1 && column === cols - 1) {
       const path = [];
-      let key = stateKey(row, column, used);
+      let key = currentKey;
       while (key) {
         const [pathRow, pathColumn] = key.split(",").map(Number);
-        path.unshift([pathRow, pathColumn]);
+        path.push([pathRow, pathColumn]);
         key = parent.get(key);
       }
+      path.reverse();
       steps.push(
         baseStep("goal", {
           current: [row, column],
-          queue: queue.map((state) => [...state]),
+          queue: queue.slice(head).map((state) => [...state]),
           eliminationsUsed: used,
           maxUsed,
           answer: currentDistance,
@@ -156,7 +159,7 @@ export function buildSteps(grid, k) {
       visited.add(key);
       stateDistances.set(key, currentDistance + 1);
       distance[nextRow][nextColumn] = Math.min(distance[nextRow][nextColumn], currentDistance + 1);
-      parent.set(key, stateKey(row, column, used));
+      parent.set(key, currentKey);
       queue.push([nextRow, nextColumn, nextUsed]);
       discovered.push([nextRow, nextColumn, nextUsed]);
       decisions.push({ ...decision, reason: "queued" });
@@ -166,7 +169,7 @@ export function buildSteps(grid, k) {
       baseStep("expand", {
         current: [row, column],
         currentUsed: used,
-        queue: queue.map((state) => [...state]),
+        queue: queue.slice(head).map((state) => [...state]),
         discovered,
         skipped,
         decisions,

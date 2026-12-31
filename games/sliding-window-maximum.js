@@ -39,12 +39,13 @@ function indexed(values, list) {
 function buildSteps(values, windowSize) {
   const steps = [{ kind: "intro" }];
   const deque = [];
+  let head = 0;
   const result = [];
 
   for (let index = 0; index < values.length; index += 1) {
-    const before = { deque: [...deque], result: [...result] };
+    const before = { deque: deque.slice(head), result: [...result] };
     const removed = [];
-    while (deque.length && values[deque[deque.length - 1]] <= values[index]) {
+    while (deque.length > head && values[deque[deque.length - 1]] <= values[index]) {
       removed.push(deque.pop());
     }
     deque.push(index);
@@ -54,8 +55,8 @@ function buildSteps(values, windowSize) {
     let max = null;
     if (index >= windowSize - 1) {
       window = [index - windowSize + 1, index];
-      while (deque.length && deque[0] < window[0]) expired.push(deque.shift());
-      max = values[deque[0]];
+      while (deque.length > head && deque[head] < window[0]) expired.push(deque[head++]);
+      max = values[deque[head]];
       result.push(max);
     }
 
@@ -68,11 +69,11 @@ function buildSteps(values, windowSize) {
       window,
       max,
       before,
-      after: { deque: [...deque], result: [...result] },
+      after: { deque: deque.slice(head), result: [...result] },
     });
   }
 
-  steps.push({ kind: "done", deque: [...deque], result: [...result] });
+  steps.push({ kind: "done", deque: deque.slice(head), result: [...result] });
   return steps;
 }
 
@@ -678,15 +679,22 @@ export function mount(root) {
     const size = Number(sizeField.input.value);
     const value = Number(valueField.input.value);
     const kLimit = Number(kMaxField.input.value);
-    const valid =
-      Number.isInteger(size) && size >= LIMITS.size.min && size <= LIMITS.size.max &&
-      Number.isInteger(value) && value >= LIMITS.value.min && value <= LIMITS.value.max &&
-      Number.isInteger(kLimit) && kLimit >= LIMITS.k.min && kLimit <= LIMITS.k.max;
-    if (!valid) {
-      sizeField.input.setCustomValidity(t(`ใส่จำนวนเต็ม ${LIMITS.size.min}–${LIMITS.size.max}`, `Enter a whole number from ${LIMITS.size.min} to ${LIMITS.size.max}`));
-      valueField.input.setCustomValidity(t(`ใส่จำนวนเต็ม ${LIMITS.value.min}–${LIMITS.value.max}`, `Enter a whole number from ${LIMITS.value.min} to ${LIMITS.value.max}`));
-      kMaxField.input.setCustomValidity(t(`ใส่จำนวนเต็ม ${LIMITS.k.min}–${LIMITS.k.max}`, `Enter a whole number from ${LIMITS.k.min} to ${LIMITS.k.max}`));
-      if (!sizeField.input.reportValidity() || !valueField.input.reportValidity() || !kMaxField.input.reportValidity()) return;
+    const validSize = Number.isInteger(size) && size >= LIMITS.size.min && size <= LIMITS.size.max;
+    const validValue = Number.isInteger(value) && value >= LIMITS.value.min && value <= LIMITS.value.max;
+    const validK = Number.isInteger(kLimit) && kLimit >= LIMITS.k.min && kLimit <= LIMITS.k.max;
+    sizeField.input.setCustomValidity(
+      validSize ? "" : t(`ใส่จำนวนเต็ม ${LIMITS.size.min}–${LIMITS.size.max}`, `Enter a whole number from ${LIMITS.size.min} to ${LIMITS.size.max}`),
+    );
+    valueField.input.setCustomValidity(
+      validValue ? "" : t(`ใส่จำนวนเต็ม ${LIMITS.value.min}–${LIMITS.value.max}`, `Enter a whole number from ${LIMITS.value.min} to ${LIMITS.value.max}`),
+    );
+    kMaxField.input.setCustomValidity(
+      validK ? "" : t(`ใส่จำนวนเต็ม ${LIMITS.k.min}–${LIMITS.k.max}`, `Enter a whole number from ${LIMITS.k.min} to ${LIMITS.k.max}`),
+    );
+    if (!validSize || !validValue || !validK) {
+      if (!validSize) sizeField.input.reportValidity();
+      else if (!validValue) valueField.input.reportValidity();
+      else kMaxField.input.reportValidity();
       return;
     }
     maxSize = size;
