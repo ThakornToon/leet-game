@@ -1,4 +1,4 @@
-import { problemCatalog } from "./catalog.js?v=403";
+import { problemCatalog } from "./catalog.js?v=406";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
 
 initializeLanguage();
@@ -18,6 +18,24 @@ const previousPageButton = document.querySelector("#previous-page");
 const nextPageButton = document.querySelector("#next-page");
 const pageNumberInput = document.querySelector("#page-number");
 const pageCountLabel = document.querySelector("#page-count");
+
+const DIFFICULTY_ORDER = { Easy: 0, Medium: 1, Hard: 2 };
+const searchIndex = new Map(
+  problemCatalog.map((problem) => [
+    problem.number,
+    [
+      String(problem.number),
+      problem.title,
+      problem.description,
+      problem.descriptionEn,
+      problem.gameConcept,
+      problem.gameConceptEn,
+      ...problem.topics,
+    ]
+      .join(" ")
+      .toLocaleLowerCase(),
+  ]),
+);
 
 const topics = [...new Set(problemCatalog.flatMap((problem) => problem.topics))]
   .sort((a, b) => a.localeCompare(b, "en"));
@@ -55,19 +73,7 @@ function renderCatalog() {
   const difficulty = difficultyFilter.value;
   const visibleProblems = problemCatalog.filter((problem) => {
     const matchesQuery =
-      query.length === 0 ||
-      [
-        String(problem.number),
-        problem.title,
-        problem.description,
-        problem.descriptionEn,
-        problem.gameConcept,
-        problem.gameConceptEn,
-        ...problem.topics,
-      ]
-        .join(" ")
-        .toLocaleLowerCase()
-        .includes(query);
+      query.length === 0 || searchIndex.get(problem.number).includes(query);
     const matchesTopic = topic === "all" || problem.topics.includes(topic);
     const matchesDifficulty = difficulty === "all" || problem.difficulty === difficulty;
     return matchesQuery && matchesTopic && matchesDifficulty;
@@ -80,8 +86,8 @@ function renderCatalog() {
         return first.title.localeCompare(second.title, "en");
       case "difficulty":
         return (
-          ["Easy", "Medium", "Hard"].indexOf(first.difficulty) -
-            ["Easy", "Medium", "Hard"].indexOf(second.difficulty) ||
+          (DIFFICULTY_ORDER[first.difficulty] ?? 99) -
+            (DIFFICULTY_ORDER[second.difficulty] ?? 99) ||
           first.number - second.number
         );
       default:
