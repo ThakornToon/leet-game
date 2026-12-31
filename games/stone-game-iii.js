@@ -1,7 +1,6 @@
 import {
   actionButton,
   answerPanel,
-  clearFeedback,
   createGameShell,
   element,
   labelledInput,
