@@ -7,7 +7,7 @@ import {
   sidePanel,
   t,
 } from "./shared.js?v=240";
-import { applyStickyActionBar } from "./sticky-actions.js";
+import { applyStickyActionBar } from "./sticky-actions.js?v=16";
 import { LIMITS, buildSteps, generateProblem } from "./parentheses-path-core.js?v=3";
 
 const DEFAULT_GRID = [

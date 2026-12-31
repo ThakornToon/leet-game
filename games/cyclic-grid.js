@@ -8,7 +8,7 @@ import {
   sidePanel,
   t,
 } from "./shared.js?v=230";
-import { applyStickyActionBar } from "./sticky-actions.js";
+import { applyStickyActionBar } from "./sticky-actions.js?v=16";
 import {
   DEFAULT_PROBLEM,
   LIMITS,

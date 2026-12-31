@@ -4,12 +4,11 @@ import {
   createGameShell,
   element,
   labelledInput,
-  randomInteger,
   settingsPanel,
   sidePanel,
   t,
 } from "./shared.js";
-import { applyStickyActionBar } from "./sticky-actions.js";
+import { applyStickyActionBar } from "./sticky-actions.js?v=16";
 
 const AUTO_DELAY_MS = 900;
 

@@ -27,27 +27,73 @@ export function applyStickyActionBar(host, problemNumber) {
   if (BOTTOM_FIXED.has(problemNumber) || (!TOP_STICKY.has(problemNumber) && hasBoardInput)) {
     actions.classList.add("game-actions--sticky-bottom-fixed");
     main.classList.add("has-fixed-bottom-actions");
+    let rafId = null;
+    let lastHeight = -1;
+    let lastLeft = null;
+    let lastWidth = null;
+    let lastDesktop = null;
+    let ro = null;
+
+    const cleanup = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      ro?.disconnect();
+      window.removeEventListener("resize", scheduleSync);
+      window.removeEventListener("scroll", scheduleSync);
+    };
+
     const syncPosition = () => {
-      main.style.setProperty("--fixed-bar-height", `${actions.offsetHeight}px`);
-      if (window.innerWidth > 760) {
+      rafId = null;
+      if (!actions.isConnected || !main.isConnected) {
+        cleanup();
+        return;
+      }
+      const height = actions.offsetHeight;
+      if (height !== lastHeight) {
+        lastHeight = height;
+        main.style.setProperty("--fixed-bar-height", `${height}px`);
+      }
+      const isDesktop = window.innerWidth > 760;
+      if (isDesktop) {
         const rect = main.getBoundingClientRect();
-        actions.style.setProperty("--fixed-bar-left", `${Math.max(12, Math.round(rect.left))}px`);
-        actions.style.setProperty("--fixed-bar-width", `${Math.max(280, Math.round(rect.width))}px`);
-        actions.style.setProperty("--fixed-bar-transform", "none");
-      } else {
+        const left = Math.max(12, Math.round(rect.left));
+        const width = Math.max(280, Math.round(rect.width));
+        if (left !== lastLeft) {
+          lastLeft = left;
+          actions.style.setProperty("--fixed-bar-left", `${left}px`);
+        }
+        if (width !== lastWidth) {
+          lastWidth = width;
+          actions.style.setProperty("--fixed-bar-width", `${width}px`);
+        }
+        if (lastDesktop !== true) {
+          lastDesktop = true;
+          actions.style.setProperty("--fixed-bar-transform", "none");
+        }
+      } else if (lastDesktop !== false) {
+        lastDesktop = false;
+        lastLeft = null;
+        lastWidth = null;
         actions.style.removeProperty("--fixed-bar-left");
         actions.style.removeProperty("--fixed-bar-width");
         actions.style.removeProperty("--fixed-bar-transform");
       }
     };
+
+    const scheduleSync = () => {
+      if (rafId === null) rafId = requestAnimationFrame(syncPosition);
+    };
+
     syncPosition();
     if ("ResizeObserver" in window) {
-      const ro = new ResizeObserver(syncPosition);
+      ro = new ResizeObserver(scheduleSync);
       ro.observe(actions);
       ro.observe(main);
     }
-    window.addEventListener("resize", syncPosition, { passive: true });
-    window.addEventListener("scroll", syncPosition, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+    window.addEventListener("scroll", scheduleSync, { passive: true });
     return;
   }
 

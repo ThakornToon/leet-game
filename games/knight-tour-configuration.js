@@ -10,7 +10,7 @@ import {
   settingsPanel,
   t,
 } from "./shared.js";
-import { applyStickyActionBar } from "./sticky-actions.js?v=12";
+import { applyStickyActionBar } from "./sticky-actions.js?v=16";
 import {
   DEFAULT_GRID,
   LIMITS,

@@ -11,7 +11,7 @@ import {
   sidePanel,
   t,
 } from "./shared.js?v=230";
-import { applyStickyActionBar } from "./sticky-actions.js";
+import { applyStickyActionBar } from "./sticky-actions.js?v=16";
 import { LIMITS, buildSteps, generateProblem, parseAnswer } from "./server-load-core.js?v=5";
 
 const AUTO_DELAY_MS = 1100;
