@@ -342,14 +342,7 @@ export function mount(root) {
   }
 
   function scrollTreeIntoView() {
-    const run = () => {
-      const rect = compare.getBoundingClientRect();
-      if (rect.top < 8 || rect.bottom > window.innerHeight - 8) {
-        compare.scrollIntoView({ block: "center" });
-      }
-    };
-    requestAnimationFrame(() => requestAnimationFrame(run));
-    setTimeout(run, 180);
+    // Keep the viewport still when clicking buttons or changing steps.
   }
 
   function showResult() {

@@ -172,10 +172,7 @@ export function mount(root) {
   });
 
   function revealStepCard() {
-    const rect = stepCard.getBoundingClientRect();
-    if (rect.bottom > window.innerHeight - 80 || rect.top < 0) {
-      stepCard.scrollIntoView({ block: "center" });
-    }
+    // Keep the viewport still when stepping through actions.
   }
 
   function rebuild() {
