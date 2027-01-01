@@ -1,10 +1,12 @@
-import { problemCatalog } from "./catalog.js?v=406";
+import { problemCatalog } from "./catalog.js?v=408";
 import { getDifficultyLabel, getLanguage, initializeLanguage, t } from "./i18n.js";
-import { applyStickyActionBar } from "./games/sticky-actions.js?v=16";
+import { applyStickyActionBar } from "./games/sticky-actions.js?v=18";
 
-import { gameLoaders } from "./game-loaders.js?v=288";
+import { gameLoaders } from "./game-loaders.js?v=291";
 
 const gameStyles = new Map([
+  [150, ["./games/evaluate-rpn.css?v=2", false]],
+  [224, ["./games/basic-calculator.css?v=2", false]],
   [1074, ["./games/submatrix-walkthrough.css?v=1", false]],
   [1155, ["./games/dice-rolls.css?v=2", false]],
   [1219, ["./games/path-with-maximum-gold.css?v=10", false]],
